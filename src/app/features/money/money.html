@@ -1,0 +1,124 @@
+<h1 class="pt-2">Money</h1>
+
+@if (store.cycle(); as cycle) {
+  <p class="mb-6 mt-1 text-soft">
+    {{ store.daysLeft() }} {{ store.daysLeft() === 1 ? 'day' : 'days' }} left in this salary cycle,
+    including today
+  </p>
+
+  <app-cycle-string [cycle]="cycle" [today]="store.today()" [bills]="store.billsThisCycle()" />
+
+  <div class="mt-6 grid gap-x-12 gap-y-9 lg:grid-cols-[1.25fr_1fr]">
+    <section aria-labelledby="bills-title">
+      <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+        <h2 id="bills-title">Bills and EMIs</h2>
+        <p class="text-soft">
+          @if (unpaid().length) {
+            {{ unpaidTotal() | money }} still to pay
+          } @else if (store.billsThisCycle().length) {
+            All paid
+          }
+        </p>
+      </div>
+      <div class="rows mt-2 rounded-xl bg-sheet px-4 py-1">
+        @for (due of store.billsThisCycle(); track due.bill.id + due.dueDate) {
+          <app-bill-row [due]="due" />
+        } @empty {
+          <p class="py-3">No bills fall in this cycle.</p>
+        }
+      </div>
+    </section>
+
+    @if (store.safe(); as safe) {
+      <section aria-labelledby="sum-title">
+        <h2 id="sum-title">What is safe to spend</h2>
+        <app-sum-breakdown class="mt-2 block" [sum]="safe" />
+      </section>
+    }
+
+    <section aria-labelledby="spending-title">
+      <h2 id="spending-title">Spending by category</h2>
+      <ul class="mt-3 grid gap-3">
+        @for (row of store.spendingByCategory(); track row.category) {
+          <li class="grid grid-cols-[5.5rem_1fr_5rem] items-center gap-3">
+            <span>{{ row.category }}</span>
+            <span aria-hidden="true">
+              <span
+                class="block h-4 rounded-r bg-firozi"
+                [style.width.%]="(row.amount / largestCategory()) * 100"
+              ></span>
+            </span>
+            <span class="text-right font-semibold">{{ row.amount | money }}</span>
+          </li>
+        } @empty {
+          <li>No expenses logged in this cycle. Use Add, then Expense.</li>
+        }
+      </ul>
+      @if (store.cycleExpenses().length) {
+        <details class="mt-4">
+          <summary
+            class="flex min-h-11 items-center font-semibold text-firozi underline underline-offset-4"
+          >
+            See all {{ store.cycleExpenses().length }} expenses
+          </summary>
+          <ul class="rows">
+            @for (expense of store.cycleExpenses(); track expense.id) {
+              <li class="flex items-center gap-3 py-1">
+                <span class="min-w-0 flex-1">
+                  {{ expense.note }}
+                  <span class="block text-[0.9375rem] text-soft">
+                    {{ expense.category }}, {{ expense.date | relative }}
+                  </span>
+                </span>
+                <span class="font-semibold">{{ expense.amount | money }}</span>
+                <button
+                  type="button"
+                  class="text-btn text-[0.9375rem]"
+                  [attr.aria-label]="'Remove ' + expense.note"
+                  (click)="store.remove('expenses', expense.id, expense.note)"
+                >
+                  Remove
+                </button>
+              </li>
+            }
+          </ul>
+        </details>
+      }
+    </section>
+
+    <section aria-labelledby="savings-title">
+      <h2 id="savings-title">Savings this cycle</h2>
+      <p class="mt-2">
+        <span class="text-2xl font-bold">{{ store.profile()!.plannedSavings | money }}</span> set
+        aside
+      </p>
+      <ul class="mt-3 grid gap-4">
+        @for (goal of savingGoals(); track goal.id) {
+          <li>
+            <div class="flex justify-between gap-4">
+              <span>{{ goal.name }}</span>
+              <span class="whitespace-nowrap font-semibold">{{ goal.monthly | money }}</span>
+            </div>
+            <div class="meter my-1.5" aria-hidden="true">
+              <div [style.width.%]="(goal.saved / goal.target) * 100"></div>
+            </div>
+            <p class="text-[0.9375rem] text-soft">
+              {{ goal.saved | money }} of {{ goal.target | money }} saved so far
+            </p>
+          </li>
+        }
+      </ul>
+      @if (unassigned() > 0) {
+        <p class="mt-3 text-soft">{{ unassigned() | money }} is not linked to a goal.</p>
+      }
+    </section>
+  </div>
+} @else {
+  <div class="max-w-prose py-6">
+    <p class="mb-4">
+      Money needs your salary date and take-home pay. Then it can show each bill in order and what
+      is safe to spend.
+    </p>
+    <button type="button" class="btn" (click)="store.loadSample()">Try with sample data</button>
+  </div>
+}

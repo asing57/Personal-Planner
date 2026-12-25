@@ -7,13 +7,13 @@ A planner that runs from payday to payday, for salaried Indians.
 
 ## Current phase
 
-**Phase 0 is complete. Phase 1 has not started: wait for the owner to say "next".**
+**Phase 1 is built on branch `phase-1-design` and waits for the owner to judge the design. Do not start Phase 2 until the owner says "next".**
 Update this section at the end of every phase.
 
 | Phase | Status |
 |---|---|
-| 0 Tools, spec, architecture | Done, awaiting owner's OK |
-| 1 Design and 4 screens with sample data | Not started |
+| 0 Tools, spec, architecture | Done |
+| 1 Design and 4 screens with sample data | Built, awaiting owner's design review |
 | 2 Money rules and quick add | Not started |
 | 3 Supabase, security, sign-in | Not started |
 | 4 Today and Money on real data, setup | Not started |
@@ -52,5 +52,24 @@ Update this section at the end of every phase.
 
 ## Commands
 
-There is no app yet. Run, build and test commands are added in Phase 1.
+Run in `C:\Projects\planner`:
+
+| Command | What it does |
+|---|---|
+| `npm install` | Installs the packages. Needed once. |
+| `npm start` | Runs the app at http://localhost:4200. Stop with Ctrl+C. |
+| `npm test` | Unit tests |
+| `npm run test:e2e` | Builds the app, then runs browser tests in the installed Chrome. Screenshots go to `test-results/screens`. |
+| `npm run build` | Production build into `dist` |
+| `npm run format` | Tidies the code layout |
+
 Use `npx ng`, not the global `ng`, which is an older version (21).
+
+## Phase 1 notes
+
+- Design plan and tokens: `docs/DESIGN.md`, `src/styles.css`.
+- Data is sample data in memory. It resets on reload.
+- Preview states by adding `?state=loading`, `error`, `empty` or `offline` to an address.
+- Money, date and streak rules were needed for the screens, so `src/app/core` already exists with tests. Phase 2 completes it: test B as a unit test, plus the quick-add text rules.
+- Quick add is a plain form (task or expense) until Phase 2. Search comes in Phase 5.
+- `alreadyLogged` sits on the bill in sample data. In the database it must belong to one cycle's payment, not to the bill for ever.

@@ -1,0 +1,262 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/anek-latin/standard.css';
+
+/* Design tokens. Names and reasons are in docs/DESIGN.md. */
+:root {
+  color-scheme: light dark;
+
+  --page: light-dark(#f4f8f8, #0f2229);
+  --sheet: light-dark(#ffffff, #17303a);
+  --syahi: light-dark(#14303a, #e8f1f1);
+  --syahi-soft: light-dark(#4a626b, #a9bfc4);
+  --line: light-dark(#d3dfe1, #2c4853);
+  --control: light-dark(#6d858d, #7f9aa2);
+  --haldi: #f7c234;
+  --rani: light-dark(#b3154f, #ff8fb4);
+  --tota: light-dark(#1b7247, #6fd3a0);
+  --firozi: light-dark(#0a6472, #6ccfdd);
+  --firozi-wash: light-dark(#dff0f2, #1d434e);
+
+  --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5l3.300 3.300L13 5'/%3E%3C/svg%3E");
+  --tick-bg: light-dark(#1b7247, #2f8a5b);
+
+  /* The Today sheet: a yellow afternoon, or a night sky with a lit kite. */
+  --sky: light-dark(#f7c234, #0f4a59);
+  --on-sky: light-dark(#14303a, #f2f7f7);
+  --sky-negative: light-dark(#8f0f3e, #ff9fbf);
+  --roof-far: light-dark(#dc9f1c, #1c6274);
+  --roof-near: light-dark(#14303a, #04161c);
+  --roof-cloth: light-dark(#f4f8f8, #7fa3ad);
+  --kite-left: light-dark(#b3154f, #f7c234);
+  --kite-right: light-dark(#ffffff, #ffe08a);
+  --kite-tail: light-dark(#0a6472, #ff8fb4);
+  --kite-string: light-dark(#14303a, #cfe3e6);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: 'Anek Latin Variable', 'Noto Sans', system-ui, sans-serif;
+  --color-page: var(--page);
+  --color-sheet: var(--sheet);
+  --color-syahi: var(--syahi);
+  --color-soft: var(--syahi-soft);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-haldi: var(--haldi);
+  --color-rani: var(--rani);
+  --color-tota: var(--tota);
+  --color-firozi: var(--firozi);
+  --color-firozi-wash: var(--firozi-wash);
+  --color-sky: var(--sky);
+  --color-on-sky: var(--on-sky);
+  --color-sky-negative: var(--sky-negative);
+}
+
+@layer base {
+  body {
+    background: var(--page);
+    color: var(--syahi);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+  }
+  h1 {
+    font-size: clamp(1.75rem, 1.5rem + 1vw, 2.125rem);
+    font-weight: 650;
+    font-stretch: 105%;
+    line-height: 1.15;
+  }
+  h2 {
+    font-size: 1.25rem;
+    font-weight: 650;
+    line-height: 1.25;
+  }
+  button,
+  select,
+  summary,
+  label:has(input) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--firozi);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  .on-sky :focus-visible {
+    outline-color: var(--on-sky);
+  }
+}
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.4rem 1.1rem;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    background: var(--syahi);
+    color: var(--page);
+  }
+  .btn-quiet {
+    background: transparent;
+    color: var(--syahi);
+    box-shadow: inset 0 0 0 1.5px var(--control);
+  }
+  .text-btn {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    padding: 0;
+    color: var(--firozi);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .field {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1.5px solid var(--control);
+    border-radius: 0.5rem;
+    background: var(--sheet);
+    color: var(--syahi);
+  }
+  .check {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    appearance: none;
+    border: 1.5px solid var(--control);
+    border-radius: 0.3rem;
+    background: var(--sheet) center / 1.1rem no-repeat;
+  }
+  .check:checked {
+    border-color: var(--tick-bg);
+    background-color: var(--tick-bg);
+    background-image: var(--tick);
+  }
+  .check-row {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0.4rem 0;
+    overflow-wrap: anywhere;
+  }
+  .rows > * + * {
+    border-top: 1px solid var(--line);
+  }
+  /* Radio buttons shown as a row of words. */
+  .choice {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    padding: 0.25rem 0.8rem;
+    border: 1.5px solid var(--control);
+    border-radius: 0.5rem;
+  }
+  .choice:has(:checked) {
+    border-color: var(--firozi);
+    background: var(--firozi-wash);
+    font-weight: 650;
+  }
+  .choice:has(:focus-visible) {
+    outline: 3px solid var(--firozi);
+    outline-offset: 2px;
+  }
+  .meter {
+    height: 0.5rem;
+    border-radius: 0.25rem;
+    background: var(--line);
+    overflow: hidden;
+  }
+  .meter > * {
+    height: 100%;
+    background: var(--firozi);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@layer components {
+  .tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.1rem;
+    min-height: 3.75rem;
+    font-size: 0.9375rem;
+    color: var(--syahi-soft);
+    border-top: 3px solid transparent;
+  }
+  .tab-on {
+    color: var(--syahi);
+    font-weight: 650;
+    border-color: var(--rani);
+  }
+  @media (min-width: 64rem) {
+    .tab {
+      flex-direction: row;
+      gap: 0.5rem;
+      min-height: 4rem;
+      padding: 0 1rem;
+      font-size: 1.0625rem;
+      border-top: 0;
+      border-bottom: 3px solid transparent;
+    }
+    .tab-on {
+      border-color: var(--rani);
+    }
+  }
+  .notice-btn {
+    min-height: 2.75rem;
+    padding: 0 0.6rem;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .notice-btn:focus-visible {
+    outline-color: var(--page);
+    outline-offset: -3px;
+  }
+}
+
+@layer components {
+  .amount {
+    display: block;
+    font-size: clamp(3rem, 1.9rem + 4.6vw, 5.25rem);
+    font-weight: 700;
+    font-stretch: 112%;
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+  }
+  /* Lines at each hour of the week grid. */
+  .hour-lines {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0 calc(var(--hour) - 1px),
+      var(--line) calc(var(--hour) - 1px) var(--hour)
+    );
+  }
+}

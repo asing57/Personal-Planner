@@ -1,0 +1,11 @@
+import { expect, Page } from '@playwright/test';
+
+export const PAGES = ['today', 'week', 'money', 'goals'] as const;
+export const WIDTHS = [360, 768, 1280] as const;
+
+/** Opens a screen as if today were Friday 25 Dec 2026, 10 am in India. */
+export async function openAt(page: Page, path: string): Promise<void> {
+  await page.clock.install({ time: new Date('2026-12-25T10:00:00+05:30') });
+  await page.goto(path);
+  await expect(page.locator('main')).not.toBeEmpty();
+}

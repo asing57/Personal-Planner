@@ -1,7 +1,8 @@
 import { addDays, IsoDate, startOfWeek, weekday } from '../../core/dates/dates';
 import { cycleFor, dueDatesIn } from '../../core/money/cycle';
+import { Category } from '../../core/money/kinds';
 import { rupees } from '../../core/money/money';
-import { Bill, BillPayment, Category, Expense, Habit, HabitLog, PlannerData } from '../models';
+import { Bill, BillPayment, Expense, Habit, HabitLog, PlannerData } from '../models';
 
 /** Made-up data placed around today's date. The amounts match test C in the spec: ₹20,500 is safe to spend. */
 export function sampleData(today: IsoDate): PlannerData {
@@ -22,7 +23,7 @@ export function sampleData(today: IsoDate): PlannerData {
       name: 'Credit card',
       kind: 'Card bill',
       amount: rupees(12_000),
-      alreadyLogged: rupees(9_000),
+      alreadyLogged: { dueDate: dueDatesIn(cycle, 28)[0], amount: rupees(9_000) },
       dueDay: 28,
     },
   ];

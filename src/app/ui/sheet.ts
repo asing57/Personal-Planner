@@ -1,4 +1,4 @@
-import { Component, effect, ElementRef, input, model, viewChild } from '@angular/core';
+import { afterRenderEffect, Component, ElementRef, input, model, viewChild } from '@angular/core';
 
 let nextId = 0;
 
@@ -8,7 +8,7 @@ let nextId = 0;
   template: `
     <dialog
       #dialog
-      class="m-auto mb-0 w-full max-w-xl overflow-y-auto rounded-t-2xl bg-sheet p-5 text-syahi backdrop:bg-black/50 sm:mb-auto sm:rounded-2xl sm:p-7"
+      class="m-auto mb-0 w-full max-w-xl scroll-pb-24 overflow-y-auto rounded-t-2xl bg-sheet p-5 text-syahi backdrop:bg-black/50 sm:mb-auto sm:rounded-2xl sm:p-7"
       style="max-height: 90dvh"
       [attr.aria-labelledby]="id"
       (close)="open.set(false)"
@@ -31,7 +31,8 @@ export class Sheet {
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
   constructor() {
-    effect(() => {
+    // After rendering, so the first box already exists and can take the focus.
+    afterRenderEffect(() => {
       const dialog = this.dialog().nativeElement;
       if (this.open() && !dialog.open) dialog.showModal();
       else if (!this.open() && dialog.open) dialog.close();

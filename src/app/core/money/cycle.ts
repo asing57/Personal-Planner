@@ -30,3 +30,11 @@ export function dueDatesIn(cycle: Cycle, dueDay: number): IsoDate[] {
     .map((offset) => dateInMonth(year, month + offset, dueDay))
     .filter((d) => isInCycle(d, cycle));
 }
+
+/** The first time a monthly payment falls due, today included. */
+export function nextDue(dueDay: number, today: IsoDate): IsoDate {
+  const year = Number(today.slice(0, 4));
+  const month = Number(today.slice(5, 7));
+  const thisMonth = dateInMonth(year, month, dueDay);
+  return thisMonth >= today ? thisMonth : dateInMonth(year, month + 1, dueDay);
+}

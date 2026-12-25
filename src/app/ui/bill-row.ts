@@ -17,10 +17,10 @@ import { MoneyPipe, RelativePipe } from './pipes';
           {{ item.paid ? 'Paid, was due' : item.overdue ? 'Overdue since' : 'Due' }}
           {{ item.dueDate | relative }}
         </span>
-        @if (item.bill.alreadyLogged) {
+        @if (item.alreadyLogged) {
           <span class="block text-[0.9375rem] text-soft">
-            {{ item.bill.alreadyLogged | money }} already logged, so
-            {{ item.remainder | money }} counts now
+            {{ item.alreadyLogged | money }} already logged, so {{ item.remainder | money }} counts
+            now
           </span>
         }
       </span>

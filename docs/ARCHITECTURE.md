@@ -100,6 +100,17 @@ These are defaults. None blocks Phase 1.
 4. **Kite.** Each morning starts at the same resting height, already flying. Finishing things lifts it. A missed day changes nothing and is never mentioned.
 5. **Test C** has 9,000 of card spending already logged but only 6,500 of expenses this cycle, so some was logged in an earlier cycle. The formula still gives 20,500.
 
+### Added in Phase 2: how quick add reads a line
+
+1. **Direction.** Plans look forward and expenses look back: "Tue" is the coming Tuesday for a task, the latest Tuesday for an expense.
+2. **Same weekday.** "Friday" typed on a Friday means next Friday. "This Friday" means today.
+3. **Expenses need a past word** (spent, paid, bought) and one clear amount. "Lunch 450" stays a task with a hint.
+4. **"Paid rent 20000"** stays a task with a warning, because rent may already be a bill and would be counted twice.
+5. **Times need am or pm** or a 24-hour time. "At 4" stays a task with a hint.
+6. **Events last 60 minutes** unless a length is given, and must end by midnight.
+7. **Only monthly payments repeat.** "Gym every Monday" is saved once, with a note.
+8. Dates such as 5/1 are read as day/month.
+
 ## 7. Free plan limits that affect us
 
 | Limit | Effect |

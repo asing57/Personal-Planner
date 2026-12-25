@@ -93,6 +93,9 @@ test('on a phone, the week opens at today with earlier days folded away', async 
 const dialogs = [
   { name: 'sum', path: '/today', open: 'See the full sum' },
   { name: 'add', path: '/today', open: 'Add' },
+  { name: 'add-event', path: '/today', open: 'Add' },
+  { name: 'add-card', path: '/today', open: 'Add' },
+  { name: 'many', path: '/today', open: 'Add' },
   { name: 'review', path: '/week', open: 'Start review' },
 ];
 for (const { name, path, open } of dialogs) {
@@ -103,13 +106,37 @@ for (const { name, path, open } of dialogs) {
       await page.getByRole('button', { name: open }).first().click();
       const dialog = page.getByRole('dialog');
       await expect(dialog).toBeVisible();
-      if (name === 'add') await dialog.getByText('Expense', { exact: true }).click();
+      const line = {
+        add: 'Lunch with the whole team 450',
+        'add-event': 'Dentist Tue 4pm',
+        'add-card': 'Credit card 12000 on 28th every month',
+      }[name];
+      if (line) await dialog.getByRole('textbox').first().fill(line);
+      if (name === 'many') {
+        await dialog.getByRole('button', { name: /Clear your head/ }).click();
+        await page.screenshot({ path: `test-results/screens/dialog-write-${width}.png` });
+        await dialog
+          .getByRole('textbox')
+          .fill(
+            'Call mom\nDentist Tue 4pm\nSpent 450 lunch\nDinner 900\nRent 18000 on 5th every month',
+          );
+        await dialog.getByRole('button', { name: 'Review before saving' }).click();
+        await dialog.getByRole('button', { name: 'Change Dentist Tue 4pm' }).click();
+      }
       if (name === 'review') {
         await dialog.getByRole('button', { name: 'Next', exact: true }).click();
         await dialog.getByRole('button', { name: 'Next', exact: true }).click();
       }
       await page.screenshot({ path: `test-results/screens/dialog-${name}-${width}.png` });
       expect(await dialog.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+      if (width === 360) {
+        const small = await dialog.evaluate((element) =>
+          [...element.querySelectorAll('button, .field, label:has(.check, .sr-only)')]
+            .filter((item) => item.getBoundingClientRect().height < 43.5)
+            .map((item) => item.textContent!.trim()),
+        );
+        expect(small).toEqual([]);
+      }
       const result = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
         .analyze();
@@ -137,10 +164,8 @@ test('overspending is readable on the kite sheet', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await openAt(page, '/today');
   await page.getByRole('button', { name: 'Add' }).click();
-  await page.getByText('Expense', { exact: true }).click();
-  await page.getByLabel('What was it for?').fill('Laptop');
-  await page.getByLabel('Amount in ₹').fill('22800');
-  await page.getByRole('button', { name: 'Add expense' }).click();
+  await page.getByRole('dialog').getByRole('textbox').fill('Bought laptop 22800');
+  await page.keyboard.press('Enter');
   await expect(page.getByText('You have overspent by')).toBeVisible();
   const result = await new AxeBuilder({ page }).withTags(['wcag2aa']).analyze();
   expect(result.violations).toEqual([]);

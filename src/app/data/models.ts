@@ -1,5 +1,7 @@
 import { IsoDate } from '../core/dates/dates';
+import { BillKind, Category } from '../core/money/kinds';
 import { Paise } from '../core/money/money';
+import { MonthlyBill, PaidRecord } from '../core/money/payments';
 
 export interface Profile {
   name: string;
@@ -25,24 +27,12 @@ export interface PlannerEvent {
   minutes: number;
 }
 
-export interface Bill {
-  id: string;
+export interface Bill extends MonthlyBill {
   name: string;
-  kind: 'Rent' | 'EMI' | 'SIP' | 'Card bill' | 'Bill';
-  amount: Paise;
-  /** Day of the month, 1-31. */
-  dueDay: number;
-  /** Card bills only: the part already logged in this app. */
-  alreadyLogged?: Paise;
+  kind: BillKind;
 }
 
-export interface BillPayment {
-  billId: string;
-  dueDate: IsoDate;
-}
-
-export const CATEGORIES = ['Food', 'Travel', 'Shopping', 'Health', 'Fun', 'Home', 'Other'] as const;
-export type Category = (typeof CATEGORIES)[number];
+export type BillPayment = PaidRecord;
 
 export interface Expense {
   id: string;

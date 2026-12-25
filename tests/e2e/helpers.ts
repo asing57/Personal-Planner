@@ -8,4 +8,5 @@ export async function openAt(page: Page, path: string): Promise<void> {
   await page.clock.install({ time: new Date('2026-12-25T10:00:00+05:30') });
   await page.goto(path);
   await expect(page.locator('main')).not.toBeEmpty();
+  await expect(page.getByText('Loading your plan')).toBeHidden();
 }

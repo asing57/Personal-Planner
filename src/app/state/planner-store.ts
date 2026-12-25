@@ -2,6 +2,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import {
   addDays,
   daysBetween,
+  formatDate,
   IsoDate,
   relativeDate,
   startOfWeek,
@@ -9,30 +10,19 @@ import {
   weekday,
 } from '../core/dates/dates';
 import { streak } from '../core/habits/streak';
-import { Cycle, cycleFor, dueDatesIn, isInCycle } from '../core/money/cycle';
+import { Cycle, cycleFor, isInCycle, nextDue } from '../core/money/cycle';
+import { Category } from '../core/money/kinds';
 import { Paise } from '../core/money/money';
-import { remainderOf, safeToSpend } from '../core/money/safe-to-spend';
-import {
-  Bill,
-  Category,
-  emptyData,
-  Goal,
-  GoalStep,
-  Habit,
-  JournalEntry,
-  PlannerData,
-} from '../data/models';
+import { PaymentDue, paymentsDue } from '../core/money/payments';
+import { safeToSpend } from '../core/money/safe-to-spend';
+import { Draft } from '../core/quick-add/draft';
+import { Bill, emptyData, Goal, GoalStep, Habit, JournalEntry, PlannerData } from '../data/models';
 import { PlannerRepository } from '../data/repositories';
 import { sampleData } from '../data/sample/sample-data';
 import { previewState } from '../data/sample/sample-repository';
 
-export interface BillDue {
-  bill: Bill;
-  dueDate: IsoDate;
-  paid: boolean;
+export interface BillDue extends PaymentDue<Bill> {
   overdue: boolean;
-  /** What this payment takes out of the cycle after logged card spending. */
-  remainder: Paise;
 }
 
 export interface HabitToday {
@@ -148,7 +138,7 @@ export class PlannerStore {
     if (!profile) return null;
     return safeToSpend({
       takeHome: profile.takeHome,
-      fixedPayments: this.billsThisCycle().map(({ bill }) => bill),
+      fixedPayments: this.billsThisCycle(),
       plannedSavings: profile.plannedSavings,
       expenses: this.cycleExpenses().map((expense) => expense.amount),
     });
@@ -176,22 +166,10 @@ export class PlannerStore {
   // Lookups used by more than one screen
   billsDue(range: Cycle): BillDue[] {
     const { bills, billPayments } = this.data();
-    return bills
-      .flatMap((bill) =>
-        dueDatesIn(range, bill.dueDay).map((dueDate) => {
-          const paid = billPayments.some(
-            (payment) => payment.billId === bill.id && payment.dueDate === dueDate,
-          );
-          return {
-            bill,
-            dueDate,
-            paid,
-            overdue: !paid && dueDate < this.today(),
-            remainder: remainderOf(bill),
-          };
-        }),
-      )
-      .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+    return paymentsDue(bills, billPayments, range).map((due) => ({
+      ...due,
+      overdue: !due.paid && due.dueDate < this.today(),
+    }));
   }
 
   spentBetween(from: IsoDate, to: IsoDate): Paise {
@@ -209,17 +187,87 @@ export class PlannerStore {
   }
 
   // Changes
-  addTask(title: string, date: IsoDate): void {
-    const id = crypto.randomUUID();
+  /** Saves checked drafts from quick add, all in one change. */
+  addDrafts(drafts: readonly Draft[]): void {
+    if (!drafts.length) return;
+    const added = emptyData();
+    for (const draft of drafts) this.place(draft, added);
+    const ids = new Set(
+      [added.tasks, added.events, added.expenses, added.bills].flat().map((item) => item.id),
+    );
+    const without = <T extends { id: string }>(items: T[]) =>
+      items.filter((item) => !ids.has(item.id));
+    const only = drafts.length === 1 ? drafts[0] : null;
+    // Tasks and expenses have their own Remove button, so one of those needs no Undo here.
+    const canRemove = only?.kind === 'task' || only?.kind === 'expense';
     this.edit(
-      (data) => ({ ...data, tasks: [...data.tasks, { id, title, date, done: false }] }),
-      `Task added for ${this.inSentence(date)}`,
+      (data) => ({
+        ...data,
+        tasks: [...data.tasks, ...added.tasks],
+        events: [...data.events, ...added.events],
+        expenses: [...data.expenses, ...added.expenses],
+        bills: [...data.bills, ...added.bills],
+      }),
+      only ? this.addedMessage(only) : `${drafts.length} things added`,
+      canRemove
+        ? undefined
+        : () =>
+            this.edit((data) => ({
+              ...data,
+              tasks: without(data.tasks),
+              events: without(data.events),
+              expenses: without(data.expenses),
+              bills: without(data.bills),
+              billPayments: data.billPayments.filter((payment) => !ids.has(payment.billId)),
+            })),
     );
   }
 
-  addExpense(note: string, amount: Paise, category: Category): void {
-    const expense = { id: crypto.randomUUID(), note, amount, category, date: this.today() };
-    this.edit((data) => ({ ...data, expenses: [...data.expenses, expense] }), 'Expense added');
+  private place(draft: Draft, into: PlannerData): void {
+    const id = crypto.randomUUID();
+    const title = draft.title.trim();
+    const { date } = draft;
+    switch (draft.kind) {
+      case 'task':
+        into.tasks.push({ id, title, date, done: false });
+        break;
+      case 'event':
+        into.events.push({ id, title, date, start: draft.start!, minutes: draft.minutes! });
+        break;
+      case 'expense':
+        into.expenses.push({
+          id,
+          note: title,
+          amount: draft.amount!,
+          category: draft.category,
+          date,
+        });
+        break;
+      case 'bill': {
+        const firstDue = nextDue(draft.dueDay!, this.today());
+        const logged = draft.billKind === 'Card bill' ? draft.alreadyLogged : null;
+        into.bills.push({
+          id,
+          name: title,
+          kind: draft.billKind,
+          amount: draft.amount!,
+          dueDay: draft.dueDay!,
+          firstDue,
+          ...(logged ? { alreadyLogged: { dueDate: firstDue, amount: logged } } : {}),
+        });
+      }
+    }
+  }
+
+  private addedMessage(draft: Draft): string {
+    if (draft.kind === 'task') return `Task added for ${this.inSentence(draft.date)}`;
+    if (draft.kind === 'event') return `Event added for ${this.inSentence(draft.date)}`;
+    if (draft.kind === 'bill')
+      return `Bill added, first due ${formatDate(nextDue(draft.dueDay!, this.today()))}`;
+    const cycle = this.cycle();
+    return cycle && draft.date < cycle.start
+      ? 'Expense added to an earlier pay cycle, so safe to spend stays the same'
+      : 'Expense added';
   }
 
   toggleTask(id: string): void {

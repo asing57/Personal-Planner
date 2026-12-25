@@ -7,14 +7,14 @@ A planner that runs from payday to payday, for salaried Indians.
 
 ## Current phase
 
-**Phase 1 is built on branch `phase-1-design` and waits for the owner to judge the design. Do not start Phase 2 until the owner says "next".**
+**Phase 2 is built on branch `phase-2-rules` and waits for the owner to check it. Do not start Phase 3 until the owner says "next".**
 Update this section at the end of every phase.
 
 | Phase | Status |
 |---|---|
 | 0 Tools, spec, architecture | Done |
-| 1 Design and 4 screens with sample data | Built, awaiting owner's design review |
-| 2 Money rules and quick add | Not started |
+| 1 Design and 4 screens with sample data | Done |
+| 2 Money rules and quick add | Built, awaiting owner's check |
 | 3 Supabase, security, sign-in | Not started |
 | 4 Today and Money on real data, setup | Not started |
 | 5 Week, Goals, review, undo, search | Not started |
@@ -70,6 +70,12 @@ Use `npx ng`, not the global `ng`, which is an older version (21).
 - Design plan and tokens: `docs/DESIGN.md`, `src/styles.css`.
 - Data is sample data in memory. It resets on reload.
 - Preview states by adding `?state=loading`, `error`, `empty` or `offline` to an address.
-- Money, date and streak rules were needed for the screens, so `src/app/core` already exists with tests. Phase 2 completes it: test B as a unit test, plus the quick-add text rules.
-- Quick add is a plain form (task or expense) until Phase 2. Search comes in Phase 5.
-- `alreadyLogged` sits on the bill in sample data. In the database it must belong to one cycle's payment, not to the bill for ever.
+- Search comes in Phase 5.
+
+## Phase 2 notes
+
+- `core/money/payments.ts` turns bills into payments due. `alreadyLogged` belongs to one due date, and `firstDue` stops a new bill from being due before it starts. The database needs both.
+- A bill added after its due day has passed starts next month, as the spec example requires. Setup in Phase 4 must therefore ask whether a bill was already due in the current cycle.
+- `core/quick-add`: `readLine` reads one line, `entry.ts` keeps the person's corrections, `draft.ts` checks and describes. Add new wording to `quick-add.spec.ts` first.
+- When a line is unclear it stays a task with its full text and a reason (`doubt`). Never guess silently, above all with money.
+- Events and bills can be undone right after adding, but have no edit or remove button yet (Phases 4 and 5).

@@ -4,6 +4,9 @@ import { Account, AccountRepository } from '../data/account-repository';
 /** Change this whenever the notice changes, so that people are asked again. */
 export const CONSENT_VERSION = '2026-12-25-draft';
 
+/** Lets someone who already agreed open their plan without a connection. */
+const REMEMBERED_KEY = 'payday-account';
+
 @Injectable({ providedIn: 'root' })
 export class AccountStore {
   private readonly repository = inject(AccountRepository);
@@ -27,10 +30,21 @@ export class AccountStore {
 
   async start(): Promise<void> {
     if (!this.available) return;
+    const remembered = readRemembered();
+    if (!navigator.onLine && remembered) {
+      this.account.set(remembered);
+      this.consent.set('given');
+      this.status.set('ready');
+      addEventListener('online', () => void this.start(), { once: true });
+      return;
+    }
     this.status.set('loading');
     try {
       await this.repository.watch((account) => {
+        // Without a connection Supabase cannot renew a sign-in. That does not mean it has ended.
+        if (!account && !navigator.onLine && this.account()) return;
         this.status.set('ready');
+        if (!account) localStorage.removeItem(REMEMBERED_KEY);
         // Supabase repeats this news, for example when the browser tab is opened again.
         if (account?.id === this.account()?.id) return;
         this.account.set(account);
@@ -53,7 +67,11 @@ export class AccountStore {
       result = 'error';
     }
     // The person may have signed out while waiting.
-    if (this.account() === account) this.consent.set(result);
+    if (this.account() !== account) return;
+    if (result === 'error' && !navigator.onLine && readRemembered()?.id === account?.id)
+      result = 'given';
+    this.consent.set(result);
+    if (result === 'given') this.remember();
   }
 
   signInWithGoogle(): Promise<void> {
@@ -81,7 +99,12 @@ export class AccountStore {
     return this.attempt(async () => {
       await this.repository.giveConsent(CONSENT_VERSION);
       this.consent.set('given');
+      this.remember();
     }, 'Your answer was not saved. Check your connection, then try again.');
+  }
+
+  private remember(): void {
+    localStorage.setItem(REMEMBERED_KEY, JSON.stringify(this.account()));
   }
 
   /** Error details are not logged, because they can hold personal data. */
@@ -96,6 +119,14 @@ export class AccountStore {
     } finally {
       this.busy.set(false);
     }
+  }
+}
+
+function readRemembered(): Account | null {
+  try {
+    return JSON.parse(localStorage.getItem(REMEMBERED_KEY) ?? 'null') as Account | null;
+  } catch {
+    return null;
   }
 }
 

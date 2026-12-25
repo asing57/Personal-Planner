@@ -1,29 +1,7 @@
 import { Injectable } from '@angular/core';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { environment } from '../../../environments/environment';
 import { Account, AccountRepository } from '../account-repository';
-
-let client: Promise<SupabaseClient> | null = null;
-
-/** One client for the whole app, downloaded only when a project is connected. */
-export function supabase(): Promise<SupabaseClient> {
-  client ??= import('@supabase/supabase-js')
-    .then(({ createClient }) =>
-      createClient(environment.supabaseUrl, environment.supabaseKey, {
-        auth: { flowType: 'pkce' },
-      }),
-    )
-    .catch((error: unknown) => {
-      client = null; // Lets a later attempt download it again.
-      throw error;
-    });
-  return client;
-}
-
-/** Supabase returns errors instead of throwing them. */
-function check({ error }: { error: unknown }): void {
-  if (error) throw error;
-}
+import { check, supabase } from './client';
 
 @Injectable()
 export class SupabaseAccountRepository extends AccountRepository {
@@ -60,9 +38,10 @@ export class SupabaseAccountRepository extends AccountRepository {
 
   override async consentVersion(): Promise<string | null> {
     const db = await supabase();
-    const result = await db.from('profiles').select('consent_version').maybeSingle();
-    check(result);
-    return (result.data?.consent_version as string | undefined) ?? null;
+    const row = check(await db.from('profiles').select('consent_version').maybeSingle()) as {
+      consent_version: string;
+    } | null;
+    return row?.consent_version ?? null;
   }
 
   override async giveConsent(version: string): Promise<void> {

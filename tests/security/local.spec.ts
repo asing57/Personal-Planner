@@ -1,8 +1,7 @@
 // Runs the real migration files in a small in-memory PostgreSQL (PGlite), so no Docker is needed.
-import { PGlite } from '@electric-sql/pglite';
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import type { PGlite } from '@electric-sql/pglite';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { openDatabase } from './database';
 import { Ids, newIds, Row, TableCase, TABLES } from './rows';
 
 const A = '11111111-1111-1111-1111-111111111111';
@@ -62,25 +61,7 @@ const everything = (table: string) =>
 const rowOf = ({ row }: TableCase, owner: string): Row => ({ ...row(ids[owner]), user_id: owner });
 
 beforeAll(async () => {
-  db = new PGlite();
-  // The parts of Supabase that the migrations rely on. Old, generous default access is switched on
-  // on purpose, to prove that the migrations take it away.
-  await db.exec(`
-    create role anon nologin;
-    create role authenticated nologin;
-    create role service_role nologin bypassrls;
-    create schema auth;
-    create table auth.users (id uuid primary key, email text);
-    create function auth.uid() returns uuid language sql stable
-      as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-    grant usage on schema auth, public to anon, authenticated, service_role;
-    alter default privileges in schema public
-      grant all on tables to anon, authenticated, service_role;
-    insert into auth.users values ('${A}', 'a@example.com'), ('${B}', 'b@example.com');
-  `);
-  const folder = join(process.cwd(), 'supabase/migrations');
-  for (const file of readdirSync(folder).sort())
-    await db.exec(readFileSync(join(folder, file), 'utf8'));
+  db = await openDatabase([A, B]);
   for (const table of TABLES)
     for (const owner of [A, B])
       await insert(table.owner.insert ? owner : 'service_role', table.name, rowOf(table, owner));
@@ -237,6 +218,17 @@ describe('special rules', () => {
       ['habits', { name: 'x', rest_days: [7] }],
     ] as [string, Row][])
       await expect(insert(A, table, row), JSON.stringify(row)).rejects.toMatchObject(CHECK);
+  });
+  it('refuses more rows than one person can need', async () => {
+    const seven = Array.from({ length: 7 }, (_, i) => `('Habit ${i}')`).join();
+    await expect(as(B, `insert into habits (name) values ${seven}`)).rejects.toMatchObject({
+      code: 'P0001',
+    });
+    const five = Array.from({ length: 5 }, (_, i) => `('Habit ${i}')`).join();
+    expect(await as(B, `insert into habits (name) values ${five} returning id`)).toHaveLength(5);
+    // The rows of user B do not use up the room of user A.
+    expect(await as(A, `insert into habits (name) values ${five} returning id`)).toHaveLength(5);
+    await as(B, `delete from habits where name like 'Habit %'`);
   });
   it('deleting an account deletes all of its rows, and nobody else’s', async () => {
     await db.exec(`delete from auth.users where id = '${A}'`);

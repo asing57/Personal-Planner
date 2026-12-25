@@ -56,7 +56,9 @@ export function sampleData(today: IsoDate): PlannerData {
   ];
 
   return {
-    profile: { name: 'Asha', salaryDay, takeHome: rupees(80_000), plannedSavings: rupees(10_000) },
+    name: 'Asha',
+    cycles: [],
+    profile: { salaryDay, takeHome: rupees(80_000), plannedSavings: rupees(10_000) },
     tasks: [
       { id: 't1', title: 'Submit the travel claim', date: today, done: true },
       { id: 't2', title: 'Book the car service', date: today, done: false },

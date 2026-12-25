@@ -1,4 +1,4 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import {
   addDays,
   daysBetween,
@@ -10,16 +10,30 @@ import {
   weekday,
 } from '../core/dates/dates';
 import { streak } from '../core/habits/streak';
-import { Cycle, cycleFor, isInCycle, nextDue } from '../core/money/cycle';
-import { Category } from '../core/money/kinds';
+import { Cycle, cycleFor, dueDatesIn, isInCycle, nextDue } from '../core/money/cycle';
+import { Category, guessBillKind } from '../core/money/kinds';
 import { Paise } from '../core/money/money';
 import { PaymentDue, paymentsDue } from '../core/money/payments';
 import { safeToSpend } from '../core/money/safe-to-spend';
 import { Draft } from '../core/quick-add/draft';
-import { Bill, emptyData, Goal, GoalStep, Habit, JournalEntry, PlannerData } from '../data/models';
-import { PlannerRepository } from '../data/repositories';
+import {
+  Bill,
+  emptyData,
+  Goal,
+  GoalStep,
+  Habit,
+  JournalEntry,
+  MAX_GOALS,
+  MAX_HABITS,
+  PlannerData,
+  Profile,
+  SalaryCycle,
+} from '../data/models';
+import { OwnRepository, PlannerRepository } from '../data/repositories';
 import { sampleData } from '../data/sample/sample-data';
-import { previewState } from '../data/sample/sample-repository';
+import { previewState, SampleRepository } from '../data/sample/sample-repository';
+import { AccountStore } from './account-store';
+import { clearCopy, readCopy, writeCopy } from './offline-copy';
 
 export interface BillDue extends PaymentDue<Bill> {
   overdue: boolean;
@@ -30,6 +44,8 @@ export interface HabitToday {
   done: boolean;
   resting: boolean;
   streak: number;
+  /** Monday to Sunday of this week. */
+  week: { date: IsoDate; state: 'done' | 'rest' | 'open' | 'missed' }[];
 }
 
 export interface Notice {
@@ -37,18 +53,55 @@ export interface Notice {
   undo?: () => void;
 }
 
-type Removable = 'tasks' | 'expenses';
+export type Removable = 'tasks' | 'events' | 'expenses' | 'bills' | 'habits' | 'goals';
+
+/** What first-time setup collects. Every part can be skipped. */
+export interface SetupAnswers {
+  name: string;
+  salaryDay: number | null;
+  takeHome: Paise | null;
+  /** Spent since payday, before using the app. */
+  spentSoFar: Paise;
+  payments: { name: string; amount: Paise; dueDay: number }[];
+  goal: { name: string; target: Paise | null; monthly: Paise } | null;
+}
+
+const RETRY_MS = 15_000;
+/** After this long in the background, the plan is read again, in case it changed on another device. */
+const REFRESH_AFTER_MS = 5 * 60_000;
 
 @Injectable({ providedIn: 'root' })
 export class PlannerStore {
-  private readonly repository = inject(PlannerRepository);
+  private readonly account = inject(AccountStore);
+  private readonly own = inject(OwnRepository);
+  private readonly sample = inject(SampleRepository);
   private readonly data = signal<PlannerData>(emptyData());
+  /** What the database is known to hold. Everything different from it still has to be saved. */
+  private saved = this.data();
+  private saving = false;
+  private loadedAt = 0;
+  /** Changes when another plan is opened, so late answers for the old one are ignored. */
+  private turn = 0;
 
   readonly status = signal<'loading' | 'ready' | 'error'>('loading');
-  readonly offline = signal(previewState() === 'offline' || !navigator.onLine);
+  private readonly connected = signal(previewState() !== 'offline' && navigator.onLine);
+  /** The account could not be reached, so an earlier copy is showing. */
+  readonly stale = signal(false);
+  /** The plan can be read but not changed. */
+  readonly offline = computed(() => !this.connected() || this.stale());
+  readonly saveState = signal<'saved' | 'saving' | 'problem'>('saved');
+  /** A signed-in person can look at the sample without touching their own plan. */
+  private readonly wantsSample = signal(false);
+  readonly ownerId = computed(() =>
+    this.account.consent() === 'given' && !this.wantsSample()
+      ? (this.account.account()?.id ?? null)
+      : null,
+  );
+  readonly isSample = computed(() => !this.ownerId());
   readonly notice = signal<Notice | null>(null);
   readonly today = signal<IsoDate>(todayInIndia(new Date()));
 
+  readonly name = computed(() => this.data().name);
   readonly profile = computed(() => this.data().profile);
   readonly tasks = computed(() => this.data().tasks);
   readonly events = computed(() => this.data().events);
@@ -62,6 +115,16 @@ export class PlannerStore {
   // Today
   readonly todayTasks = computed(() => this.tasks().filter((task) => task.date === this.today()));
   readonly topTasks = computed(() => this.todayTasks().slice(0, 3));
+  /** Unfinished tasks from the last two weeks. */
+  readonly leftTasks = computed(() =>
+    this.tasks().filter(
+      (task) => !task.done && task.date < this.today() && task.date >= addDays(this.today(), -14),
+    ),
+  );
+  readonly habits = computed(() => this.data().habits);
+  readonly bills = computed(() => this.data().bills);
+  readonly expenses = computed(() => this.data().expenses);
+  readonly journal = computed(() => this.data().journal);
   readonly habitsToday = computed<HabitToday[]>(() => {
     const today = this.today();
     return this.data().habits.map((habit) => {
@@ -75,6 +138,17 @@ export class PlannerStore {
         done: dates.has(today),
         resting: habit.restDays.includes(weekday(today)),
         streak: streak(dates, habit.restDays, today),
+        week: Array.from({ length: 7 }, (_, index) => {
+          const date = addDays(startOfWeek(today), index);
+          const state = dates.has(date)
+            ? 'done'
+            : habit.restDays.includes(weekday(date))
+              ? 'rest'
+              : date < today
+                ? 'missed'
+                : 'open';
+          return { date, state };
+        }),
       };
     });
   });
@@ -101,6 +175,14 @@ export class PlannerStore {
   readonly cycle = computed<Cycle | null>(() => {
     const profile = this.profile();
     return profile && cycleFor(this.today(), profile.salaryDay);
+  });
+  /** Pay and savings for this cycle. They can differ from the usual ones. */
+  readonly pay = computed(() => {
+    const cycle = this.cycle();
+    return (
+      this.data().cycles.find(({ start, end }) => start === cycle?.start && end === cycle.end) ??
+      this.profile()
+    );
   });
   readonly daysLeft = computed(() => {
     const cycle = this.cycle();
@@ -134,33 +216,160 @@ export class PlannerStore {
       .sort((a, b) => b.amount - a.amount);
   });
   readonly safe = computed(() => {
-    const profile = this.profile();
-    if (!profile) return null;
+    const pay = this.pay();
+    if (!pay) return null;
     return safeToSpend({
-      takeHome: profile.takeHome,
+      takeHome: pay.takeHome,
       fixedPayments: this.billsThisCycle(),
-      plannedSavings: profile.plannedSavings,
+      plannedSavings: pay.plannedSavings,
       expenses: this.cycleExpenses().map((expense) => expense.amount),
     });
   });
 
   constructor() {
-    void this.load();
-    const refreshDay = () => this.today.set(todayInIndia(new Date()));
-    document.addEventListener('visibilitychange', refreshDay);
-    setInterval(refreshDay, 60_000);
-    addEventListener('online', () => this.offline.set(false));
-    addEventListener('offline', () => this.offline.set(true));
+    // Opens the right plan at the start, and again after signing in or out.
+    effect(() => {
+      const waiting =
+        this.account.status() === 'loading' ||
+        (!!this.account.account() && this.account.consent() !== 'given');
+      const owner = this.ownerId();
+      if (waiting) return;
+      untracked(() => {
+        if (!owner && !this.account.account()) {
+          clearCopy();
+          this.wantsSample.set(false);
+        }
+        void this.open();
+      });
+    });
+
+    const wake = () => {
+      this.today.set(todayInIndia(new Date()));
+      if (document.visibilityState !== 'visible' || !this.ownerId()) return;
+      if (Date.now() - this.loadedAt > REFRESH_AFTER_MS) void this.refresh();
+    };
+    document.addEventListener('visibilitychange', wake);
+    setInterval(() => this.today.set(todayInIndia(new Date())), 60_000);
+    addEventListener('online', () => {
+      this.connected.set(previewState() !== 'offline');
+      if (this.ownerId()) void this.refresh();
+    });
+    addEventListener('offline', () => this.connected.set(false));
+    addEventListener('beforeunload', (event) => {
+      if (this.unsaved()) event.preventDefault();
+    });
+    // A new salary cycle keeps the pay it started with, even when the usual pay changes later.
+    effect(() => {
+      const cycle = this.cycle();
+      if (this.status() !== 'ready' || !this.ownerId() || this.offline() || !cycle) return;
+      untracked(() => {
+        const { cycles, profile } = this.data();
+        if (!profile || cycles.some(({ start }) => start === cycle.start)) return;
+        const { takeHome, plannedSavings } = profile;
+        this.edit((data) => ({
+          ...data,
+          cycles: [...data.cycles, { ...cycle, takeHome, plannedSavings }],
+        }));
+      });
+    });
   }
 
+  /** Shows the plan of the person signed in, or the sample. */
   async load(): Promise<void> {
+    return this.open();
+  }
+
+  private async open(): Promise<void> {
+    const turn = ++this.turn;
     this.status.set('loading');
+    this.stale.set(false);
+    this.saveState.set('saved');
     try {
-      this.data.set(await this.repository.load(this.today()));
-      this.status.set('ready');
+      const data = await this.repository().load(this.today());
+      if (turn !== this.turn) return;
+      this.show(data);
+      if (this.ownerId()) void this.own.recordVisit(this.today()).catch(() => undefined);
     } catch {
-      this.status.set('error');
+      if (turn !== this.turn) return;
+      const owner = this.ownerId();
+      const copy = owner && readCopy(owner);
+      if (!copy) return this.status.set('error');
+      this.show(copy);
+      this.stale.set(true);
     }
+  }
+
+  /** Reads the plan again without covering the screen. Unsaved changes go first. */
+  async refresh(): Promise<void> {
+    if (this.status() !== 'ready') return this.open();
+    if (this.unsaved()) await this.sync();
+    if (this.unsaved()) return;
+    const turn = this.turn;
+    const before = this.data();
+    try {
+      const data = await this.repository().load(this.today());
+      // Something was changed while waiting. Keep that, and read again another time.
+      if (turn !== this.turn || this.data() !== before) return;
+      this.show(data);
+      this.stale.set(false);
+    } catch {
+      // What is on screen stays. Saving reports its own problems.
+    }
+  }
+
+  private repository(): PlannerRepository {
+    return this.ownerId() ? this.own : this.sample;
+  }
+
+  private show(data: PlannerData): void {
+    this.saved = data;
+    this.data.set(data);
+    this.loadedAt = Date.now();
+    this.status.set('ready');
+    this.keepCopy();
+  }
+
+  private keepCopy(): void {
+    const owner = this.ownerId();
+    if (owner && !this.stale()) writeCopy(owner, this.saved);
+  }
+
+  private unsaved(): boolean {
+    return !!this.ownerId() && this.saved !== this.data();
+  }
+
+  /** Saves everything that differs, one version after another. */
+  async sync(): Promise<void> {
+    if (!this.ownerId() || this.saving) return;
+    const turn = this.turn;
+    this.saving = true;
+    this.saveState.set('saving');
+    try {
+      while (turn === this.turn && this.unsaved()) {
+        const target = this.data();
+        await this.own.save(this.saved, target);
+        if (turn !== this.turn) break;
+        this.saved = target;
+        this.keepCopy();
+      }
+      if (turn === this.turn) this.saveState.set('saved');
+    } catch {
+      if (turn === this.turn) {
+        this.saveState.set('problem');
+        setTimeout(() => {
+          if (turn === this.turn && this.saveState() === 'problem') void this.sync();
+        }, RETRY_MS);
+      }
+    } finally {
+      this.saving = false;
+      // A plan opened while the old one was still saving may have changes of its own.
+      if (turn !== this.turn && this.unsaved()) void this.sync();
+    }
+  }
+
+  /** Goes back to what the account holds, when a change can never be saved. */
+  dropUnsaved(): void {
+    void this.open();
   }
 
   // Lookups used by more than one screen
@@ -198,8 +407,6 @@ export class PlannerStore {
     const without = <T extends { id: string }>(items: T[]) =>
       items.filter((item) => !ids.has(item.id));
     const only = drafts.length === 1 ? drafts[0] : null;
-    // Tasks and expenses have their own Remove button, so one of those needs no Undo here.
-    const canRemove = only?.kind === 'task' || only?.kind === 'expense';
     this.edit(
       (data) => ({
         ...data,
@@ -209,17 +416,15 @@ export class PlannerStore {
         bills: [...data.bills, ...added.bills],
       }),
       only ? this.addedMessage(only) : `${drafts.length} things added`,
-      canRemove
-        ? undefined
-        : () =>
-            this.edit((data) => ({
-              ...data,
-              tasks: without(data.tasks),
-              events: without(data.events),
-              expenses: without(data.expenses),
-              bills: without(data.bills),
-              billPayments: data.billPayments.filter((payment) => !ids.has(payment.billId)),
-            })),
+      () =>
+        this.edit((data) => ({
+          ...data,
+          tasks: without(data.tasks),
+          events: without(data.events),
+          expenses: without(data.expenses),
+          bills: without(data.bills),
+          billPayments: data.billPayments.filter((payment) => !ids.has(payment.billId)),
+        })),
     );
   }
 
@@ -352,27 +557,257 @@ export class PlannerStore {
     );
   }
 
+  /** Every delete can be undone, together with everything that belongs to it. */
   remove(kind: Removable, id: string, label: string): void {
-    const list: { id: string }[] = this.data()[kind];
-    const index = list.findIndex((item) => item.id === id);
+    const before = this.data();
+    const index = (before[kind] as { id: string }[]).findIndex((item) => item.id === id);
     if (index < 0) return;
-    const item = list[index];
+    const payments = before.billPayments.filter(({ billId }) => billId === id);
+    const logs = before.habitLogs.filter(({ habitId }) => habitId === id);
+    const links = new Map(
+      before.goals
+        .filter((goal) => goal.habit?.habitId === id)
+        .map((goal) => [goal.id, goal.habit]),
+    );
     this.edit(
       (data) => ({
         ...data,
-        [kind]: (data[kind] as { id: string }[]).filter((other) => other.id !== id),
+        [kind]: (data[kind] as { id: string }[]).filter((item) => item.id !== id),
+        ...(payments.length && {
+          billPayments: data.billPayments.filter(({ billId }) => billId !== id),
+        }),
+        ...(kind === 'habits' && {
+          habitLogs: data.habitLogs.filter(({ habitId }) => habitId !== id),
+          goals: data.goals.map((goal) =>
+            goal.habit?.habitId === id ? { ...goal, habit: undefined } : goal,
+          ),
+        }),
       }),
       `Removed “${label}”`,
       () =>
         this.edit((data) => {
           const restored = [...(data[kind] as { id: string }[])];
-          restored.splice(index, 0, item);
-          return { ...data, [kind]: restored };
+          restored.splice(index, 0, before[kind][index]);
+          return {
+            ...data,
+            ...(kind === 'habits' && {
+              habitLogs: [...data.habitLogs, ...logs],
+              goals: data.goals.map((goal) =>
+                links.has(goal.id) ? { ...goal, habit: links.get(goal.id) } : goal,
+              ),
+            }),
+            ...(payments.length && { billPayments: [...data.billPayments, ...payments] }),
+            [kind]: restored,
+          };
         }),
     );
   }
 
+  /** Saves corrections to something that already exists. */
+  change(kind: 'tasks' | 'events' | 'expenses' | 'bills', id: string, draft: Draft): void {
+    const title = draft.title.trim();
+    const { date } = draft;
+    const swap = <T extends { id: string }>(items: T[], change: (item: T) => T) =>
+      items.map((item) => (item.id === id ? change(item) : item));
+    this.edit((data) => {
+      switch (kind) {
+        case 'tasks':
+          return { ...data, tasks: swap(data.tasks, (task) => ({ ...task, title, date })) };
+        case 'events':
+          return {
+            ...data,
+            events: swap(data.events, (event) => ({
+              ...event,
+              title,
+              date,
+              start: draft.start!,
+              minutes: draft.minutes!,
+            })),
+          };
+        case 'expenses':
+          return {
+            ...data,
+            expenses: swap(data.expenses, (expense) => ({
+              ...expense,
+              note: title,
+              amount: draft.amount!,
+              category: draft.category,
+              date,
+            })),
+          };
+        case 'bills':
+          return this.withBill(data, id, title, draft);
+      }
+    }, 'Changes saved');
+  }
+
+  private withBill(data: PlannerData, id: string, name: string, draft: Draft): PlannerData {
+    const old = data.bills.find((bill) => bill.id === id);
+    const cycle = this.cycle();
+    if (!old) return data;
+    const dueDay = draft.dueDay!;
+    const moved = dueDay !== old.dueDay;
+    const waiting = !!old.firstDue && old.firstDue > this.today();
+    const firstDue = moved && waiting ? nextDue(dueDay, this.today()) : old.firstDue;
+    const now = cycle ? dueDatesIn(cycle, dueDay).filter((d) => !firstDue || d >= firstDue) : [];
+    const loggedFor = now[0] ?? nextDue(dueDay, this.today());
+    const bill: Bill = {
+      id,
+      name,
+      kind: draft.billKind,
+      amount: draft.amount!,
+      dueDay,
+      ...(firstDue && { firstDue }),
+      ...(draft.billKind === 'Card bill' &&
+        draft.alreadyLogged && {
+          alreadyLogged: { dueDate: loggedFor, amount: draft.alreadyLogged },
+        }),
+    };
+    return {
+      ...data,
+      bills: data.bills.map((item) => (item.id === id ? bill : item)),
+      // A payment already ticked in this cycle stays ticked on the new due date.
+      billPayments:
+        moved && cycle && now.length
+          ? data.billPayments.map((payment) =>
+              payment.billId === id && isInCycle(payment.dueDate, cycle)
+                ? { ...payment, dueDate: now[0] }
+                : payment,
+            )
+          : data.billPayments,
+    };
+  }
+
+  moveToToday(ids: readonly string[]): void {
+    const before = new Map(this.tasks().map((task) => [task.id, task.date]));
+    const today = this.today();
+    this.edit(
+      (data) => ({
+        ...data,
+        tasks: data.tasks.map((task) => (ids.includes(task.id) ? { ...task, date: today } : task)),
+      }),
+      ids.length === 1 ? 'Task moved to today' : `${ids.length} tasks moved to today`,
+      () =>
+        this.edit((data) => ({
+          ...data,
+          tasks: data.tasks.map((task) =>
+            ids.includes(task.id) ? { ...task, date: before.get(task.id) ?? task.date } : task,
+          ),
+        })),
+    );
+  }
+
+  /** Adds a habit, or changes the one with the same id. */
+  saveHabit(habit: Habit): void {
+    this.edit((data) => put(data, 'habits', habit, MAX_HABITS), 'Habit saved');
+  }
+
+  saveGoal(goal: Goal): void {
+    this.edit((data) => put(data, 'goals', goal, MAX_GOALS), 'Goal saved');
+  }
+
+  saveSettings(name: string, profile: Profile | null): void {
+    const cycle = profile && cycleFor(this.today(), profile.salaryDay);
+    this.edit(
+      (data) => ({
+        ...data,
+        name,
+        profile,
+        cycles: cycle ? withCycle(data.cycles, { ...cycle, ...payOf(profile) }) : data.cycles,
+      }),
+      'Changes saved',
+    );
+  }
+
+  /** Changes pay and savings for the current cycle only, for example in a bonus month. */
+  saveCyclePay(takeHome: Paise, plannedSavings: Paise): void {
+    const cycle = this.cycle();
+    if (!cycle) return;
+    this.edit(
+      (data) => ({
+        ...data,
+        cycles: withCycle(data.cycles, { ...cycle, takeHome, plannedSavings }),
+      }),
+      'Pay saved for this cycle only',
+    );
+  }
+
+  finishSetup(answers: SetupAnswers): void {
+    const today = this.today();
+    const { salaryDay, takeHome, goal } = answers;
+    const id = () => crypto.randomUUID();
+    const profile: Profile | null =
+      salaryDay !== null && takeHome !== null
+        ? { salaryDay, takeHome, plannedSavings: goal?.monthly ?? 0 }
+        : null;
+    const cycle = profile && cycleFor(today, profile.salaryDay);
+    const start = cycle?.start ?? today;
+    const bills: Bill[] = answers.payments.map(({ name, amount, dueDay }) => ({
+      id: id(),
+      name,
+      kind: guessBillKind(name),
+      amount,
+      dueDay,
+      // This cycle's pay covered these payments, also the ones that are already over.
+      firstDue: start,
+    }));
+    this.edit((data) => ({
+      ...data,
+      name: answers.name.trim(),
+      profile,
+      cycles: cycle ? withCycle(data.cycles, { ...cycle, ...payOf(profile) }) : data.cycles,
+      bills: [...data.bills, ...bills],
+      billPayments: [
+        ...data.billPayments,
+        ...bills.flatMap((bill) =>
+          (cycle ? dueDatesIn(cycle, bill.dueDay) : [])
+            .filter((dueDate) => dueDate < today)
+            .map((dueDate) => ({ billId: bill.id, dueDate })),
+        ),
+      ],
+      expenses: answers.spentSoFar
+        ? [
+            ...data.expenses,
+            {
+              id: id(),
+              note: 'Spent before I started',
+              amount: answers.spentSoFar,
+              category: 'Other' as const,
+              date: today,
+            },
+          ]
+        : data.expenses,
+      goals:
+        goal && data.goals.length < MAX_GOALS
+          ? [
+              ...data.goals,
+              {
+                id: id(),
+                name: goal.name,
+                steps: [],
+                ...(goal.target && {
+                  savings: { monthly: goal.monthly, saved: 0, target: goal.target },
+                }),
+              },
+            ]
+          : data.goals,
+    }));
+  }
+
+  /** Everything the account holds, for the download in Settings. */
+  exportData(): PlannerData {
+    return this.data();
+  }
+
+  async deleteAccount(): Promise<void> {
+    await this.own.deleteAccount();
+    this.turn++;
+    clearCopy();
+    await this.account.signOut();
+  }
+
   clearSample(): void {
+    if (this.account.account()) return this.wantsSample.set(false);
     const before = this.data();
     this.edit(
       () => emptyData(),
@@ -381,8 +816,10 @@ export class PlannerStore {
     );
   }
 
+  /** The sample never touches a signed-in person's own plan. */
   loadSample(): void {
-    this.edit(() => sampleData(this.today()));
+    if (this.ownerId()) this.wantsSample.set(true);
+    else this.edit(() => sampleData(this.today()));
   }
 
   /** Every change passes through here, so offline is read-only everywhere. */
@@ -393,16 +830,42 @@ export class PlannerStore {
   ): void {
     if (this.offline()) {
       this.notice.set({
-        text: 'You are offline, so this change was not saved. Try again when you are connected.',
+        text: this.connected()
+          ? 'Your account cannot be reached, so this change was not saved. Try again soon.'
+          : 'You are offline, so this change was not saved. Try again when you are connected.',
       });
       return;
     }
     this.data.update(change);
     if (message) this.notice.set({ text: message, undo });
+    void this.sync();
   }
 
   private inSentence(date: IsoDate): string {
     const text = relativeDate(date, this.today());
     return daysBetween(this.today(), date) <= 1 ? text.toLowerCase() : text;
   }
+}
+
+const payOf = ({ takeHome, plannedSavings }: Profile) => ({ takeHome, plannedSavings });
+
+const withCycle = (cycles: SalaryCycle[], cycle: SalaryCycle): SalaryCycle[] => [
+  ...cycles.filter(({ start }) => start !== cycle.start),
+  cycle,
+];
+
+/** Replaces the item with the same id, or adds it when there is still room. */
+function put<K extends 'habits' | 'goals'>(
+  data: PlannerData,
+  kind: K,
+  item: PlannerData[K][number],
+  limit: number,
+): PlannerData {
+  const items = data[kind] as { id: string }[];
+  const exists = items.some(({ id }) => id === item.id);
+  if (!exists && items.length >= limit) return data;
+  return {
+    ...data,
+    [kind]: exists ? items.map((old) => (old.id === item.id ? item : old)) : [...items, item],
+  };
 }

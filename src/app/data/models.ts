@@ -1,12 +1,18 @@
 import { IsoDate } from '../core/dates/dates';
+import { Cycle } from '../core/money/cycle';
 import { BillKind, Category } from '../core/money/kinds';
 import { Paise } from '../core/money/money';
 import { MonthlyBill, PaidRecord } from '../core/money/payments';
 
 export interface Profile {
-  name: string;
   /** Day of the month, 1-31. */
   salaryDay: number;
+  takeHome: Paise;
+  plannedSavings: Paise;
+}
+
+/** What was planned for one salary cycle. It keeps old cycles right when the pay changes later. */
+export interface SalaryCycle extends Cycle {
   takeHome: Paise;
   plannedSavings: Paise;
 }
@@ -77,8 +83,15 @@ export interface JournalEntry {
   mood: Mood | null;
 }
 
+/** The app keeps these limits, and the database repeats them. */
+export const MAX_HABITS = 6;
+export const MAX_GOALS = 5;
+
 export interface PlannerData {
+  name: string;
+  /** Null until the person has given a salary date and take-home pay. */
   profile: Profile | null;
+  cycles: SalaryCycle[];
   tasks: Task[];
   events: PlannerEvent[];
   bills: Bill[];
@@ -93,7 +106,9 @@ export interface PlannerData {
 }
 
 export const emptyData = (): PlannerData => ({
+  name: '',
   profile: null,
+  cycles: [],
   tasks: [],
   events: [],
   bills: [],

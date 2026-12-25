@@ -7,7 +7,8 @@ import { sampleData } from './sample-data';
 /** Add ?state=loading, error, empty or offline to the address to preview those states. */
 export const previewState = (): string | null => new URLSearchParams(location.search).get('state');
 
-@Injectable()
+/** Made-up data that lives in memory and disappears on reload. */
+@Injectable({ providedIn: 'root' })
 export class SampleRepository extends PlannerRepository {
   private readonly preview = previewState();
 
@@ -15,5 +16,9 @@ export class SampleRepository extends PlannerRepository {
     if (this.preview === 'loading') return new Promise(() => undefined);
     if (this.preview === 'error') throw new Error('Preview of the error state');
     return this.preview === 'empty' ? emptyData() : sampleData(today);
+  }
+
+  override async save(): Promise<void> {
+    // Nothing to keep.
   }
 }

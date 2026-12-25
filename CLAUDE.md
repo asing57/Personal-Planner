@@ -1,4 +1,4 @@
-# Personal Planner
+# Planora
 
 A planner for the whole day, made for India. It began as "Payday Planner"; on 25 Dec 2026 the owner made it general.
 Money is one section among twelve, not the main one. Where `docs/SPEC.md` puts payday first, this decision wins.
@@ -8,7 +8,7 @@ Money is one section among twelve, not the main one. Where `docs/SPEC.md` puts p
 
 ## Current phase
 
-**Redesign done on 25 Dec 2026 (branch `launch-ready`, pushed to `main`): whole-life sections, six themes, and a second pass that made it calm and minimal at the owner's request (`docs/DESIGN.md`, fourth version). The backend for the new sections is done too: ten new tables, applied to the test project and tested there. Google sign-in is switched on in the test project. The online version for friends is https://kiteday.pages.dev (test project, uploaded by hand with `wrangler pages deploy`, see `docs/GO_LIVE.md`). Next: Razorpay. The code is public at github.com/asing57/Personal-Planner, so nothing private may be committed.**
+**Redesign done on 25 Dec 2026 (branch `launch-ready`, pushed to `main`): whole-life sections, six themes, and a second pass that made it calm and minimal at the owner's request (`docs/DESIGN.md`, fourth version). The backend for the new sections is done too: ten new tables, applied to the test project and tested there. Google sign-in is switched on in the test project. The online version for friends is https://planora-in.pages.dev (test project, uploaded by hand with `wrangler pages deploy`, see `docs/GO_LIVE.md`). Next: Razorpay. The code is public at github.com/asing57/Personal-Planner, so nothing private may be committed.**
 Update this section at the end of every phase.
 
 | Phase | Status |
@@ -20,7 +20,7 @@ Update this section at the end of every phase.
 | 4 Today and Money on real data, setup | Done locally |
 | 5 Week, Goals, review, undo, search | Done locally |
 | 6 Install, offline, export, deletion, accessibility | Done locally |
-| 7 Public pages, deploy | Test version live at kiteday.pages.dev |
+| 7 Public pages, deploy | Test version live at planora-in.pages.dev |
 | 8 Razorpay test payments | Built and switched off. Needs test keys |
 | 9 Full review and launch checklist | Done: `docs/GO_LIVE.md` |
 
@@ -120,5 +120,6 @@ Use `npx ng`, not the global `ng`, which is an older version (21).
 - The laptop menu can be folded to icons (`Appearance.folded`, kept on the device).
 - Themes: `[data-palette]` in `styles.css` and `PALETTES` in `state/appearance.ts`. Use tokens, never fixed colours. `.hued` with `--hue` gives a section or item its own colour.
 - An account may keep 12 habits (`MAX_HABITS`, also a database limit; it was 6). Never save the sample to an account.
+- Since 26 Dec 2026 the owner calls the app Planora. Other planner apps use that name too, so it still needs a trademark check.
 - Internal ids still say `payday-planner` (package, `dist` folder, Supabase config) on purpose.
 - `node scripts/shots.mjs <folder>` pictures every screen from the running app.

@@ -238,7 +238,7 @@ export class Settings {
     };
     const { life, ...plan } = this.store.exportData();
     const text = JSON.stringify({ exportedAt, note, ...plan, ...life }, null, 2);
-    download(`personal-planner-${exportedAt}.json`, text, 'application/json');
+    download(`planora-${exportedAt}.json`, text, 'application/json');
   }
 
   protected downloadExpenses(): void {
@@ -246,7 +246,7 @@ export class Settings {
       .expenses()
       .map(({ date, note, category, amount }) => [date, note, category, amount / 100]);
     const text = toCsv([['Date', 'Expense', 'Category', 'Amount in rupees'], ...rows]);
-    download(`personal-planner-expenses-${this.store.today()}.csv`, text, 'text/csv');
+    download(`planora-expenses-${this.store.today()}.csv`, text, 'text/csv');
   }
 
   protected async signOut(): Promise<void> {

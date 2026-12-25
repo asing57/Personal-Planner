@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-const page = (name: string) => `${name} | Personal Planner`;
+const page = (name: string) => `${name} | Planora`;
 
 export const routes: Routes = [
   {
@@ -10,7 +10,7 @@ export const routes: Routes = [
       {
         path: '',
         pathMatch: 'full',
-        title: 'Personal Planner: your whole day in one calm place',
+        title: 'Planora: your whole day in one calm place',
         loadComponent: () => import('./features/public/landing').then((m) => m.Landing),
       },
       {

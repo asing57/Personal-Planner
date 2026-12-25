@@ -1,4 +1,4 @@
-# Personal Planner
+# Planora
 
 A planner for the whole day: tasks and events, habits, health, meals, home, people, journal, notes, library, goals and
 money. Six colour themes, each in light and dark. Made for India: the rupee, salary cycles and India's clock.

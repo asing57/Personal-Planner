@@ -19,7 +19,7 @@
     <div class="flex items-center justify-between gap-1" [class.flex-col]="folded">
       <a routerLink="/today" class="flex min-h-10 min-w-0 items-center pl-2" [class.!pl-0]="folded">
         <app-logo class="whitespace-nowrap !text-[1.1875rem] !gap-2"
-          ><span [class.sr-only]="folded">Personal Planner</span></app-logo
+          ><span [class.sr-only]="folded">Planora</span></app-logo
         >
       </a>
       <button
@@ -108,7 +108,7 @@
   >
     <header class="flex min-h-[4.25rem] items-center gap-2 lg:hidden">
       <a routerLink="/today" class="mr-auto flex min-h-11 items-center">
-        <app-logo><span class="max-sm:sr-only">Personal Planner</span></app-logo>
+        <app-logo><span class="max-sm:sr-only">Planora</span></app-logo>
       </a>
       @if (ready) {
         <button type="button" class="btn btn-quiet" (click)="searching.set(true)">

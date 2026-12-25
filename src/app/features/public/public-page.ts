@@ -13,7 +13,7 @@ import { Logo } from '../../ui/logo';
         class="mx-auto flex min-h-[4.5rem] w-full max-w-[1500px] items-center gap-x-2 px-4 sm:gap-x-6 sm:px-6 lg:px-10"
       >
         <a routerLink="/" class="mr-auto flex min-h-11 items-center"
-          ><app-logo><span class="max-[25rem]:sr-only">Personal Planner</span></app-logo></a
+          ><app-logo><span class="max-[25rem]:sr-only">Planora</span></app-logo></a
         >
         <a routerLink="/pricing" class="flex min-h-11 items-center px-2 font-semibold">Pricing</a>
         @if (account.account()) {

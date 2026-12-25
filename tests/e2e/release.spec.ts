@@ -63,7 +63,7 @@ test('text typed by a person is never run as code', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('week-grid')).toContainText('<img src=x');
   expect(await page.locator('main img').count()).toBe(0);
-  expect(await page.title()).toBe('Week | Personal Planner');
+  expect(await page.title()).toBe('Week | Planora');
 });
 
 test('the landing page pictures load', async ({ page }) => {

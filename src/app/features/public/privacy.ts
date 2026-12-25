@@ -9,7 +9,7 @@ import { Component } from '@angular/core';
         Draft, needs lawyer review.
       </p>
       <p class="mt-4">
-        This page says what Personal Planner keeps about you, why, and what you can do about it.
+        This page says what Planora keeps about you, why, and what you can do about it.
       </p>
 
       <h2>What we keep, and why</h2>
@@ -82,7 +82,7 @@ import { Component } from '@angular/core';
       </p>
 
       <h2>Age</h2>
-      <p>Personal Planner is for people who are 18 or older.</p>
+      <p>Planora is for people who are 18 or older.</p>
 
       <h2>Contact</h2>
       <p>To be added before launch: the name, address and email of the person who answers.</p>

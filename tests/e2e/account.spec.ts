@@ -203,7 +203,7 @@ test('someone can take their data and delete their account', async ({ page }) =>
   const waiting = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download everything' }).click();
   const file = await waiting;
-  expect(file.suggestedFilename()).toBe('personal-planner-2026-12-25.json');
+  expect(file.suggestedFilename()).toBe('planora-2026-12-25.json');
   const text = Buffer.concat(await (await file.createReadStream()).toArray()).toString();
   expect(JSON.parse(text).tasks[0].title).toBe('Pay the plumber');
 

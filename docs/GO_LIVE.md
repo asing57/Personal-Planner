@@ -1,4 +1,4 @@
-# Putting Personal Planner online
+# Putting Planora online
 
 Do these in order. Lines marked **You** need your own accounts or passwords. Everything else can be done for you
 in chat once the login steps are finished.
@@ -56,7 +56,7 @@ If "Delete my account" answers "Invalid JWT", the project still signs with the o
    ```
 
    ```powershell
-   npx wrangler pages deploy C:\Projects\planner\dist\live\browser --project-name kiteday --branch main
+   npx wrangler pages deploy C:\Projects\planner\dist\live\browser --project-name planora-in --branch main
    ```
 
 3. **You:** in Supabase, **Authentication**, **URL Configuration**, set the Site URL to the new address and add
@@ -84,7 +84,7 @@ To switch payments off at once, set the secret `PAID_PLAN_ENABLED` to `false`. N
 - [ ] The refund rule is decided and written in the terms
 - [ ] Decided: what does paying unlock? Today nothing is locked, because the brief does not say
 - [ ] Decided: is "lifetime" for ₹299 safe, when hosting costs repeat every month?
-- [ ] Name and trademark check for "Personal Planner", which is still a working name
+- [ ] Name and trademark check for "Planora", which is still a working name
 - [ ] Two-step sign-in on your Google, Supabase, Cloudflare, Razorpay and GitHub accounts
 - [ ] Supabase paid plan, or accept that a quiet free project pauses and has no downloadable backups
 - [ ] Google app published (it stays limited to listed test users until then)

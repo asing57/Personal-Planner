@@ -8,7 +8,7 @@ Money is one section among twelve, not the main one. Where `docs/SPEC.md` puts p
 
 ## Current phase
 
-**Redesign done on 25 Dec 2026 (branch `launch-ready`, pushed to `main`): whole-life sections, six themes, and a second pass that made it calm and minimal at the owner's request (`docs/DESIGN.md`, fourth version). The new sections are screens only. Next: the backend phase, a NEW migration for the tables behind `LifeStore` and for habit `target`/`unit`. After that Google sign-in (Part B of `docs/SUPABASE_SETUP.md`), Cloudflare and Razorpay, all untested. The code is public at github.com/asing57/Personal-Planner, so nothing private may be committed.**
+**Redesign done on 25 Dec 2026 (branch `launch-ready`, pushed to `main`): whole-life sections, six themes, and a second pass that made it calm and minimal at the owner's request (`docs/DESIGN.md`, fourth version). The backend for the new sections is done too: ten new tables, applied to the test project and tested there. Next: Google sign-in (Part B of `docs/SUPABASE_SETUP.md`), Cloudflare and Razorpay, all untested. The code is public at github.com/asing57/Personal-Planner, so nothing private may be committed.**
 Update this section at the end of every phase.
 
 | Phase | Status |
@@ -109,11 +109,15 @@ Use `npx ng`, not the global `ng`, which is an older version (21).
 
 ## Whole-life redesign notes
 
-- `LifeStore` (`state/life-store.ts`) holds health, meals, shopping, chores, renewals, people, notes and library in memory only. Signed-in people are told so by `app-page-head [memoryOnly]`. Remove that only when saving really works.
+- Health, meals, shopping, chores, renewals, people, notes and library are `PlannerData.life`. `LifeStore` (`state/life-store.ts`) reads and changes them through `PlannerStore.changeLife`, so saving, retry, undo and the offline copy are shared. Their tables are in `data/supabase/life-tables.ts`.
+- Form limits and database checks must match. A value the database refuses blocks all later saving.
+- A new part of `PlannerData` also needs a default in `emptyData()`, because older offline copies miss it.
+- Health's water (`health_logs`) and a counted habit such as "Drink water" (`habit_amounts`) are separate for an account. Only the sample shares them.
+- `tests/security/live.spec.ts` also runs the app's own `SupabaseRepository` with a full plan on the test project.
 - Sections are listed once in `ui/sections.ts`. Forms for life items are described in `shell/life-editor.ts`.
 - Calm rules: colour only in the sky, the habit tiles and one main button per screen. No coloured icon beside a heading. Prefer one sheet with columns over many cards. Headings and figures use `font-display` (Newsreader) at normal weight.
 - The laptop menu can be folded to icons (`Appearance.folded`, kept on the device).
 - Themes: `[data-palette]` in `styles.css` and `PALETTES` in `state/appearance.ts`. Use tokens, never fixed colours. `.hued` with `--hue` gives a section or item its own colour.
-- The sample shows 8 habits; an account may keep 6 (`MAX_HABITS`, also a database limit). Never save the sample to an account.
+- An account may keep 12 habits (`MAX_HABITS`, also a database limit; it was 6). Never save the sample to an account.
 - Internal ids still say `payday-planner` (package, `dist` folder, Supabase config) on purpose.
 - `node scripts/shots.mjs <folder>` pictures every screen from the running app.

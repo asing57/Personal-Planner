@@ -10,7 +10,7 @@ import { Cover } from './cover';
   selector: 'app-library',
   imports: [Cover, LucidePlus, PageHead],
   template: `
-    <app-page-head path="library" [memoryOnly]="true">
+    <app-page-head path="library">
       <button type="button" class="btn" (click)="open(null)">Add a title</button>
     </app-page-head>
     @if (life.shelf().length) {

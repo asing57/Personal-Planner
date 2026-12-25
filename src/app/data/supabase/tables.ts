@@ -1,5 +1,6 @@
 import { Mood, PlannerData } from '../models';
 import { BillKind, Category } from '../../core/money/kinds';
+import { LIFE_TABLES, readLife } from './life-tables';
 
 export type Row = Record<string, unknown>;
 
@@ -35,7 +36,13 @@ export const TABLES: Table[] = [
     name: 'habits',
     key: ['id'],
     rows: ({ habits }) =>
-      habits.map(({ id, name, restDays }) => ({ id, name, rest_days: restDays })),
+      habits.map(({ id, name, restDays, target, unit }) => ({
+        id,
+        name,
+        rest_days: restDays,
+        target: target ?? null,
+        unit: target ? unit : null,
+      })),
   },
   {
     name: 'habit_logs',
@@ -144,6 +151,7 @@ export const TABLES: Table[] = [
     key: ['user_id', 'week_start'],
     rows: ({ reviewedWeeks }) => reviewedWeeks.map((week_start) => ({ week_start })),
   },
+  ...LIFE_TABLES,
 ];
 
 const keyOf = (row: Row, key: string[]): string => key.map((column) => row[column]).join(' ');
@@ -285,9 +293,18 @@ export function readRows(profile: Row | null, all: Record<string, Row[]>): Plann
       category,
       date: spent_on,
     })),
-    habits: rows<{ id: string; name: string; rest_days: number[] }>('habits').map(
-      ({ id, name, rest_days }) => ({ id, name, restDays: rest_days }),
-    ),
+    habits: rows<{
+      id: string;
+      name: string;
+      rest_days: number[];
+      target?: number | null;
+      unit?: string | null;
+    }>('habits').map(({ id, name, rest_days, target, unit }) => ({
+      id,
+      name,
+      restDays: rest_days,
+      ...(target && unit && { target, unit }),
+    })),
     habitLogs: rows<{ habit_id: string; log_date: string }>('habit_logs').map(
       ({ habit_id, log_date }) => ({ habitId: habit_id, date: log_date }),
     ),
@@ -321,5 +338,6 @@ export function readRows(profile: Row | null, all: Record<string, Row[]>): Plann
       ({ entry_date, text, mood }) => ({ date: entry_date, text, mood }),
     ),
     reviewedWeeks: rows<{ week_start: string }>('weekly_reviews').map((row) => row.week_start),
+    life: readLife(all),
   };
 }

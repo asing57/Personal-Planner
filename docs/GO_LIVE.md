@@ -113,7 +113,7 @@ before you decide.
 
 ## What protects people's data
 
-- The database checks the owner on every row, for reading and for changing. 15 tables are attacked in the tests.
+- The database checks the owner on every row, for reading and for changing. 25 tables are attacked in the tests.
 - Purchases can only be written by server functions. The server sets the price and checks Razorpay's signature.
 - Secrets exist only in Supabase. A build stops if anything other than the publishable key is in the app.
 - The browser is told to run only the app's own code and never to show the app inside another site.

@@ -24,6 +24,18 @@ import { Component } from '@angular/core';
         </li>
         <li>Your tasks, events, habits and goals: to show your day and your week.</li>
         <li>Your journal line and mood, if you write them: so you can look back.</li>
+        <li>
+          Water, steps, sleep and workouts, if you note them: to show your week. You type these in.
+          We do not connect to a watch or a health app.
+        </li>
+        <li>
+          Your meals, shopping list, chores, renewals, notes and library: to keep your daily life in
+          one place. Please do not write passwords in notes.
+        </li>
+        <li>
+          The people you add: a name, who they are to you, a birthday without the year, and when you
+          last spoke. It is there to remind you, and we never contact them.
+        </li>
         <li>The dates on which you opened the app: to count how many people keep using it.</li>
         <li>
           If you buy a plan: which one, the amount, the dates and Razorpay’s reference numbers. Your
@@ -33,8 +45,8 @@ import { Component } from '@angular/core';
 
       <h2>What we do not do</h2>
       <p>
-        We do not sell your data, show adverts, give investment advice, or put your money, mood or
-        journal into logs or usage counts.
+        We do not sell your data, show adverts, give investment advice, or put your money, mood,
+        journal, health, notes or people into logs or usage counts.
       </p>
 
       <h2>Who else handles it</h2>

@@ -2,6 +2,7 @@ import { addDays, IsoDate, startOfWeek, weekday } from '../../core/dates/dates';
 import { cycleFor, dueDatesIn } from '../../core/money/cycle';
 import { Category } from '../../core/money/kinds';
 import { rupees } from '../../core/money/money';
+import { lifeSample } from './life-sample';
 import { Bill, BillPayment, Expense, Habit, HabitLog, Mood, PlannerData } from '../models';
 
 const MOOD_DAYS: Mood[] = [
@@ -71,6 +72,7 @@ export function sampleData(today: IsoDate): PlannerData {
   ];
 
   return {
+    life: lifeSample(today),
     name: 'Asha',
     cycles: [],
     profile: { salaryDay, takeHome: rupees(80_000), plannedSavings: rupees(10_000) },

@@ -1,4 +1,4 @@
-import { PlannerData } from '../data/models';
+import { emptyData, PlannerData } from '../data/models';
 
 /** The last plan that was loaded or saved, kept in this browser so it can be read offline. */
 const KEY = 'payday-plan';
@@ -17,7 +17,8 @@ export function writeCopy(owner: string, data: PlannerData): void {
 export function readCopy(owner: string): PlannerData | null {
   try {
     const copy = JSON.parse(localStorage.getItem(KEY) ?? 'null');
-    return copy?.owner === owner ? (copy.data as PlannerData) : null;
+    // A copy from an older version of the app may miss newer parts.
+    return copy?.owner === owner ? { ...emptyData(), ...copy.data } : null;
   } catch {
     return null;
   }

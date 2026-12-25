@@ -9,6 +9,7 @@ import { MEAL_SLOTS } from '../../data/life';
 import { Appearance } from '../../state/appearance';
 import { Editor } from '../../state/editor';
 import { LifeStore, TARGETS } from '../../state/life-store';
+import { MAX_HABITS } from '../../data/models';
 import { PlannerStore } from '../../state/planner-store';
 import { Avatar } from '../../ui/avatar';
 import { CardHead } from '../../ui/card-head';
@@ -39,6 +40,7 @@ import { TaskRow } from '../../ui/task-row';
   templateUrl: './today.html',
 })
 export class Today {
+  protected readonly maxHabits = MAX_HABITS;
   protected readonly store = inject(PlannerStore);
   protected readonly life = inject(LifeStore);
   protected readonly appearance = inject(Appearance);

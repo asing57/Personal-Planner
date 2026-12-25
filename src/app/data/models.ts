@@ -3,6 +3,7 @@ import { Cycle } from '../core/money/cycle';
 import { BillKind, Category } from '../core/money/kinds';
 import { Paise } from '../core/money/money';
 import { MonthlyBill, PaidRecord } from '../core/money/payments';
+import { emptyLife, LifeData } from './life';
 
 export interface Profile {
   /** Day of the month, 1-31. */
@@ -53,7 +54,7 @@ export interface Habit {
   name: string;
   /** 0 = Sunday ... 6 = Saturday. */
   restDays: number[];
-  /** For habits that are counted, such as 8 glasses. Kept in memory until the database has them. */
+  /** For habits that are counted, such as 8 glasses. */
   target?: number;
   unit?: string;
 }
@@ -87,9 +88,7 @@ export interface JournalEntry {
 }
 
 /** The app keeps these limits, and the database repeats them. */
-export const MAX_HABITS = 6;
-/** The sample shows more, as the new design intends. The database limit follows. */
-export const MAX_SAMPLE_HABITS = 12;
+export const MAX_HABITS = 12;
 export const MAX_GOALS = 5;
 
 export interface PlannerData {
@@ -108,6 +107,8 @@ export interface PlannerData {
   journal: JournalEntry[];
   /** Mondays of the weeks already reviewed. */
   reviewedWeeks: IsoDate[];
+  /** Health, meals, home, people, notes and library. */
+  life: LifeData;
 }
 
 export const emptyData = (): PlannerData => ({
@@ -124,4 +125,5 @@ export const emptyData = (): PlannerData => ({
   goals: [],
   journal: [],
   reviewedWeeks: [],
+  life: emptyLife(),
 });

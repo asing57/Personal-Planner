@@ -1,8 +1,12 @@
 // Signs in to the real test project as two robot accounts and tries to reach each other's rows.
 // Uses only the publishable key, exactly as the app does. It clears the robots' rows afterwards.
+import '@angular/compiler';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { emptyData } from '../../src/app/data/models';
+import { SupabaseRepository } from '../../src/app/data/supabase/supabase-repository';
 import { environment } from '../../src/environments/environment';
+import { fullPlan, sorted } from './plan';
 import { Ids, newIds, Row, TableCase, TABLES } from './rows';
 
 process.loadEnvFile('.env.test.local');
@@ -21,6 +25,12 @@ const connect = () =>
 const visitor = connect();
 let a: Person;
 let b: Person;
+
+// The app's own saving code, signed in as robot A instead of a person in a browser.
+vi.mock('../../src/app/data/supabase/client', async (original) => ({
+  ...(await original<object>()),
+  supabase: async () => a.db,
+}));
 
 async function signIn(letter: 'A' | 'B'): Promise<Person> {
   const db = connect();
@@ -98,6 +108,27 @@ describe.each(TABLES)('$name', (table: TableCase) => {
     expect(results.map(({ error }) => error?.code)).toEqual(['42501', '42501', '42501', '42501']);
   });
 });
+
+it('the app saves a full plan, reads it back, changes it and clears it', async () => {
+  await clear(a);
+  const { error } = await a.db.from('profiles').insert({ consent_version: 'test' });
+  expect(error).toBeNull();
+  const app = new SupabaseRepository();
+  const plan = fullPlan();
+  await app.save(emptyData(), plan);
+  const loaded = await app.load();
+  expect(sorted(loaded)).toEqual(sorted(plan));
+
+  const { life } = loaded;
+  const changed = {
+    ...loaded,
+    life: { ...life, meals: life.meals.slice(1), notes: life.notes.slice(1) },
+  };
+  await app.save(loaded, changed);
+  expect(sorted(await app.load())).toEqual(sorted(changed));
+  await app.save(changed, emptyData());
+  expect(await app.load()).toEqual(emptyData());
+}, 60_000);
 
 it('sign-in settings are right for a test project', async () => {
   const response = await fetch(`${supabaseUrl}/auth/v1/settings`, {

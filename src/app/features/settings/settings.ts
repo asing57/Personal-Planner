@@ -7,7 +7,6 @@ import { formatPaise, parseRupees } from '../../core/money/money';
 import { activePurchase, OFFERS, Purchase } from '../../core/plan/plan';
 import { Payments } from '../../data/payments';
 import { AccountStore } from '../../state/account-store';
-import { LifeStore } from '../../state/life-store';
 import { PlannerStore } from '../../state/planner-store';
 import { AppearancePicker } from '../../ui/appearance-picker';
 import { Sheet } from '../../ui/sheet';
@@ -138,8 +137,8 @@ const plain = (amount: number | undefined): string => (amount ? formatPaise(amou
     <app-sheet heading="Delete your account" [(open)]="deleting">
       <form class="grid gap-4" novalidate (submit)="deleteAccount($event)">
         <p>
-          This deletes your account and everything in it: pay, bills, expenses, tasks, habits, goals
-          and journal. It cannot be undone, and we cannot bring it back.
+          This deletes your account and everything in it: your days, journal, health, meals, home,
+          people, notes, library, goals and money. It cannot be undone, and we cannot bring it back.
         </p>
         <p>
           <button type="button" class="text-btn" (click)="downloadAll()">
@@ -168,7 +167,6 @@ const plain = (amount: number | undefined): string => (amount ? formatPaise(amou
 export class Settings {
   protected readonly store = inject(PlannerStore);
   protected readonly account = inject(AccountStore);
-  private readonly life = inject(LifeStore);
   private readonly payments = inject(Payments);
   private readonly router = inject(Router);
 
@@ -238,11 +236,8 @@ export class Settings {
       exportedAt: this.store.today(),
       note: 'Amounts are in paise. 100 paise make 1 rupee.',
     };
-    const text = JSON.stringify(
-      { exportedAt, note, ...this.store.exportData(), ...this.life.exportData() },
-      null,
-      2,
-    );
+    const { life, ...plan } = this.store.exportData();
+    const text = JSON.stringify({ exportedAt, note, ...plan, ...life }, null, 2);
     download(`personal-planner-${exportedAt}.json`, text, 'application/json');
   }
 

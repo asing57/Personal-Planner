@@ -25,11 +25,11 @@ import {
   JournalEntry,
   MAX_GOALS,
   MAX_HABITS,
-  MAX_SAMPLE_HABITS,
   PlannerData,
   Profile,
   SalaryCycle,
 } from '../data/models';
+import { LifeData } from '../data/life';
 import { OwnRepository, PlannerRepository } from '../data/repositories';
 import { sampleData } from '../data/sample/sample-data';
 import { previewState, SampleRepository } from '../data/sample/sample-repository';
@@ -102,7 +102,6 @@ export class PlannerStore {
   readonly isSample = computed(() => !this.ownerId());
   /** Made-up things are on screen, not an empty plan and not somebody's own. */
   readonly showingSample = signal(false);
-  readonly maxHabits = computed(() => (this.isSample() ? MAX_SAMPLE_HABITS : MAX_HABITS));
   readonly notice = signal<Notice | null>(null);
   readonly today = signal<IsoDate>(todayInIndia(new Date()));
 
@@ -111,10 +110,13 @@ export class PlannerStore {
   readonly tasks = computed(() => this.data().tasks);
   readonly events = computed(() => this.data().events);
   readonly goals = computed(() => this.data().goals);
+  /** Read and changed through LifeStore. */
+  readonly life = computed(() => this.data().life);
   readonly reviewedWeeks = computed(() => this.data().reviewedWeeks);
   readonly isEmpty = computed(() => {
-    const { profile, tasks, events, bills, expenses, habits, goals } = this.data();
-    return !profile && ![tasks, events, bills, expenses, habits, goals].some((list) => list.length);
+    const { profile, tasks, events, bills, expenses, habits, goals, life } = this.data();
+    const lists = [tasks, events, bills, expenses, habits, goals, ...Object.values(life)];
+    return !profile && !lists.some((list) => list.length);
   });
 
   // Today
@@ -497,6 +499,13 @@ export class PlannerStore {
       : 'Expense added';
   }
 
+  /** For LifeStore, so daily life is saved, repeated and kept offline like everything else. */
+  changeLife(change: (life: LifeData) => LifeData, message?: string, undo?: () => void): boolean {
+    if (!this.canChange()) return false;
+    this.edit((data) => ({ ...data, life: change(data.life) }), message, undo);
+    return true;
+  }
+
   toggleTask(id: string): void {
     this.edit((data) => ({
       ...data,
@@ -727,7 +736,7 @@ export class PlannerStore {
 
   /** Adds a habit, or changes the one with the same id. */
   saveHabit(habit: Habit): void {
-    this.edit((data) => put(data, 'habits', habit, this.maxHabits()), 'Habit saved');
+    this.edit((data) => put(data, 'habits', habit, MAX_HABITS), 'Habit saved');
   }
 
   saveGoal(goal: Goal): void {
@@ -808,7 +817,7 @@ export class PlannerStore {
       habits: [
         ...data.habits,
         ...answers.habits
-          .slice(0, this.maxHabits() - data.habits.length)
+          .slice(0, MAX_HABITS - data.habits.length)
           .map((name) => ({ id: id(), name, restDays: [] })),
       ],
       goals:

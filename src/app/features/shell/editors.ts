@@ -62,36 +62,34 @@ const read = (value: string): Paise | null => (/^\s*0*\s*$/.test(value) ? 0 : pa
                 }
               </div>
             </fieldset>
-            @if (store.isSample()) {
-              <fieldset>
-                <legend class="font-semibold">Count it</legend>
-                <p class="mb-2 text-soft">
-                  For habits with a number, such as 8 glasses. Leave empty for a simple tick.
-                </p>
-                <div class="grid max-w-sm grid-cols-2 gap-3">
-                  <label class="grid gap-1.5 font-semibold">
-                    How many
-                    <input
-                      class="field font-normal"
-                      inputmode="numeric"
-                      maxlength="5"
-                      [value]="habit().target ?? ''"
-                      (input)="setTarget($any($event.target).value)"
-                    />
-                  </label>
-                  <label class="grid gap-1.5 font-semibold">
-                    Of what
-                    <input
-                      class="field font-normal"
-                      maxlength="20"
-                      placeholder="glasses"
-                      [value]="habit().unit ?? ''"
-                      (input)="habit.set({ ...habit(), unit: $any($event.target).value })"
-                    />
-                  </label>
-                </div>
-              </fieldset>
-            }
+            <fieldset>
+              <legend class="font-semibold">Count it</legend>
+              <p class="mb-2 text-soft">
+                For habits with a number, such as 8 glasses. Leave empty for a simple tick.
+              </p>
+              <div class="grid max-w-sm grid-cols-2 gap-3">
+                <label class="grid gap-1.5 font-semibold">
+                  How many
+                  <input
+                    class="field font-normal"
+                    inputmode="numeric"
+                    maxlength="5"
+                    [value]="habit().target ?? ''"
+                    (input)="setTarget($any($event.target).value)"
+                  />
+                </label>
+                <label class="grid gap-1.5 font-semibold">
+                  Of what
+                  <input
+                    class="field font-normal"
+                    maxlength="20"
+                    placeholder="glasses"
+                    [value]="habit().unit ?? ''"
+                    (input)="habit.set({ ...habit(), unit: $any($event.target).value })"
+                  />
+                </label>
+              </div>
+            </fieldset>
             <p class="text-rani" role="alert">{{ problem() }}</p>
             <div class="sheet-actions">
               <button class="btn">Save habit</button>
@@ -397,10 +395,12 @@ export class Editors {
     if (!name.trim()) return this.problem.set('Give the habit a name.');
     if (restDays.length > 6)
       return this.problem.set('Leave at least one day that is not a rest day.');
-    if (target !== undefined && !(Number.isInteger(target) && target > 0))
+    if (target !== undefined && !(Number.isInteger(target) && target > 0 && target <= 100_000))
       return this.problem.set('Write how many as a whole number, such as 8.');
     if (target && !unit?.trim()) return this.problem.set('Say what you count, such as glasses.');
-    this.finish(() => this.store.saveHabit({ ...this.habit(), name: name.trim() }));
+    const { id } = this.habit();
+    const count = target && { target, unit: unit!.trim() };
+    this.finish(() => this.store.saveHabit({ id, name: name.trim(), restDays, ...count }));
   }
 
   protected saveGoal(event: Event): void {

@@ -12,7 +12,7 @@ import { DayPipe } from '../../ui/pipes';
   selector: 'app-home',
   imports: [ChoreRow, DayPipe, PageHead],
   template: `
-    <app-page-head path="home" [memoryOnly]="true">
+    <app-page-head path="home">
       <button
         type="button"
         class="btn"

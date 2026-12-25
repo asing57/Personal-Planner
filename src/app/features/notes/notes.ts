@@ -9,7 +9,7 @@ import { PageHead } from '../../ui/page-head';
   selector: 'app-notes',
   imports: [LucidePin, PageHead],
   template: `
-    <app-page-head path="notes" [memoryOnly]="true">
+    <app-page-head path="notes">
       <button type="button" class="btn" (click)="open(null)">Write a note</button>
     </app-page-head>
     @if (life.notes().length) {

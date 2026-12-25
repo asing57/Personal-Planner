@@ -2,6 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { addDays, formatDate, IsoDate, weekday } from '../../core/dates/dates';
 import { habitLook } from '../../core/life/habit-look';
 import { Editor } from '../../state/editor';
+import { MAX_HABITS } from '../../data/models';
 import { PlannerStore } from '../../state/planner-store';
 import { HabitIconView } from '../../ui/habit-icon';
 import { HabitTile } from '../../ui/habit-tile';
@@ -14,7 +15,7 @@ const DAYS = 28;
   imports: [HabitIconView, HabitTile, PageHead],
   template: `
     <app-page-head path="habits" [line]="line()">
-      @if (store.habits().length < store.maxHabits()) {
+      @if (store.habits().length < maxHabits) {
         <button type="button" class="btn" (click)="editor.open({ kind: 'habits', id: null })">
           Add a habit
         </button>
@@ -90,6 +91,7 @@ const DAYS = 28;
   `,
 })
 export class Habits {
+  protected readonly maxHabits = MAX_HABITS;
   protected readonly store = inject(PlannerStore);
   protected readonly editor = inject(Editor);
 

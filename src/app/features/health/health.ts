@@ -19,7 +19,7 @@ const day = (date: IsoDate): string => formatDate(date, 'weekday');
   selector: 'app-health',
   imports: [EditButton, LucideMinus, LucidePlus, PageHead, WeekBars],
   template: `
-    <app-page-head path="health" [memoryOnly]="true">
+    <app-page-head path="health">
       <button
         type="button"
         class="btn"

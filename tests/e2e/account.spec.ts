@@ -113,6 +113,77 @@ test('changes are saved, and a failed save is shown and repeated', async ({ page
     .toEqual(['Pay the plumber']);
 });
 
+test('daily life is saved to the account and is still there after a reload', async ({ page }) => {
+  const supabase = await openPlan(page);
+  const rows = (table: string) => supabase.tables[table] ?? [];
+  const dialog = page.getByRole('dialog');
+  const go = (name: string) =>
+    page.locator('aside').getByRole('link', { name, exact: true }).click();
+
+  await go('Habits');
+  await page.getByRole('button', { name: 'Add a habit' }).first().click();
+  await dialog.getByLabel('Habit', { exact: true }).fill('Read');
+  await dialog.getByLabel('How many').fill('20');
+  await dialog.getByLabel('Of what').fill('pages');
+  await dialog.getByRole('button', { name: 'Save habit' }).click();
+  await page.getByRole('button', { name: 'Add 5 pages: Read' }).click();
+  await expect.poll(() => rows('habit_amounts').map((row) => row['amount'])).toEqual([5]);
+  expect(rows('habits')[0]).toMatchObject({ name: 'Read', target: 20, unit: 'pages' });
+
+  await go('Health');
+  await page.getByRole('button', { name: 'Drank one' }).click();
+  await expect
+    .poll(() => rows('health_logs'))
+    .toEqual([{ kind: 'water', log_date: '2026-12-25', amount: 1 }]);
+
+  await go('Meals');
+  await page.getByLabel('Add to the shopping list').fill('Curd, Bananas');
+  await page.keyboard.press('Enter');
+  await expect
+    .poll(() => rows('shopping_items').map((row) => row['aisle']))
+    .toEqual(['Dairy', 'Vegetables and fruit']);
+  await page.getByLabel('Dinner').fill('Khichdi');
+  await page.keyboard.press('Tab');
+  await expect.poll(() => rows('meals').map((row) => row['text'])).toEqual(['Khichdi']);
+
+  await go('Notes');
+  await page.getByRole('button', { name: 'Write a note' }).first().click();
+  await dialog.getByLabel('Title').fill('Wifi');
+  await dialog.getByLabel('Note', { exact: true }).fill('Behind the TV');
+  await dialog.getByRole('button', { name: 'Save note' }).click();
+  await expect.poll(() => rows('notes').map((row) => row['text'])).toEqual(['Behind the TV']);
+
+  await page.reload();
+  await expect(page.getByText('Behind the TV')).toBeVisible();
+  await go('Meals');
+  await expect(page.getByLabel('Dinner')).toHaveValue('Khichdi');
+  await expect(page.getByText('Bananas')).toBeVisible();
+  await go('Habits');
+  await expect(page.getByText('5 of 20 pages')).toBeVisible();
+
+  await go('Notes');
+  await page.getByRole('button', { name: 'Edit Wifi' }).click();
+  await dialog.getByRole('button', { name: 'Remove note' }).click();
+  await expect.poll(() => rows('notes')).toEqual([]);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect.poll(() => rows('notes')).toHaveLength(1);
+});
+
+test('a new version of the app can open a copy kept by an older one', async ({ page }) => {
+  const supabase = await openPlan(page);
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem('payday-plan')))
+    .toContain('Pay the plumber');
+  await page.evaluate(() => {
+    const copy = JSON.parse(localStorage.getItem('payday-plan')!);
+    delete copy.data.life;
+    localStorage.setItem('payday-plan', JSON.stringify(copy));
+  });
+  supabase.down = true;
+  await page.reload();
+  await expect(page.getByText('Pay the plumber')).toBeVisible({ timeout: 15_000 });
+});
+
 test('an unreachable account shows the last plan, read-only', async ({ page }) => {
   const supabase = await openPlan(page);
   await expect

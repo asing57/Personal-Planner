@@ -1,8 +1,7 @@
 // Saves plans the way the app does, into the real tables, and reads them back.
 import type { PGlite } from '@electric-sql/pglite';
 import { beforeAll, expect, it } from 'vitest';
-import { emptyData, Goal, MAX_HABITS, PlannerData } from '../../src/app/data/models';
-import { sampleData } from '../../src/app/data/sample/sample-data';
+import { emptyData, PlannerData } from '../../src/app/data/models';
 import {
   profileRow,
   readRows,
@@ -11,6 +10,7 @@ import {
   TABLES,
 } from '../../src/app/data/supabase/tables';
 import { openDatabase } from './database';
+import { fullPlan, sorted } from './plan';
 
 const ME = '11111111-1111-1111-1111-111111111111';
 let db: PGlite;
@@ -62,52 +62,7 @@ async function load(): Promise<PlannerData> {
   return readRows((await json('select * from profiles'))[0], lists);
 }
 
-/** The sample uses short ids. The database needs real ones. */
-function withRealIds(data: PlannerData): PlannerData {
-  let text = JSON.stringify(data);
-  const ids = new Set(
-    [data.tasks, data.events, data.bills, data.expenses, data.habits, data.goals]
-      .flat()
-      .map(({ id }) => id)
-      .concat(data.goals.flatMap((goal) => goal.steps.map(({ id }) => id))),
-  );
-  for (const id of ids) text = text.replaceAll(`"${id}"`, `"${crypto.randomUUID()}"`);
-  return JSON.parse(text) as PlannerData;
-}
-
-/** The clock of the test database is too coarse to order rows that are added together. */
-const sorted = (data: PlannerData) => {
-  const by = <T>(items: T[]) =>
-    [...items].sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1));
-  return {
-    ...data,
-    bills: by(data.bills.map((bill) => ({ firstDue: '2000-01-01', ...bill }))),
-    habitLogs: by(data.habitLogs),
-    tasks: by(data.tasks),
-    events: by(data.events),
-    expenses: by(data.expenses),
-    habits: by(data.habits),
-    billPayments: by(data.billPayments),
-    journal: by(data.journal),
-    goals: by(data.goals.map((goal) => JSON.parse(JSON.stringify(goal)) as Goal)),
-  };
-};
-
-// The sample shows more habits than an account may keep, and counts, which have no columns yet.
-const sample = sampleData('2026-12-25');
-const habits = sample.habits
-  .slice(0, MAX_HABITS)
-  .map(({ target: _target, unit: _unit, ...habit }) => habit);
-const full = withRealIds({
-  ...sample,
-  habits,
-  habitLogs: sample.habitLogs.filter((log) => habits.some(({ id }) => id === log.habitId)),
-  cycles: [
-    { start: '2026-12-01', end: '2026-12-31', takeHome: 8_000_000, plannedSavings: 1_000_000 },
-  ],
-  journal: [{ date: '2026-12-25', text: 'A good day', mood: 'Good' }],
-  reviewedWeeks: ['2026-12-21'],
-});
+const full = fullPlan();
 
 beforeAll(async () => {
   db = await openDatabase([ME]);
@@ -128,23 +83,56 @@ it('saves nothing when nothing changed, and one row for one change', async () =>
   expect(step.rows).toHaveLength(1);
 });
 
-it('removes a habit with its history in one step, and undo brings everything back', async () => {
+it.each(['Gym', 'Read'])(
+  'removes %s with its history in one step, and undo brings it back',
+  async (name) => {
+    const before = await load();
+    const { id } = before.habits.find((habit) => habit.name === name)!;
+    const isLinked = before.goals.some((goal) => goal.habit?.habitId === id);
+    const isCounted = before.life.amounts.some(({ key }) => key === id);
+    expect(isLinked || isCounted).toBe(true);
+    const without: PlannerData = {
+      ...before,
+      habits: before.habits.filter((habit) => habit.id !== id),
+      habitLogs: before.habitLogs.filter((log) => log.habitId !== id),
+      goals: before.goals.map((goal) =>
+        goal.habit?.habitId === id ? { ...goal, habit: undefined } : goal,
+      ),
+    };
+    const deletes = stepsBetween(before, without).filter((step) => step.action === 'delete');
+    expect(deletes).toEqual([{ table: 'habits', action: 'delete', rows: [{ id }] }]);
+    await save(before, without);
+    // The app remembers the amounts of a removed habit for undo. The database does not.
+    const amounts = without.life.amounts.filter(({ key }) => key !== id);
+    expect(sorted(await load())).toEqual(
+      sorted({ ...without, life: { ...without.life, amounts } }),
+    );
+    await save(without, before);
+    expect(sorted(await load())).toEqual(sorted(before));
+  },
+);
+
+it('saves one glass of water, one meal and one note as three small changes', async () => {
   const before = await load();
-  const gym = before.habits[0].id;
-  const without: PlannerData = {
+  const { life } = before;
+  const after: PlannerData = {
     ...before,
-    habits: before.habits.slice(1),
-    habitLogs: before.habitLogs.filter((log) => log.habitId !== gym),
-    goals: before.goals.map((goal) =>
-      goal.habit?.habitId === gym ? { ...goal, habit: undefined } : goal,
-    ),
+    life: {
+      ...life,
+      amounts: [...life.amounts, { key: 'water', date: '2026-12-25', value: 1 }],
+      meals: life.meals.filter((meal) => meal !== life.meals[0]),
+      notes: life.notes.map((note, i) => (i ? note : { ...note, text: 'New\nlines “kept”' })),
+    },
   };
-  const deletes = stepsBetween(before, without).filter((step) => step.action === 'delete');
-  expect(deletes).toEqual([{ table: 'habits', action: 'delete', rows: [{ id: gym }] }]);
-  await save(before, without);
-  expect(sorted(await load())).toEqual(sorted(without));
-  await save(without, before);
-  expect(sorted(await load())).toEqual(sorted(before));
+  const steps = stepsBetween(before, after);
+  expect(steps.map(({ table, rows }) => [table, rows.length])).toEqual([
+    ['meals', 1],
+    ['health_logs', 1],
+    ['notes', 1],
+  ]);
+  await save(before, after);
+  expect(sorted(await load())).toEqual(sorted(after));
+  await save(after, before);
 });
 
 it('unticking a paid bill and clearing everything both work', async () => {

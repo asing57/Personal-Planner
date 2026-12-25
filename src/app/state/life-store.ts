@@ -1,8 +1,7 @@
-import { computed, inject, Injectable, linkedSignal } from '@angular/core';
+import { computed, inject, Injectable } from '@angular/core';
 import { addDays, IsoDate } from '../core/dates/dates';
 import { dueAgain, nextBirthday } from '../core/life/dates';
-import { emptyLife, LifeData, MealSlot } from '../data/life';
-import { lifeSample } from '../data/sample/life-sample';
+import { LifeData, MealSlot } from '../data/life';
 import { PlannerStore } from './planner-store';
 
 /** Lists of things with an id, which can be added, changed and removed in the same way. */
@@ -10,18 +9,17 @@ export type LifeKind = Exclude<keyof LifeData, 'amounts' | 'meals'>;
 export type LifeItem<K extends LifeKind = LifeKind> = LifeData[K][number];
 
 export const TARGETS = { water: 8, steps: 8000, sleep: 450 };
+/** The database keeps the same limit. */
+const MOST = 1_000_000;
 
 /**
  * The sections about daily life: health, meals, home, people, notes and library.
- * They live in memory for now, while the design is being decided. Tables come next.
+ * They are part of the plan, so PlannerStore saves them together with everything else.
  */
 @Injectable({ providedIn: 'root' })
 export class LifeStore {
   private readonly planner = inject(PlannerStore);
-  /** Starts again whenever the sample is shown or put away. */
-  private readonly data = linkedSignal<LifeData>(() =>
-    this.planner.showingSample() ? lifeSample(this.planner.today()) : emptyLife(),
-  );
+  private readonly data = this.planner.life;
 
   readonly workouts = computed(() =>
     [...this.data().workouts].sort((a, b) => b.date.localeCompare(a.date)),
@@ -79,7 +77,7 @@ export class LifeStore {
 
   setAmount(key: string, value: number): void {
     const date = this.planner.today();
-    const next = Math.max(0, Math.round(value));
+    const next = Math.min(MOST, Math.max(0, Math.round(value)));
     if (next === this.amount(key)) return;
     const saved = this.edit((data) => ({
       ...data,
@@ -177,15 +175,7 @@ export class LifeStore {
     );
   }
 
-  /** For the download in Settings. */
-  exportData(): LifeData {
-    return this.data();
-  }
-
   private edit(change: (data: LifeData) => LifeData, message?: string, undo?: () => void): boolean {
-    if (!this.planner.canChange()) return false;
-    this.data.update(change);
-    if (message) this.planner.notice.set({ text: message, undo });
-    return true;
+    return this.planner.changeLife(change, message, undo);
   }
 }

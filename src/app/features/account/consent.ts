@@ -32,8 +32,8 @@ import { AccountStore } from '../../state/account-store';
         </dl>
         <h2 class="mt-6">What we do not do</h2>
         <p class="mt-1">
-          We do not sell your data, show adverts, or connect to your bank. Your money, mood and
-          journal never go into logs or usage counts.
+          We do not sell your data, show adverts, or connect to your bank. Your money, mood,
+          journal, health, notes and people never go into logs or usage counts.
         </p>
         <h2 class="mt-6">Your choice</h2>
         <p class="mt-1">
@@ -90,6 +90,18 @@ export class Consent {
       why: 'To show your day and your week.',
     },
     { what: 'Journal and mood', why: 'So you can look back. Both are optional.' },
+    {
+      what: 'Health: water, steps, sleep and workouts',
+      why: 'To show your week. You type these in yourself, and all of them are optional.',
+    },
+    {
+      what: 'Meals, shopping, chores, renewals, notes and library',
+      why: 'To keep your daily life in one place.',
+    },
+    {
+      what: 'People you add: a name, birthday without the year, and when you last spoke',
+      why: 'To remind you. Add only what they would be happy for you to note down.',
+    },
     { what: 'The days you open the app', why: 'To count how many people keep using it.' },
   ];
 

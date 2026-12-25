@@ -169,6 +169,7 @@ describe('links between tables', () => {
     const theirs = ids[B];
     const mine = [
       ['habit_logs', { habit_id: theirs.habit, log_date: '2026-12-20' }],
+      ['habit_amounts', { habit_id: theirs.habit, log_date: '2026-12-20', amount: 1 }],
       ['bill_payments', { bill_id: theirs.bill, due_date: '2027-01-05' }],
       ['goal_steps', { goal_id: theirs.goal, title: 'x' }],
       ['goals', { name: 'x', habit_id: theirs.habit }],
@@ -216,18 +217,26 @@ describe('special rules', () => {
       ['events', { title: 'x', event_date: '2026-12-25', start_minute: 1400, minutes: 60 }],
       ['weekly_reviews', { week_start: '2026-12-25' }],
       ['habits', { name: 'x', rest_days: [7] }],
+      ['habits', { name: 'x', target: 8 }],
+      ['habits', { name: 'x', target: 0, unit: 'glasses' }],
+      ['health_logs', { kind: 'weight', log_date: '2026-12-25', amount: 1 }],
+      ['health_logs', { kind: 'water', log_date: '2026-12-25', amount: -1 }],
+      ['people', { name: 'x', birthday: '1990-12-29' }],
+      ['people', { name: 'x', birthday: '13-01' }],
+      ['notes', { title: 'x', text: 'x'.repeat(2001), hue: 1 }],
+      ['shopping_items', { title: ' ', aisle: 'Dairy' }],
     ] as [string, Row][])
       await expect(insert(A, table, row), JSON.stringify(row)).rejects.toMatchObject(CHECK);
   });
   it('refuses more rows than one person can need', async () => {
-    const seven = Array.from({ length: 7 }, (_, i) => `('Habit ${i}')`).join();
-    await expect(as(B, `insert into habits (name) values ${seven}`)).rejects.toMatchObject({
+    const tooMany = Array.from({ length: 13 }, (_, i) => `('Habit ${i}')`).join();
+    await expect(as(B, `insert into habits (name) values ${tooMany}`)).rejects.toMatchObject({
       code: 'P0001',
     });
-    const five = Array.from({ length: 5 }, (_, i) => `('Habit ${i}')`).join();
-    expect(await as(B, `insert into habits (name) values ${five} returning id`)).toHaveLength(5);
+    const enough = Array.from({ length: 11 }, (_, i) => `('Habit ${i}')`).join();
+    expect(await as(B, `insert into habits (name) values ${enough} returning id`)).toHaveLength(11);
     // The rows of user B do not use up the room of user A.
-    expect(await as(A, `insert into habits (name) values ${five} returning id`)).toHaveLength(5);
+    expect(await as(A, `insert into habits (name) values ${enough} returning id`)).toHaveLength(11);
     await as(B, `delete from habits where name like 'Habit %'`);
   });
   it('deleting an account deletes all of its rows, and nobody else’s', async () => {

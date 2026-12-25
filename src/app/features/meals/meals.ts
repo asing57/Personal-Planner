@@ -18,7 +18,7 @@ const LOOKS = [
   selector: 'app-meals',
   imports: [DayPipe, EditButton, PageHead],
   template: `
-    <app-page-head path="meals" line="What we eat, and what to buy" [memoryOnly]="true" />
+    <app-page-head path="meals" line="What we eat, and what to buy" />
     <div class="grid items-start gap-4 lg:grid-cols-12 lg:gap-6">
       <section class="card lg:col-span-8" aria-labelledby="menu-title">
         <h2 id="menu-title">This week’s menu</h2>

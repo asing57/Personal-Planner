@@ -13,7 +13,7 @@ import { DayPipe } from '../../ui/pipes';
   selector: 'app-people',
   imports: [Avatar, DayPipe, LucidePencil, PageHead],
   template: `
-    <app-page-head path="people" [memoryOnly]="true">
+    <app-page-head path="people">
       <button type="button" class="btn" (click)="open(null)">Add a person</button>
     </app-page-head>
     @if (life.people().length) {

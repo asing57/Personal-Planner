@@ -7,15 +7,15 @@ A planner that runs from payday to payday, for salaried Indians.
 
 ## Current phase
 
-**Phase 2 is built on branch `phase-2-rules` and waits for the owner to check it. Do not start Phase 3 until the owner says "next".**
+**Phase 3 is in progress on branch `phase-3-supabase`. Tables, security rules, tests and sign-in are built and pass locally. Next: the owner follows `docs/SUPABASE_SETUP.md`, then apply the migrations and run the live test. Do not start Phase 4 until the owner says "next".**
 Update this section at the end of every phase.
 
 | Phase | Status |
 |---|---|
 | 0 Tools, spec, architecture | Done |
 | 1 Design and 4 screens with sample data | Done |
-| 2 Money rules and quick add | Built, awaiting owner's check |
-| 3 Supabase, security, sign-in | Not started |
+| 2 Money rules and quick add | Done |
+| 3 Supabase, security, sign-in | Built, waiting for the real project |
 | 4 Today and Money on real data, setup | Not started |
 | 5 Week, Goals, review, undo, search | Not started |
 | 6 Install, offline, export, deletion, accessibility | Not started |
@@ -61,6 +61,9 @@ Run in `C:\Projects\planner`:
 | `npm test` | Unit tests |
 | `npm run test:e2e` | Builds the app, then runs browser tests in the installed Chrome. Screenshots go to `test-results/screens`. |
 | `npm run build` | Production build into `dist` |
+| `npm run test:security` | Runs the real migrations in an in-memory PostgreSQL and tests user A against user B on every table. No account or Docker. |
+| `npm run test:security:live` | The same attack on the real test project, with two robot accounts from `.env.test.local` |
+| `npx supabase db push --remote --dry-run` | Shows which migrations would be applied. Without `--dry-run` it applies them. |
 | `npm run format` | Tidies the code layout |
 
 Use `npx ng`, not the global `ng`, which is an older version (21).
@@ -79,3 +82,16 @@ Use `npx ng`, not the global `ng`, which is an older version (21).
 - `core/quick-add`: `readLine` reads one line, `entry.ts` keeps the person's corrections, `draft.ts` checks and describes. Add new wording to `quick-add.spec.ts` first.
 - When a line is unclear it stays a task with its full text and a reason (`doubt`). Never guess silently, above all with money.
 - Events and bills can be undone right after adding, but have no edit or remove button yet (Phases 4 and 5).
+
+## Phase 3 notes
+
+- `src/environments/environment.ts` holds the public URL and publishable key. While they are empty, sign-in is hidden and the app runs on sample data.
+- Browser tests use `environment.e2e.ts` and answer Supabase requests themselves (`tests/e2e/account.spec.ts`).
+- New table: add it to a new migration (RLS, policies, grants) and to `tests/security/rows.ts`. The local test fails if a table is missing there. Never edit a migration that was already applied.
+- Test writes "blind" (without asking for rows back). Asking for rows also applies the reading rule and can hide a missing writing rule.
+- `bill_payments` has one row per due date with `paid` and `already_logged`. Events keep minutes after midnight, like the app.
+- `consented_at` is set by the database. Change `CONSENT_VERSION` in `account-store.ts` whenever the notice changes.
+- The database does not limit habits to 6 or goals to 5. The app must do that in Phase 5.
+- `activity_days` is not written yet. Do that with real data in Phase 4.
+- Consent is checked online at every start. Phase 6 must let the app open offline for someone who already agreed.
+- This is the TEST project: password sign-in is on. The real project (Google only, `testSignIn: false`) comes in Phase 7.

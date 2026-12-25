@@ -24,5 +24,10 @@ export const routes: Routes = [
     title: page('Goals'),
     loadComponent: () => import('./features/goals/goals').then((m) => m.Goals),
   },
+  {
+    path: 'sign-in',
+    title: page('Sign in'),
+    loadComponent: () => import('./features/account/sign-in').then((m) => m.SignIn),
+  },
   { path: '**', redirectTo: 'today' },
 ];

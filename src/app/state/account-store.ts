@@ -1,0 +1,109 @@
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { Account, AccountRepository } from '../data/account-repository';
+
+/** Change this whenever the notice changes, so that people are asked again. */
+export const CONSENT_VERSION = '2026-12-25-draft';
+
+@Injectable({ providedIn: 'root' })
+export class AccountStore {
+  private readonly repository = inject(AccountRepository);
+
+  readonly available = this.repository.available;
+  readonly status = signal<'loading' | 'ready' | 'error'>(this.available ? 'loading' : 'ready');
+  readonly account = signal<Account | null>(null);
+  readonly consent = signal<'unknown' | 'checking' | 'needed' | 'given' | 'error'>('unknown');
+  readonly busy = signal(false);
+  /** What went wrong with the last thing the person tried. */
+  readonly problem = signal(returnProblem());
+
+  /** Nothing else is shown until the person agrees, signs out, or the check is repeated. */
+  readonly blocked = computed(
+    () => !!this.account() && ['checking', 'needed', 'error'].includes(this.consent()),
+  );
+
+  constructor() {
+    void this.start();
+  }
+
+  async start(): Promise<void> {
+    if (!this.available) return;
+    this.status.set('loading');
+    try {
+      await this.repository.watch((account) => {
+        this.status.set('ready');
+        // Supabase repeats this news, for example when the browser tab is opened again.
+        if (account?.id === this.account()?.id) return;
+        this.account.set(account);
+        this.consent.set('unknown');
+        if (account) void this.checkConsent();
+      });
+    } catch {
+      this.status.set('error');
+    }
+  }
+
+  async checkConsent(): Promise<void> {
+    const account = this.account();
+    this.consent.set('checking');
+    let result: 'given' | 'needed' | 'error';
+    try {
+      const version = await this.repository.consentVersion();
+      result = version === CONSENT_VERSION ? 'given' : 'needed';
+    } catch {
+      result = 'error';
+    }
+    // The person may have signed out while waiting.
+    if (this.account() === account) this.consent.set(result);
+  }
+
+  signInWithGoogle(): Promise<void> {
+    return this.attempt(
+      () => this.repository.signInWithGoogle(),
+      'Google sign-in did not open. Check your connection, then try again.',
+    );
+  }
+
+  signInWithPassword(email: string, password: string): Promise<void> {
+    return this.attempt(
+      () => this.repository.signInWithPassword(email, password),
+      'That did not work. Check the email, password and your connection.',
+    );
+  }
+
+  signOut(): Promise<void> {
+    return this.attempt(
+      () => this.repository.signOut(),
+      'You are still signed in. Check your connection, then try again.',
+    );
+  }
+
+  agree(): Promise<void> {
+    return this.attempt(async () => {
+      await this.repository.giveConsent(CONSENT_VERSION);
+      this.consent.set('given');
+    }, 'Your answer was not saved. Check your connection, then try again.');
+  }
+
+  /** Error details are not logged, because they can hold personal data. */
+  private async attempt(action: () => Promise<void>, problem: string): Promise<void> {
+    if (this.busy()) return;
+    this.busy.set(true);
+    this.problem.set('');
+    try {
+      await action();
+    } catch {
+      this.problem.set(problem);
+    } finally {
+      this.busy.set(false);
+    }
+  }
+}
+
+/** Google or Supabase sends people back with "error" in the address when sign-in stops half way. */
+function returnProblem(): string {
+  const inAddress = new URLSearchParams(location.search + '&' + location.hash.slice(1));
+  if (!inAddress.has('error')) return '';
+  return inAddress.get('error') === 'access_denied'
+    ? 'Sign-in was cancelled. Nothing has changed.'
+    : 'Google sign-in did not finish. Please try again.';
+}

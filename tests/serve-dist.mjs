@@ -1,9 +1,9 @@
-// Serves the production build for browser tests, sending unknown addresses to index.html as the real host will.
+// Serves the production build (with test settings) for browser tests, sending unknown addresses to index.html as the real host will.
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 
-const root = 'dist/payday-planner/browser';
+const root = 'dist/e2e/browser';
 const types = {
   '.html': 'text/html',
   '.js': 'text/javascript',

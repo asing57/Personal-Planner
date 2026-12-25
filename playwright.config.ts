@@ -15,7 +15,7 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   webServer: {
-    command: 'npm run build && node tests/serve-dist.mjs',
+    command: 'npx ng build --configuration production,e2e && node tests/serve-dist.mjs',
     url: 'http://localhost:4300',
     reuseExistingServer: false,
     timeout: 90_000,

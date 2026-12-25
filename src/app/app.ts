@@ -7,6 +7,8 @@ import {
   LucideSun,
   LucideWallet,
 } from '@lucide/angular';
+import { Consent } from './features/account/consent';
+import { AccountStore } from './state/account-store';
 import { PlannerStore } from './state/planner-store';
 import { QuickAdd } from './ui/quick-add';
 
@@ -17,6 +19,7 @@ const NOTICE_MS = 6000;
 @Component({
   selector: 'app-root',
   imports: [
+    Consent,
     RouterLink,
     RouterLinkActive,
     RouterOutlet,
@@ -32,6 +35,7 @@ const NOTICE_MS = 6000;
 })
 export class App {
   protected readonly store = inject(PlannerStore);
+  protected readonly account = inject(AccountStore);
   protected readonly adding = signal(false);
   protected readonly theme = signal((localStorage.getItem(THEME_KEY) as Theme | null) ?? 'device');
 
@@ -69,6 +73,7 @@ export class App {
     if (event.key.toLowerCase() !== 'n' || event.ctrlKey || event.metaKey || event.altKey || typing)
       return;
     if (document.querySelector('dialog[open]') || this.store.status() !== 'ready') return;
+    if (this.account.blocked()) return;
     event.preventDefault();
     this.adding.set(true);
   }

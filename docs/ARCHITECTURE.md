@@ -82,7 +82,7 @@ Supabase functions are deployed with `--use-api`, the documented option that avo
 
 ## 5. Data and security rules
 
-- Money: `bigint` paise. Calendar dates: `date`. Event times: a date plus a local time in Asia/Kolkata.
+- Money: `bigint` paise. Calendar dates: `date`. Event times: a date plus minutes after midnight, India time.
 - Every table has `user_id`, Row Level Security and explicit grants. Supabase no longer opens new tables to the app automatically, so each migration must contain the `grant` lines as well as the policies.
 - Links between tables also check the owner, so a bill payment cannot point to another user's bill.
 - `purchases`: users can only read. Only Edge Functions write.

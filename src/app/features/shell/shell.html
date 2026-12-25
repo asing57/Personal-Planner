@@ -1,0 +1,172 @@
+<a
+  href="#main"
+  class="btn sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-30"
+  (click)="skipToMain($event, main)"
+  >Skip to the page</a
+>
+
+@let ready = store.status() === 'ready' && !account.blocked();
+<div class="mx-auto flex min-h-dvh max-w-[1500px] flex-col px-4 pb-28 sm:px-6 lg:px-10 lg:pb-10">
+  <header class="flex min-h-[4.5rem] items-center gap-2 lg:gap-6">
+    <a routerLink="/today" class="mr-auto flex min-h-11 items-center lg:mr-0">
+      <app-logo><span class="sr-only sm:not-sr-only">Payday Planner</span></app-logo>
+    </a>
+
+    <!-- Bottom tabs on phones and tablets, top tabs on laptops -->
+    @if (!account.blocked()) {
+      <nav
+        aria-label="Main"
+        class="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-line bg-sheet pb-[env(safe-area-inset-bottom)] lg:static lg:mr-auto lg:flex lg:gap-1 lg:rounded-2xl lg:border-0 lg:bg-line/60 lg:p-1"
+      >
+        <a class="tab" routerLink="/today" routerLinkActive="tab-on" ariaCurrentWhenActive="page">
+          <svg lucideSun size="20" aria-hidden="true"></svg>Today
+        </a>
+        <a class="tab" routerLink="/week" routerLinkActive="tab-on" ariaCurrentWhenActive="page">
+          <svg lucideCalendarDays size="20" aria-hidden="true"></svg>Week
+        </a>
+        <a class="tab" routerLink="/money" routerLinkActive="tab-on" ariaCurrentWhenActive="page">
+          <svg lucideWallet size="20" aria-hidden="true"></svg>Money
+        </a>
+        <a class="tab" routerLink="/goals" routerLinkActive="tab-on" ariaCurrentWhenActive="page">
+          <svg lucideFlag size="20" aria-hidden="true"></svg>Goals
+        </a>
+      </nav>
+    }
+
+    @if (ready) {
+      <button
+        type="button"
+        class="btn btn-quiet lg:min-w-44 lg:justify-start lg:!font-normal lg:text-soft"
+        aria-keyshortcuts="/"
+        (click)="searching.set(true)"
+      >
+        <svg lucideSearch size="19" aria-hidden="true"></svg>Search
+        <kbd
+          class="ml-auto hidden rounded-md border border-line px-1.5 font-sans text-sm leading-5 lg:inline"
+          aria-hidden="true"
+          >/</kbd
+        >
+      </button>
+      <button type="button" class="btn" aria-keyshortcuts="n" (click)="adding.set(true)">
+        <svg lucidePlus size="20" aria-hidden="true"></svg>Add
+        <kbd
+          class="hidden rounded-md border border-current px-1.5 font-sans text-sm leading-5 lg:inline"
+          aria-hidden="true"
+          >N</kbd
+        >
+      </button>
+      <a
+        routerLink="/settings"
+        routerLinkActive="!bg-sheet"
+        ariaCurrentWhenActive="page"
+        class="hidden min-h-11 items-center gap-2 rounded-xl px-3 text-soft hover:text-syahi lg:flex"
+      >
+        <svg lucideSettings size="19" aria-hidden="true"></svg>Settings
+      </a>
+    }
+  </header>
+
+  @if (store.offline() && !account.blocked()) {
+    <p role="status" class="mb-4 rounded-2xl bg-firozi-wash px-5 py-3">
+      @if (store.stale()) {
+        <strong class="font-[650]">Your account cannot be reached.</strong> This is your plan from
+        the last visit. You can read it, but changes cannot be saved yet.
+        <button type="button" class="text-btn" (click)="store.refresh()">Try again</button>
+      } @else {
+        <strong class="font-[650]">You are offline.</strong> You can read your plan, but changes
+        cannot be saved until you are connected.
+      }
+    </p>
+  } @else if (store.saveState() === 'problem') {
+    <div role="alert" class="mb-4 rounded-2xl bg-firozi-wash px-5 py-3">
+      <strong class="font-[650]">Your last changes are not saved yet.</strong> Keep this page open.
+      We try again every few seconds.
+      <span class="flex flex-wrap gap-x-6">
+        <button type="button" class="text-btn" (click)="store.sync()">Save now</button>
+        <button type="button" class="text-btn" (click)="store.dropUnsaved()">
+          Go back to the saved plan
+        </button>
+      </span>
+    </div>
+  }
+
+  @if (ready && store.isSample() && !onSetup()) {
+    <p class="mb-4 flex flex-wrap items-center gap-x-5 rounded-2xl bg-sheet px-5 py-1">
+      @if (store.isEmpty()) {
+        <span class="py-2">Your plan is empty.</span>
+        <button type="button" class="text-btn" (click)="store.loadSample()">
+          Try with sample data
+        </button>
+      } @else {
+        <span class="py-2">This is sample data. Changes disappear when you reload.</span>
+        <button type="button" class="text-btn" (click)="store.clearSample()">
+          {{ account.account() ? 'Back to my plan' : 'Clear sample data' }}
+        </button>
+      }
+      @if (account.available && !account.account()) {
+        <a routerLink="/sign-in" class="text-btn">Sign in to keep your own plan</a>
+      }
+    </p>
+  }
+
+  <main #main id="main" tabindex="-1" class="flex-1 outline-none">
+    @if (account.blocked()) {
+      <app-consent />
+    } @else {
+      @switch (store.status()) {
+        @case ('ready') {
+          <router-outlet />
+        }
+        @case ('loading') {
+          <div role="status" class="grid gap-5">
+            <p class="sr-only">Loading your plan…</p>
+            <div class="h-80 rounded-[1.75rem] bg-line/70"></div>
+            <div class="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+              <div class="h-56 rounded-[1.375rem] bg-line/50"></div>
+              <div class="h-56 rounded-[1.375rem] bg-line/50"></div>
+            </div>
+          </div>
+        }
+        @case ('error') {
+          <div role="alert" class="card max-w-prose !p-8">
+            <h1>Your plan did not load</h1>
+            <p class="mb-5 mt-2">Nothing has been lost. Check your connection, then try again.</p>
+            <button type="button" class="btn" (click)="store.load()">Try again</button>
+          </div>
+        }
+      }
+    }
+  </main>
+
+  <footer class="mt-10 flex flex-wrap items-center gap-x-6 text-[0.9375rem] text-soft">
+    <a routerLink="/settings" class="text-btn lg:!hidden">Settings</a>
+    <a routerLink="/privacy" class="text-btn">Privacy</a>
+    <a routerLink="/terms" class="text-btn">Terms</a>
+    @if (account.account(); as person) {
+      <span class="min-w-0 lg:ml-auto" style="overflow-wrap: anywhere"
+        >Signed in as {{ person.email }}</span
+      >
+    }
+  </footer>
+</div>
+
+<div
+  role="status"
+  class="pointer-events-none fixed inset-x-4 bottom-20 z-30 flex justify-center lg:bottom-6"
+>
+  @if (store.notice(); as notice) {
+    <div
+      class="pointer-events-auto flex max-w-lg items-center gap-2 rounded-2xl bg-syahi py-1 pl-5 pr-2 text-page shadow-xl"
+    >
+      <span class="py-2" style="overflow-wrap: anywhere">{{ notice.text }}</span>
+      @if (notice.undo) {
+        <button type="button" class="notice-btn" (click)="undo()">Undo</button>
+      }
+      <button type="button" class="notice-btn" (click)="store.notice.set(null)">Dismiss</button>
+    </div>
+  }
+</div>
+
+<app-quick-add [(open)]="adding" />
+<app-search [(open)]="searching" />
+<app-editors />

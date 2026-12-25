@@ -1,0 +1,80 @@
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-privacy',
+  template: `
+    <article class="prose mx-auto px-4 py-8 sm:px-6 lg:py-14">
+      <h1>Privacy</h1>
+      <p class="mt-4 rounded-2xl bg-firozi-wash px-5 py-3 font-semibold">
+        Draft, needs lawyer review.
+      </p>
+      <p class="mt-4">
+        This page says what Payday Planner keeps about you, why, and what you can do about it.
+      </p>
+
+      <h2>What we keep, and why</h2>
+      <ul>
+        <li>
+          Your name, email address and the profile picture link that Google sends: to sign you in.
+          We do not use the picture.
+        </li>
+        <li>
+          Your pay, bills, expenses and savings: to work out what is safe to spend. You type these
+          in. We never connect to your bank.
+        </li>
+        <li>Your tasks, events, habits and goals: to show your day and your week.</li>
+        <li>Your journal line and mood, if you write them: so you can look back.</li>
+        <li>The dates on which you opened the app: to count how many people keep using it.</li>
+        <li>
+          If you buy a plan: which one, the amount, the dates and Razorpay’s reference numbers. Your
+          card or UPI details go to Razorpay only. We never see them.
+        </li>
+      </ul>
+
+      <h2>What we do not do</h2>
+      <p>
+        We do not sell your data, show adverts, give investment advice, or put your money, mood or
+        journal into logs or usage counts.
+      </p>
+
+      <h2>Who else handles it</h2>
+      <ul>
+        <li>Supabase stores the database, in Mumbai, and runs sign-in.</li>
+        <li>Google confirms who you are when you sign in.</li>
+        <li>Cloudflare delivers the app to your browser.</li>
+        <li>Razorpay handles payments, if you buy a plan.</li>
+      </ul>
+
+      <h2>On your own device</h2>
+      <p>
+        Your browser keeps your sign-in, your light or dark choice, and a copy of your plan so that
+        you can read it offline. Signing out removes the sign-in and the copy. There are no
+        advertising or tracking cookies.
+      </p>
+
+      <h2>Your choices</h2>
+      <ul>
+        <li>See and correct everything inside the app.</li>
+        <li>Download all of it in Settings.</li>
+        <li>
+          Withdraw your consent at any time by deleting your account in Settings. That deletes
+          everything at once. Backups kept by Supabase, if any, run out on their own schedule.
+        </li>
+        <li>Complain to us first, and then to the Data Protection Board of India.</li>
+      </ul>
+
+      <h2>How long we keep it</h2>
+      <p>
+        Until you delete it or your account. Before launch, a lawyer must confirm how long purchase
+        records have to be kept for tax.
+      </p>
+
+      <h2>Age</h2>
+      <p>Payday Planner is for people who are 18 or older.</p>
+
+      <h2>Contact</h2>
+      <p>To be added before launch: the name, address and email of the person who answers.</p>
+    </article>
+  `,
+})
+export class Privacy {}

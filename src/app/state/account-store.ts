@@ -2,7 +2,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { Account, AccountRepository } from '../data/account-repository';
 
 /** Change this whenever the notice changes, so that people are asked again. */
-export const CONSENT_VERSION = '2026-12-25-draft';
+export const CONSENT_VERSION = '2026-12-25-draft-2';
 
 /** Lets someone who already agreed open their plan without a connection. */
 const REMEMBERED_KEY = 'payday-account';

@@ -1,0 +1,4 @@
+{
+  "compilerOptions": { "strict": true, "noUncheckedIndexedAccess": true },
+  "tasks": { "test": "deno test --allow-env --allow-read --allow-net tests" }
+}

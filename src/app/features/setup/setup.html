@@ -1,0 +1,219 @@
+<div class="grid gap-5 lg:min-h-[36rem] lg:grid-cols-[1.1fr_1fr]">
+  <form class="card flex flex-col !p-6 lg:!p-10" novalidate (submit)="next($event)">
+    <div class="mb-6 flex items-center justify-between gap-4">
+      <p class="text-soft">Question {{ step() }} of {{ questions }}</p>
+      <a routerLink="/today" class="text-btn">Leave setup</a>
+    </div>
+
+    <div class="flex-1">
+      @switch (step()) {
+        @case (1) {
+          <h1 #question tabindex="-1" class="outline-none">What should we call you?</h1>
+          <input
+            class="field mt-6 max-w-md !text-xl"
+            aria-label="Your name"
+            autocomplete="given-name"
+            maxlength="80"
+            [value]="name()"
+            (input)="name.set($any($event.target).value)"
+          />
+        }
+        @case (2) {
+          <h1 #question tabindex="-1" class="outline-none">
+            On which day of the month does your salary arrive?
+          </h1>
+          <input
+            class="field mt-6 !w-32 !text-xl"
+            aria-label="Salary day, from 1 to 31"
+            inputmode="numeric"
+            maxlength="2"
+            placeholder="1"
+            [value]="salaryDay()"
+            (input)="salaryDay.set($any($event.target).value)"
+          />
+          <p class="mt-4 text-soft" role="status">
+            @if (cycleText()) {
+              Your current salary cycle runs from {{ cycleText() }}.
+            } @else {
+              If it is the last working day, write 31. Short months use their last day.
+            }
+          </p>
+        }
+        @case (3) {
+          <h1 #question tabindex="-1" class="outline-none">How much reaches your bank account?</h1>
+          <div class="mt-6 grid max-w-xl gap-5 sm:grid-cols-2">
+            <label class="grid content-start gap-1.5 font-semibold">
+              Monthly take-home pay in ₹
+              <input
+                class="field !text-xl font-normal"
+                inputmode="decimal"
+                placeholder="80,000"
+                [value]="takeHome()"
+                (input)="takeHome.set($any($event.target).value)"
+              />
+            </label>
+            <label class="grid content-start gap-1.5 font-semibold">
+              Already spent this cycle in ₹
+              <input
+                class="field !text-xl font-normal"
+                inputmode="decimal"
+                placeholder="0"
+                aria-describedby="spent-hint"
+                [value]="spent()"
+                (input)="spent.set($any($event.target).value)"
+              />
+            </label>
+          </div>
+          <p id="spent-hint" class="mt-4 max-w-xl text-soft">
+            For what you have spent, a rough guess is fine. Leave out rent, EMIs and other fixed
+            payments. They come next.
+          </p>
+        }
+        @case (4) {
+          <h1 #question tabindex="-1" class="outline-none">
+            Which payments leave your account every month?
+          </h1>
+          <div class="mt-5 flex flex-wrap gap-2">
+            @for (name of common; track name) {
+              @if (!has(name)) {
+                <button type="button" class="choice" (click)="addPayment(name)">
+                  + {{ name }}
+                </button>
+              }
+            }
+            <button type="button" class="choice" (click)="addPayment()">+ Something else</button>
+          </div>
+          <ul class="mt-4 grid gap-3">
+            @for (payment of payments(); track payment.key; let i = $index) {
+              <li
+                class="grid grid-cols-[1fr_auto] items-end gap-x-3 gap-y-2 rounded-2xl bg-well p-3 sm:grid-cols-[1.4fr_1fr_5rem_auto]"
+              >
+                <label class="col-span-2 grid gap-1 text-[0.9375rem] sm:col-span-1">
+                  Name
+                  <input
+                    class="field text-[1.0625rem]"
+                    maxlength="120"
+                    [value]="payment.name"
+                    (input)="change(payment.key, { name: $any($event.target).value })"
+                  />
+                </label>
+                <label class="grid gap-1 text-[0.9375rem]">
+                  Amount in ₹
+                  <input
+                    class="field text-[1.0625rem]"
+                    inputmode="decimal"
+                    [value]="payment.amount"
+                    (input)="change(payment.key, { amount: $any($event.target).value })"
+                  />
+                </label>
+                <label class="grid w-20 gap-1 text-[0.9375rem] sm:w-auto">
+                  Due day
+                  <input
+                    class="field text-[1.0625rem]"
+                    inputmode="numeric"
+                    maxlength="2"
+                    [value]="payment.day"
+                    (input)="change(payment.key, { day: $any($event.target).value })"
+                  />
+                </label>
+                <button
+                  type="button"
+                  class="text-btn col-span-2 justify-self-start text-[0.9375rem] sm:col-span-1"
+                  [attr.aria-label]="'Remove payment ' + (i + 1) + ' ' + payment.name"
+                  (click)="drop(payment.key)"
+                >
+                  Remove
+                </button>
+              </li>
+            }
+          </ul>
+          @if (payments().length) {
+            <p class="mt-3 text-soft">
+              Payments due earlier in this cycle are marked as paid. You can change that in Money.
+            </p>
+          }
+        }
+        @case (5) {
+          <h1 #question tabindex="-1" class="outline-none">
+            What is the one thing you want to reach?
+          </h1>
+          <div class="mt-6 grid max-w-xl gap-5 sm:grid-cols-2">
+            <label class="grid content-start gap-1.5 font-semibold sm:col-span-2">
+              Goal
+              <input
+                class="field !text-xl font-normal"
+                maxlength="120"
+                placeholder="Emergency fund"
+                [value]="goalName()"
+                (input)="goalName.set($any($event.target).value)"
+              />
+            </label>
+            <label class="grid content-start gap-1.5 font-semibold">
+              Amount needed in ₹, if any
+              <input
+                class="field font-normal"
+                inputmode="decimal"
+                [value]="goalTarget()"
+                (input)="goalTarget.set($any($event.target).value)"
+              />
+            </label>
+            <label class="grid content-start gap-1.5 font-semibold">
+              Set aside each month in ₹
+              <input
+                class="field font-normal"
+                inputmode="decimal"
+                [value]="goalMonthly()"
+                (input)="goalMonthly.set($any($event.target).value)"
+              />
+            </label>
+          </div>
+        }
+      }
+      <p class="mt-4 text-rani" role="alert">{{ problem() }}</p>
+    </div>
+
+    <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
+      <button class="btn btn-big">
+        {{ step() === questions ? 'See my plan' : 'Next question' }}
+      </button>
+      <button type="button" class="text-btn" (click)="skip()">Skip this question</button>
+      @if (step() > 1) {
+        <button type="button" class="text-btn" (click)="back()">Back</button>
+      }
+    </div>
+    @if (store.isSample()) {
+      <p class="mt-4 text-soft">
+        You are not signed in, so this plan disappears when you reload the page.
+      </p>
+    }
+  </form>
+
+  <section
+    aria-label="Your amount so far"
+    class="sky relative isolate min-h-80 overflow-hidden rounded-[1.75rem]"
+    [attr.data-sky]="appearance.sky()"
+  >
+    <app-rooftop-scene
+      class="absolute inset-x-0 bottom-0 -z-10 h-56 lg:h-80"
+      [done]="step() - 1"
+      [total]="questions"
+    />
+    <div class="px-6 pb-56 pt-6 lg:px-9 lg:pt-9" aria-live="polite">
+      @if (preview(); as sum) {
+        <h2>{{ sum.amount < 0 ? 'Over by' : 'Safe to spend' }}</h2>
+        <p
+          class="amount lg:!text-[4.5rem]"
+          [class.text-sky-negative]="sum.amount < 0"
+          data-testid="setup-amount"
+        >
+          {{ (sum.amount < 0 ? -sum.amount : sum.amount) | money }}
+        </p>
+        <p class="mt-2 text-lg font-medium">
+          {{ cycleText() ? 'Until payday, ' + cycleText() : 'Until your next payday' }}
+        </p>
+      } @else {
+        <h2 class="max-w-xs !text-2xl">Your safe-to-spend amount appears here as you answer</h2>
+      }
+    </div>
+  </section>
+</div>

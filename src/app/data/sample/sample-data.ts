@@ -136,7 +136,11 @@ export function sampleData(today: IsoDate): PlannerData {
         ],
       },
     ],
-    journal: [],
+    journal: [
+      { date: addDays(today, -1), text: 'Finished the report before lunch.', mood: 'Good' },
+      { date: addDays(today, -2), text: 'Long call, but Priya made me laugh.', mood: 'Okay' },
+      { date: addDays(today, -4), text: 'Cooked at home three days in a row.', mood: 'Great' },
+    ],
     reviewedWeeks: [],
   };
 }

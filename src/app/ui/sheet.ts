@@ -8,7 +8,7 @@ let nextId = 0;
   template: `
     <dialog
       #dialog
-      class="m-auto mb-0 w-full max-w-xl scroll-pb-24 overflow-y-auto rounded-t-2xl bg-sheet p-5 text-syahi backdrop:bg-black/50 sm:mb-auto sm:rounded-2xl sm:p-7"
+      class="m-auto mb-0 w-full max-w-xl scroll-pb-24 overflow-y-auto rounded-t-[1.75rem] bg-sheet p-5 text-syahi shadow-2xl backdrop:bg-[#061b22]/60 sm:mb-auto sm:rounded-[1.75rem] sm:p-7"
       style="max-height: 90dvh"
       [attr.aria-labelledby]="id"
       (close)="open.set(false)"

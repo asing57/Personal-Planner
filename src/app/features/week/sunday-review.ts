@@ -35,7 +35,7 @@ const HEADINGS = ['What got done', 'What was spent', 'What moves to next week'];
             </ul>
           }
           @case (1) {
-            <p class="text-4xl font-bold" style="font-stretch: 112%">{{ spent() | money }}</p>
+            <p class="figure">{{ spent() | money }}</p>
             <p class="mt-1">
               logged between {{ monday() | day }} and {{ sunday() | day }}.
               @if (store.safe(); as safe) {

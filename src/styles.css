@@ -5,32 +5,40 @@
 :root {
   color-scheme: light dark;
 
-  --page: light-dark(#f4f8f8, #0f2229);
-  --sheet: light-dark(#ffffff, #17303a);
-  --syahi: light-dark(#14303a, #e8f1f1);
-  --syahi-soft: light-dark(#4a626b, #a9bfc4);
-  --line: light-dark(#d3dfe1, #2c4853);
+  --page: light-dark(#eef4f3, #0c1d23);
+  --sheet: light-dark(#ffffff, #152c35);
+  --well: light-dark(#f3f7f6, #0f242c);
+  --syahi: light-dark(#10272f, #e9f2f2);
+  --syahi-soft: light-dark(#47606a, #a9bfc4);
+  --line: light-dark(#dbe5e5, #28434d);
   --control: light-dark(#6d858d, #7f9aa2);
-  --haldi: #f7c234;
   --rani: light-dark(#b3154f, #ff8fb4);
   --tota: light-dark(#1b7247, #6fd3a0);
   --firozi: light-dark(#0a6472, #6ccfdd);
-  --firozi-wash: light-dark(#dff0f2, #1d434e);
+  --firozi-wash: light-dark(#dcf0f1, #1b414c);
+
+  /* Kite paper: solid colours for shapes, never for text. */
+  --safed: #fdfaf2;
+  --haldi: #f7c234;
+  --rani-paper: light-dark(#c81e5b, #e2568a);
+  --tota-paper: light-dark(#2f9a62, #58b483);
+  --firozi-paper: light-dark(#0e8a9d, #35a6ba);
+
+  /* Four parts of one whole. Checked for colour-blind readers on both backgrounds. */
+  --part-bills: light-dark(#0086a8, #1b8fb8);
+  --part-savings: light-dark(#3ba768, #5db384);
+  --part-spent: light-dark(#b3154f, #d0487f);
+  --part-left: light-dark(#e0a100, #c98f0a);
+
+  --button: light-dark(#10272f, #f7c234);
+  --on-button: light-dark(#ffffff, #10272f);
+
+  --shadow: light-dark(rgb(12 45 54 / 0.09), rgb(0 0 0 / 0.35));
+  --shadow-near: light-dark(rgb(12 45 54 / 0.07), rgb(0 0 0 / 0.3));
 
   --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5l3.300 3.300L13 5'/%3E%3C/svg%3E");
+  --tick-turned: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath transform='rotate(-45 8 8)' d='M3.500 8.500l3 3L12.500 5.200'/%3E%3C/svg%3E");
   --tick-bg: light-dark(#1b7247, #2f8a5b);
-
-  /* The Today sheet: a yellow afternoon, or a night sky with a lit kite. */
-  --sky: light-dark(#f7c234, #0f4a59);
-  --on-sky: light-dark(#14303a, #f2f7f7);
-  --sky-negative: light-dark(#8f0f3e, #ff9fbf);
-  --roof-far: light-dark(#dc9f1c, #1c6274);
-  --roof-near: light-dark(#14303a, #04161c);
-  --roof-cloth: light-dark(#f4f8f8, #7fa3ad);
-  --kite-left: light-dark(#b3154f, #f7c234);
-  --kite-right: light-dark(#ffffff, #ffe08a);
-  --kite-tail: light-dark(#0a6472, #ff8fb4);
-  --kite-string: light-dark(#14303a, #cfe3e6);
 }
 :root[data-theme='light'] {
   color-scheme: light;
@@ -39,10 +47,106 @@
   color-scheme: dark;
 }
 
+/* The sky over the rooftops. In dark mode it is always night. */
+.sky {
+  --sky-a: light-dark(#7fccd8, #0a2530);
+  --sky-b: light-dark(#cfeceb, #0f3f4e);
+  --sky-c: light-dark(#fdeab8, #1d6473);
+  --on-sky: light-dark(#10272f, #f4f8f8);
+  --sky-negative: light-dark(#8a0f3c, #ffb3cc);
+  --sun: light-dark(#ffd95e, transparent);
+  --sun-x: 676px;
+  --sun-y: 72px;
+  --moon: light-dark(transparent, #fbeec2);
+  --star: light-dark(transparent, #dcecec);
+  --cloud: light-dark(#ffffff, #1b5262);
+  --city-far: light-dark(#a5cfd0, #164a58);
+  --city-mid: light-dark(#5a9aa3, #0f3743);
+  --window: light-dark(#86b9be, #16495a);
+  --window-lit: light-dark(#cfe9e6, #f7c234);
+  --roof: light-dark(#1c4a56, #051820);
+  --roof-light: light-dark(#3c6f7b, #14404d);
+  --lamp: light-dark(transparent, #ffd976);
+  --line-string: light-dark(#10272f, #6a8c95);
+  --kite-left: light-dark(#c81e5b, #f7c234);
+  --kite-right: light-dark(#f7c234, #ffe9ab);
+  --kite-crown: light-dark(#fdfaf2, #e2568a);
+  --kite-tail: light-dark(#0e8a9d, #e2568a);
+  --kite-string: light-dark(#10272f, #cfe3e6);
+  --bamboo: light-dark(#5a3b1c, #7a5426);
+  --shirt: light-dark(#f7c234, #e2568a);
+  --trousers: light-dark(#0a2129, #b9cfd3);
+  --skin: light-dark(#8a5a3b, #a87350);
+  --hair: light-dark(#0a161b, #061014);
+  background: linear-gradient(var(--sky-a), var(--sky-b) 55%, var(--sky-c));
+  color: var(--on-sky);
+}
+.sky[data-sky='morning'] {
+  --sky-a: light-dark(#a9dbe0, #0a2530);
+  --sky-b: light-dark(#fbe6bd, #0f3f4e);
+  --sky-c: light-dark(#f9c98c, #1d6473);
+  --sun: light-dark(#fff1b8, transparent);
+  --sun-x: 640px;
+  --sun-y: 236px;
+  --cloud: light-dark(#fff7e6, #1b5262);
+  --city-far: light-dark(#e3b98b, #164a58);
+  --city-mid: light-dark(#8f8f86, #0f3743);
+  --window: light-dark(#a9a597, #16495a);
+  --window-lit: light-dark(#ffe3a0, #f7c234);
+}
+.sky[data-sky='evening'] {
+  --sky-a: light-dark(#f9cf57, #0a2530);
+  --sky-b: light-dark(#f6b24b, #0f3f4e);
+  --sky-c: light-dark(#ee8a55, #1d6473);
+  --sun: light-dark(#fff0b0, transparent);
+  --sun-x: 624px;
+  --sun-y: 262px;
+  --cloud: light-dark(#fce0a0, #1b5262);
+  --city-far: light-dark(#d9743f, #164a58);
+  --city-mid: light-dark(#8e3b3c, #0f3743);
+  --window: light-dark(#a9514a, #16495a);
+  --window-lit: light-dark(#ffdf85, #f7c234);
+  --roof: light-dark(#10272f, #051820);
+  --roof-light: light-dark(#3c4a4e, #14404d);
+  --kite-right: light-dark(#fdfaf2, #ffe9ab);
+  --kite-crown: light-dark(#0e8a9d, #e2568a);
+  --shirt: light-dark(#fdfaf2, #e2568a);
+}
+.sky[data-sky='night'] {
+  --sky-a: #0a2530;
+  --sky-b: #0f3f4e;
+  --sky-c: #1d6473;
+  --on-sky: #f4f8f8;
+  --sky-negative: #ffb3cc;
+  --sun: transparent;
+  --moon: #fbeec2;
+  --star: #dcecec;
+  --cloud: #1b5262;
+  --city-far: #164a58;
+  --city-mid: #0f3743;
+  --window: #16495a;
+  --window-lit: #f7c234;
+  --roof: #051820;
+  --roof-light: #14404d;
+  --lamp: #ffd976;
+  --line-string: #6a8c95;
+  --kite-left: #f7c234;
+  --kite-right: #ffe9ab;
+  --kite-crown: #e2568a;
+  --kite-tail: #e2568a;
+  --kite-string: #cfe3e6;
+  --bamboo: #7a5426;
+  --shirt: #e2568a;
+  --trousers: #b9cfd3;
+  --skin: #a87350;
+  --hair: #061014;
+}
+
 @theme inline {
   --font-sans: 'Anek Latin Variable', 'Noto Sans', system-ui, sans-serif;
   --color-page: var(--page);
   --color-sheet: var(--sheet);
+  --color-well: var(--well);
   --color-syahi: var(--syahi);
   --color-soft: var(--syahi-soft);
   --color-line: var(--line);
@@ -52,12 +156,14 @@
   --color-tota: var(--tota);
   --color-firozi: var(--firozi);
   --color-firozi-wash: var(--firozi-wash);
-  --color-sky: var(--sky);
   --color-on-sky: var(--on-sky);
   --color-sky-negative: var(--sky-negative);
 }
 
 @layer base {
+  html {
+    scroll-padding-top: 1rem;
+  }
   body {
     background: var(--page);
     color: var(--syahi);
@@ -67,15 +173,24 @@
     font-variant-numeric: tabular-nums;
   }
   h1 {
-    font-size: clamp(1.75rem, 1.5rem + 1vw, 2.125rem);
-    font-weight: 650;
-    font-stretch: 105%;
-    line-height: 1.15;
+    font-size: clamp(2rem, 1.6rem + 1.6vw, 2.75rem);
+    font-weight: 750;
+    font-stretch: 116%;
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
   }
   h2 {
-    font-size: 1.25rem;
+    font-size: 1.375rem;
+    font-weight: 700;
+    font-stretch: 110%;
+    line-height: 1.2;
+    letter-spacing: -0.005em;
+  }
+  h3 {
+    font-size: 1.125rem;
     font-weight: 650;
-    line-height: 1.25;
+    line-height: 1.3;
   }
   button,
   select,
@@ -83,28 +198,56 @@
   label:has(input) {
     cursor: pointer;
   }
+  ::selection {
+    background: var(--haldi);
+    color: #10272f;
+  }
   :focus-visible {
     outline: 3px solid var(--firozi);
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: 6px;
   }
-  .on-sky :focus-visible {
+  .sky :focus-visible {
     outline-color: var(--on-sky);
   }
 }
 
 @layer components {
+  /* Surfaces. A sheet of paper lying on the page, not a floating box. */
+  .card {
+    border-radius: 1.375rem;
+    background: var(--sheet);
+    padding: 1.25rem;
+    box-shadow:
+      0 1px 1px var(--shadow-near),
+      0 14px 30px -18px var(--shadow);
+  }
+  @media (min-width: 64rem) {
+    .card {
+      padding: 1.625rem 1.75rem;
+    }
+  }
+
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
     min-height: 2.75rem;
-    padding: 0.4rem 1.1rem;
-    border-radius: 0.5rem;
-    font-weight: 600;
-    background: var(--syahi);
-    color: var(--page);
+    padding: 0.4rem 1.2rem;
+    border-radius: 0.8rem;
+    font-weight: 650;
+    background: var(--button);
+    color: var(--on-button);
+    transition:
+      transform 0.12s,
+      filter 0.12s;
+  }
+  .btn:hover {
+    filter: brightness(1.12);
+  }
+  .btn:active {
+    transform: translateY(1px);
   }
   .btn:disabled,
   .text-btn:disabled {
@@ -112,9 +255,28 @@
     cursor: progress;
   }
   .btn-quiet {
-    background: transparent;
+    background: var(--sheet);
     color: var(--syahi);
+    box-shadow: inset 0 0 0 1.5px var(--line);
+  }
+  .btn-quiet:hover {
+    filter: none;
     box-shadow: inset 0 0 0 1.5px var(--control);
+  }
+  .btn-danger {
+    background: light-dark(#b3154f, #ff8fb4);
+    color: light-dark(#ffffff, #10272f);
+  }
+  /* On the sky, in the colour of its text. */
+  .btn-sky {
+    background: var(--on-sky);
+    color: var(--sky-a);
+  }
+  .btn-big {
+    min-height: 3.25rem;
+    padding: 0.5rem 1.6rem;
+    border-radius: 1rem;
+    font-size: 1.125rem;
   }
   .text-btn {
     min-height: 2.75rem;
@@ -126,38 +288,71 @@
     text-decoration-thickness: 1px;
     text-underline-offset: 0.2em;
   }
+  a.text-btn {
+    display: inline-flex;
+    align-items: center;
+  }
+  .text-btn:hover {
+    text-decoration-thickness: 2px;
+  }
   .field {
     width: 100%;
     min-width: 0;
     min-height: 2.75rem;
-    padding: 0.5rem 0.75rem;
+    padding: 0.5rem 0.8rem;
     border: 1.5px solid var(--control);
-    border-radius: 0.5rem;
+    border-radius: 0.7rem;
     background: var(--sheet);
     color: var(--syahi);
   }
+  .field::placeholder {
+    color: var(--syahi-soft);
+    opacity: 1;
+  }
   .check {
     flex: none;
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 1.625rem;
+    height: 1.625rem;
     appearance: none;
-    border: 1.5px solid var(--control);
-    border-radius: 0.3rem;
-    background: var(--sheet) center / 1.1rem no-repeat;
+    border: 2px solid var(--control);
+    border-radius: 0.5rem;
+    background: var(--sheet) center / 1.15rem no-repeat;
+    transition: background-color 0.15s;
   }
   .check:checked {
     border-color: var(--tick-bg);
     background-color: var(--tick-bg);
     background-image: var(--tick);
   }
+  /* A habit is ticked by filling in a small paper kite. */
+  .kite-check {
+    flex: none;
+    width: 2.125rem;
+    height: 2.125rem;
+    margin: 0.4rem;
+    appearance: none;
+    transform: rotate(45deg);
+    border: 2px solid var(--control);
+    border-radius: 0.4rem;
+    background: var(--sheet) center / 1.5rem no-repeat;
+    transition:
+      background-color 0.2s,
+      transform 0.25s cubic-bezier(0.3, 1.6, 0.6, 1);
+  }
+  .kite-check:checked {
+    border-color: var(--tick-bg);
+    background-color: var(--tick-bg);
+    background-image: var(--tick-turned);
+    transform: rotate(45deg) scale(1.1);
+  }
   .check-row {
     display: flex;
     flex: 1;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.85rem;
     min-width: 0;
     min-height: 2.75rem;
-    padding: 0.4rem 0;
+    padding: 0.5rem 0;
     overflow-wrap: anywhere;
   }
   .rows > * + * {
@@ -182,7 +377,7 @@
       --edge: 1.75rem;
     }
   }
-  /* Radio buttons shown as a row of words. */
+  /* Radio buttons and tick boxes shown as a row of words. */
   .choice {
     display: inline-flex;
     align-items: center;
@@ -190,8 +385,12 @@
     min-height: 2.75rem;
     min-width: 2.75rem;
     padding: 0.25rem 0.8rem;
-    border: 1.5px solid var(--control);
-    border-radius: 0.5rem;
+    border: 1.5px solid var(--line);
+    border-radius: 0.7rem;
+    background: var(--sheet);
+  }
+  .choice:hover {
+    border-color: var(--control);
   }
   .choice:has(:checked) {
     border-color: var(--firozi);
@@ -202,56 +401,70 @@
     outline: 3px solid var(--firozi);
     outline-offset: 2px;
   }
-  .meter {
-    height: 0.5rem;
-    border-radius: 0.25rem;
-    background: var(--line);
-    overflow: hidden;
+  /* A big number that is the point of its card. */
+  .figure {
+    font-size: 2.25rem;
+    font-weight: 750;
+    font-stretch: 114%;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
   }
-  .meter > * {
-    height: 100%;
-    background: var(--firozi);
+  .amount {
+    display: block;
+    font-size: clamp(3.5rem, 1.7rem + 6.6vw, 7rem);
+    font-weight: 780;
+    font-stretch: 120%;
+    line-height: 0.98;
+    letter-spacing: -0.035em;
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
-@layer components {
   .tab {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 0.1rem;
-    min-height: 3.75rem;
+    min-height: 3.875rem;
     font-size: 0.9375rem;
     color: var(--syahi-soft);
-    border-top: 3px solid transparent;
   }
   .tab-on {
     color: var(--syahi);
-    font-weight: 650;
-    border-color: var(--rani);
+    font-weight: 700;
+  }
+  /* The kite that marks where you are. */
+  .tab-on::before {
+    content: '';
+    position: absolute;
+    top: -0.35rem;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 0.12rem;
+    transform: rotate(45deg);
+    background: linear-gradient(135deg, var(--haldi) 50%, var(--rani-paper) 50%);
   }
   @media (min-width: 64rem) {
     .tab {
       flex-direction: row;
       gap: 0.5rem;
-      min-height: 4rem;
-      padding: 0 1rem;
+      min-height: 2.75rem;
+      padding: 0 1.1rem;
+      border-radius: 0.8rem;
       font-size: 1.0625rem;
-      border-top: 0;
-      border-bottom: 3px solid transparent;
+    }
+    .tab:hover {
+      color: var(--syahi);
     }
     .tab-on {
-      border-color: var(--rani);
+      background: var(--sheet);
+      box-shadow: 0 1px 2px var(--shadow-near);
+    }
+    .tab-on::before {
+      top: auto;
+      bottom: -0.25rem;
+      width: 0.55rem;
+      height: 0.55rem;
     }
   }
   .notice-btn {
@@ -265,17 +478,6 @@
     outline-color: var(--page);
     outline-offset: -3px;
   }
-}
-
-@layer components {
-  .amount {
-    display: block;
-    font-size: clamp(3rem, 1.9rem + 4.6vw, 5.25rem);
-    font-weight: 700;
-    font-stretch: 112%;
-    line-height: 1.05;
-    letter-spacing: -0.015em;
-  }
   /* Lines at each hour of the week grid. */
   .hour-lines {
     background-image: repeating-linear-gradient(
@@ -283,5 +485,33 @@
       transparent 0 calc(var(--hour) - 1px),
       var(--line) calc(var(--hour) - 1px) var(--hour)
     );
+  }
+  .prose {
+    max-width: 42rem;
+  }
+  .prose h2 {
+    margin: 2rem 0 0.5rem;
+  }
+  .prose p,
+  .prose li {
+    margin-bottom: 0.6rem;
+  }
+  .prose ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+  .prose a {
+    color: var(--firozi);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

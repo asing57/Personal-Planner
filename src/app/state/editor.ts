@@ -1,0 +1,19 @@
+import { Injectable, signal } from '@angular/core';
+
+export type EditTarget =
+  | { kind: 'tasks' | 'events' | 'expenses' | 'bills'; id: string }
+  /** Without an id, a new one is made. */
+  | { kind: 'habits' | 'goals'; id: string | null }
+  | { kind: 'pay' };
+
+/** Which thing is open for editing. Any screen can open one; the shell shows the dialog. */
+@Injectable({ providedIn: 'root' })
+export class Editor {
+  readonly target = signal<EditTarget | null>(null);
+  open(target: EditTarget): void {
+    this.target.set(target);
+  }
+  close(): void {
+    this.target.set(null);
+  }
+}

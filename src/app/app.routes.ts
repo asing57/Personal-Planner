@@ -3,31 +3,73 @@ import { Routes } from '@angular/router';
 const page = (name: string) => `${name} | Payday Planner`;
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'today' },
   {
-    path: 'today',
-    title: page('Today'),
-    loadComponent: () => import('./features/today/today').then((m) => m.Today),
+    path: '',
+    loadComponent: () => import('./features/public/public-page').then((m) => m.PublicPage),
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        title: 'Payday Planner: plan your month from payday to payday',
+        loadComponent: () => import('./features/public/landing').then((m) => m.Landing),
+      },
+      {
+        path: 'sign-in',
+        title: page('Sign in'),
+        loadComponent: () => import('./features/account/sign-in').then((m) => m.SignIn),
+      },
+      {
+        path: 'pricing',
+        title: page('Pricing'),
+        loadComponent: () => import('./features/public/pricing').then((m) => m.Pricing),
+      },
+      {
+        path: 'privacy',
+        title: page('Privacy'),
+        loadComponent: () => import('./features/public/privacy').then((m) => m.Privacy),
+      },
+      {
+        path: 'terms',
+        title: page('Terms'),
+        loadComponent: () => import('./features/public/terms').then((m) => m.Terms),
+      },
+    ],
   },
   {
-    path: 'week',
-    title: page('Week'),
-    loadComponent: () => import('./features/week/week').then((m) => m.Week),
+    path: '',
+    loadComponent: () => import('./features/shell/shell').then((m) => m.Shell),
+    children: [
+      {
+        path: 'today',
+        title: page('Today'),
+        loadComponent: () => import('./features/today/today').then((m) => m.Today),
+      },
+      {
+        path: 'week',
+        title: page('Week'),
+        loadComponent: () => import('./features/week/week').then((m) => m.Week),
+      },
+      {
+        path: 'money',
+        title: page('Money'),
+        loadComponent: () => import('./features/money/money').then((m) => m.Money),
+      },
+      {
+        path: 'goals',
+        title: page('Goals'),
+        loadComponent: () => import('./features/goals/goals').then((m) => m.Goals),
+      },
+      {
+        path: 'setup',
+        title: page('Set up your plan'),
+        loadComponent: () => import('./features/setup/setup').then((m) => m.Setup),
+      },
+      {
+        path: 'settings',
+        title: page('Settings'),
+        loadComponent: () => import('./features/settings/settings').then((m) => m.Settings),
+      },
+    ],
   },
-  {
-    path: 'money',
-    title: page('Money'),
-    loadComponent: () => import('./features/money/money').then((m) => m.Money),
-  },
-  {
-    path: 'goals',
-    title: page('Goals'),
-    loadComponent: () => import('./features/goals/goals').then((m) => m.Goals),
-  },
-  {
-    path: 'sign-in',
-    title: page('Sign in'),
-    loadComponent: () => import('./features/account/sign-in').then((m) => m.SignIn),
-  },
-  { path: '**', redirectTo: 'today' },
+  { path: '**', redirectTo: '' },
 ];

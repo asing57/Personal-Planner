@@ -1,9 +1,12 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, Directive, inject, input, signal } from '@angular/core';
-import { addDays, IsoDate, startOfWeek } from '../../core/dates/dates';
+import { Component, computed, Directive, effect, inject, input, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { addDays, daysBetween, IsoDate, startOfWeek } from '../../core/dates/dates';
 import { PlannerEvent, Task } from '../../data/models';
+import { Editor } from '../../state/editor';
 import { BillDue, PlannerStore } from '../../state/planner-store';
 import { BillRow } from '../../ui/bill-row';
+import { EditButton } from '../../ui/edit-button';
 import { DayPipe, MoneyPipe, TimePipe } from '../../ui/pipes';
 import { TaskRow } from '../../ui/task-row';
 import { layOutDay, PlacedEvent } from './day-layout';
@@ -31,11 +34,25 @@ export class DayRow {
 
 @Component({
   selector: 'app-week',
-  imports: [BillRow, DayRow, NgTemplateOutlet, DayPipe, MoneyPipe, SundayReview, TaskRow, TimePipe],
+  imports: [
+    BillRow,
+    DayRow,
+    EditButton,
+    NgTemplateOutlet,
+    DayPipe,
+    MoneyPipe,
+    SundayReview,
+    TaskRow,
+    TimePipe,
+  ],
   templateUrl: './week.html',
 })
 export class Week {
   protected readonly store = inject(PlannerStore);
+  protected readonly editor = inject(Editor);
+  /** From the address: a Monday to open, and whether to start the review. */
+  readonly week = input<IsoDate>();
+  readonly review = input<string>();
   protected readonly hourPx = HOUR_PX;
   protected readonly reviewing = signal(false);
   /** Weeks away from the current one. */
@@ -88,6 +105,19 @@ export class Week {
     );
     return Array.from({ length: Math.min(24, last) - first }, (_, index) => first + index);
   });
+
+  constructor() {
+    const router = inject(Router);
+    effect(() => {
+      const week = this.week();
+      const review = this.review();
+      if (week && /^\d{4}-\d\d-\d\d$/.test(week))
+        this.offset.set(Math.round(daysBetween(startOfWeek(this.store.today()), week) / 7));
+      if (review) this.reviewing.set(true);
+      // Used once, so moving to another week afterwards is not undone by a reload.
+      if (week || review) void router.navigate(['/week'], { replaceUrl: true });
+    });
+  }
 
   protected top(event: PlannerEvent): number {
     return ((event.start - this.hours()[0] * 60) / 60) * HOUR_PX;

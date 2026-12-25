@@ -23,27 +23,30 @@ const numberOrNull = (text: string): number | null => (text.trim() ? Number(text
   host: { class: 'grid gap-4' },
   template: `
     @let draft = entry().draft;
-    <fieldset>
-      <legend class="mb-1.5 font-semibold">Save it as</legend>
-      <div class="flex flex-wrap gap-2">
-        @for (kind of kinds; track kind) {
-          <label class="choice">
-            <input
-              type="radio"
-              class="sr-only"
-              [name]="id + '-kind'"
-              [checked]="draft.kind === kind"
-              (change)="setKind(kind)"
-            />
-            {{ labels[kind] }}
-          </label>
-        }
-      </div>
-    </fieldset>
+    @if (!lockKind()) {
+      <fieldset>
+        <legend class="mb-1.5 font-semibold">Save it as</legend>
+        <div class="flex flex-wrap gap-2">
+          @for (kind of kinds; track kind) {
+            <label class="choice">
+              <input
+                type="radio"
+                class="sr-only"
+                [name]="id + '-kind'"
+                [checked]="draft.kind === kind"
+                (change)="setKind(kind)"
+              />
+              {{ labels[kind] }}
+            </label>
+          }
+        </div>
+      </fieldset>
+    }
     <label class="grid gap-1.5 font-semibold">
       Name
       <input
         class="field font-normal"
+        maxlength="120"
         [value]="draft.title"
         (input)="set({ title: $any($event.target).value })"
       />
@@ -135,18 +138,18 @@ const numberOrNull = (text: string): number | null => (text.trim() ? Number(text
       }
     </div>
     @if (firstDue(); as first) {
-      <p class="text-soft">
-        First due {{ first }}, then every month.
-        @if (draft.billKind === 'Card bill') {
-          Card spending you already logged here is not subtracted again.
-        }
-      </p>
+      <p class="text-soft">First due {{ first }}, then every month.</p>
+    }
+    @if (draft.kind === 'bill' && draft.billKind === 'Card bill') {
+      <p class="text-soft">Card spending you already logged here is not subtracted again.</p>
     }
   `,
 })
 export class DraftFields {
   readonly entry = model.required<Entry>();
   readonly today = input.required<IsoDate>();
+  /** Something that already exists stays what it is. */
+  readonly lockKind = input(false);
 
   protected readonly id = `draft-${nextId++}`;
   protected readonly kinds = DRAFT_KINDS;
@@ -174,7 +177,8 @@ export class DraftFields {
   });
   protected readonly firstDue = computed(() => {
     const { kind, dueDay } = this.entry().draft;
-    if (kind !== 'bill' || !dueDay || dueDay < 1 || dueDay > 31 || dueDay % 1) return '';
+    if (this.lockKind() || kind !== 'bill' || !dueDay || dueDay < 1 || dueDay > 31 || dueDay % 1)
+      return '';
     const first = nextDue(dueDay, this.today());
     return `${formatDate(first)} ${first.slice(0, 4)}`;
   });

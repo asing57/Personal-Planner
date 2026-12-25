@@ -4,13 +4,16 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "build": "ng build",
+    "build": "ng build && node scripts/headers.mjs dist/payday-planner/browser src/environments/environment.ts",
     "watch": "ng build --watch --configuration development",
     "test": "ng test --watch=false",
     "test:e2e": "playwright test",
-    "format": "prettier --write src tests",
+    "format": "prettier --write src tests scripts supabase/functions",
     "test:security": "vitest run --config tests/security/vitest.config.mts",
-    "test:security:live": "vitest run --config tests/security/vitest.live.config.mts"
+    "test:security:live": "vitest run --config tests/security/vitest.live.config.mts",
+    "images": "node scripts/images.mjs",
+    "test:functions": "cd supabase/functions && deno check */index.ts && deno task test",
+    "test:all": "npm test && npm run test:security && npm run test:functions && npm run test:e2e"
   },
   "private": true,
   "packageManager": "npm@11.12.1",

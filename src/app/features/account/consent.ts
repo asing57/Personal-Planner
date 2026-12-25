@@ -1,9 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { AccountStore } from '../../state/account-store';
 
 /** Shown in place of the app until a signed-in person agrees to the notice. */
 @Component({
   selector: 'app-consent',
+  imports: [RouterLink],
   template: `
     @if (account.consent() === 'checking') {
       <p role="status" class="py-16 text-lg">Opening your account…</p>
@@ -14,7 +16,7 @@ import { AccountStore } from '../../state/account-store';
         <button type="button" class="btn" (click)="account.checkConsent()">Try again</button>
       </div>
     } @else {
-      <div class="max-w-prose py-6 lg:py-10">
+      <div class="card mx-auto my-2 max-w-3xl !p-6 lg:!p-10">
         <h1>Before you start: your data</h1>
         <p class="mt-3 rounded-lg bg-firozi-wash px-4 py-2.5">
           Draft, needs lawyer review. This notice is for testing only.
@@ -35,9 +37,11 @@ import { AccountStore } from '../../state/account-store';
         </p>
         <h2 class="mt-6">Your choice</h2>
         <p class="mt-1">
-          Your data is kept with Supabase, in Mumbai. You can stop at any time. Downloading your
-          data and deleting your account inside the app are still being built, so use only made-up
-          details for now.
+          Your data is kept with Supabase, in Mumbai. This browser also keeps a copy, so you can
+          read your plan offline. You can download everything, or stop and delete your account, in
+          Settings at any time. Read more on the
+          <a routerLink="/privacy" class="text-firozi underline underline-offset-4">privacy page</a
+          >.
         </p>
         <label class="check-row mt-5">
           <input

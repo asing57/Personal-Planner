@@ -12,12 +12,14 @@ export default defineConfig({
     channel: 'chrome',
     timezoneId: 'Asia/Kolkata',
     locale: 'en-IN',
+    // Requests are answered by the tests, which a service worker would hide. pwa.spec.ts allows it.
+    serviceWorkers: 'block',
     trace: 'retain-on-failure',
   },
   webServer: {
-    command: 'npx ng build --configuration production,e2e && node tests/serve-dist.mjs',
+    command: 'npx ng build --configuration production,e2e && node scripts/headers.mjs dist/e2e/browser src/environments/environment.e2e.ts && node tests/serve-dist.mjs',
     url: 'http://localhost:4300',
     reuseExistingServer: false,
-    timeout: 90_000,
+    timeout: 180_000,
   },
 });

@@ -1,7 +1,7 @@
 <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 pb-5 pt-2">
   <div>
     <h1>{{ title() }}</h1>
-    <p class="mt-1 text-soft">{{ monday() | day }} to {{ sunday() | day }}</p>
+    <p class="mt-2 text-soft">{{ monday() | day }} to {{ sunday() | day }}</p>
   </div>
   <div class="flex flex-wrap items-center gap-2">
     <button type="button" class="btn btn-quiet" (click)="offset.set(offset() - 1)">
@@ -17,23 +17,25 @@
 </div>
 
 @if (isEmpty()) {
-  <p class="mb-5 rounded-xl bg-sheet px-4 py-4">
+  <p class="card mb-5">
     Nothing in this week yet. Use Add to plan a task. Bills appear here on the day they are due.
   </p>
 }
 
 <!-- Laptop: time grid -->
-<div class="hidden overflow-hidden rounded-xl bg-sheet lg:block" data-testid="week-grid">
+<div class="card hidden overflow-hidden !p-0 lg:block" data-testid="week-grid">
   <div class="grid grid-cols-[4rem_repeat(7,minmax(0,1fr))]">
     <div></div>
     @for (day of days(); track day.date) {
       <h2
-        class="border-l border-line px-2 py-2.5 text-[1.0625rem]"
+        class="border-l border-line px-3 py-3 !text-[1.0625rem] !font-normal"
         [class.bg-firozi-wash]="day.isToday"
       >
-        {{ day.date | day: 'weekday' }}
+        <span [class]="day.isToday ? 'font-bold' : 'text-soft'">{{
+          day.date | day: 'weekday'
+        }}</span>
         @if (day.isToday) {
-          <span class="font-normal">Today</span>
+          <span class="block text-[0.9375rem] font-[650] text-firozi">Today</span>
         }
       </h2>
     }
@@ -48,7 +50,7 @@
           <app-bill-row [due]="due" />
         }
         @for (task of day.tasks; track task.id) {
-          <app-task-row [task]="task" />
+          <app-task-row [task]="task" class="!gap-2" [compact]="true" />
         }
       </div>
     }
@@ -67,9 +69,12 @@
         [class.bg-firozi-wash]="day.isToday"
       >
         @for (item of day.placed; track item.event.id) {
-          <div
-            class="absolute overflow-hidden rounded-md border-l-4 border-firozi bg-firozi-wash px-2 py-1 text-[0.9375rem] leading-tight"
+          <button
+            type="button"
+            class="absolute overflow-hidden rounded-lg border-l-4 border-firozi bg-firozi-wash px-2 py-1 text-left text-[0.9375rem] leading-tight hover:underline"
             [class.!bg-sheet]="day.isToday"
+            [attr.aria-label]="'Edit ' + item.event.title + ', ' + (item.event.start | time)"
+            (click)="editor.open({ kind: 'events', id: item.event.id })"
             [style.top.px]="top(item.event) + 1"
             [style.min-height.px]="(item.event.minutes / 60) * hourPx - 2"
             [style.left]="'calc(' + (item.lane / item.lanes) * 100 + '% + 3px)'"
@@ -77,7 +82,7 @@
           >
             <span class="block font-semibold">{{ item.event.title }}</span>
             {{ item.event.start | time }}
-          </div>
+          </button>
         }
       </div>
     }
@@ -85,7 +90,7 @@
 </div>
 
 <!-- Phone and tablet: day list, with finished days folded away so today comes first -->
-<div class="lg:hidden" data-testid="week-list">
+<div class="card !py-2 lg:hidden" data-testid="week-list">
   @if (earlierDays().length) {
     <details class="border-b border-line">
       <summary
@@ -120,12 +125,17 @@
     </h2>
     <div>
       @for (event of day.events; track event.id) {
-        <p class="my-1.5 border-l-4 border-firozi pl-3">
-          <span class="block font-semibold">{{ event.title }}</span>
-          <span class="text-[0.9375rem] text-soft">
-            {{ event.start | time }} to {{ event.start + event.minutes | time }}
-          </span>
-        </p>
+        <div
+          class="my-1.5 flex items-center gap-3 rounded-lg border-l-4 border-firozi bg-well px-3"
+        >
+          <p class="min-w-0 flex-1 py-1.5" style="overflow-wrap: anywhere">
+            <span class="block font-semibold">{{ event.title }}</span>
+            <span class="text-[0.9375rem] text-soft">
+              {{ event.start | time }} to {{ event.start + event.minutes | time }}
+            </span>
+          </p>
+          <app-edit [target]="{ kind: 'events', id: event.id }" [name]="event.title" />
+        </div>
       }
       @for (due of day.bills; track due.bill.id) {
         <app-bill-row [due]="due" />
@@ -142,7 +152,7 @@
 
 <section
   aria-labelledby="review-title"
-  class="mt-6 flex flex-wrap items-center justify-between gap-x-10 gap-y-3 border-t border-line pt-5"
+  class="card mt-5 flex flex-wrap items-center justify-between gap-x-10 gap-y-3"
 >
   <div>
     <h2 id="review-title">Sunday review</h2>

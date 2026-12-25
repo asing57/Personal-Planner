@@ -1,12 +1,13 @@
 import { Component, inject, input } from '@angular/core';
 import { BillDue, PlannerStore } from '../state/planner-store';
+import { EditButton } from './edit-button';
 import { MoneyPipe, RelativePipe } from './pipes';
 
 /** A bill with a tick box for paid. */
 @Component({
   selector: 'app-bill-row',
-  host: { class: 'block' },
-  imports: [MoneyPipe, RelativePipe],
+  host: { class: 'flex items-center gap-3' },
+  imports: [EditButton, MoneyPipe, RelativePipe],
   template: `
     @let item = due();
     <label class="check-row">
@@ -24,12 +25,20 @@ import { MoneyPipe, RelativePipe } from './pipes';
           </span>
         }
       </span>
-      <span class="font-semibold">{{ item.bill.amount | money }}</span>
+      @if (amount()) {
+        <span class="font-[650]">{{ item.bill.amount | money }}</span>
+      }
     </label>
+    @if (editable()) {
+      <app-edit [target]="{ kind: 'bills', id: item.bill.id }" [name]="item.bill.name" />
+    }
   `,
 })
 export class BillRow {
   readonly due = input.required<BillDue>();
+  readonly editable = input(false);
+  /** Off where the amount already stands beside it. */
+  readonly amount = input(true);
   private readonly store = inject(PlannerStore);
 
   protected toggle(event: Event): void {

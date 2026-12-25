@@ -1,22 +1,36 @@
 import { Component, inject } from '@angular/core';
-import { Goal } from '../../data/models';
+import { Goal, MAX_GOALS } from '../../data/models';
+import { Editor } from '../../state/editor';
 import { PlannerStore } from '../../state/planner-store';
+import { EditButton } from '../../ui/edit-button';
 import { MoneyPipe } from '../../ui/pipes';
+import { StringMeter } from '../../ui/string-meter';
 
 @Component({
   selector: 'app-goals',
-  imports: [MoneyPipe],
+  imports: [EditButton, MoneyPipe, StringMeter],
   templateUrl: './goals.html',
 })
 export class Goals {
   protected readonly store = inject(PlannerStore);
+  protected readonly editor = inject(Editor);
+  protected readonly most = MAX_GOALS;
+
+  /** The main goal takes the full width, and so does a last one that would stand alone. */
+  protected wide(first: boolean, last: boolean): boolean {
+    return first || (last && this.store.goals().length % 2 === 0);
+  }
 
   protected stepsDone(goal: Goal): number {
     return goal.steps.filter((step) => step.done).length;
   }
 
-  protected percent(value: number, target: number): number {
-    return target ? Math.min(100, (value / target) * 100) : 0;
+  /** Simple division, without interest or promises. */
+  protected finishText({ monthly, saved, target }: NonNullable<Goal['savings']>): string {
+    if (saved >= target) return '. You have the full amount.';
+    if (!monthly) return '';
+    const months = Math.ceil((target - saved) / monthly);
+    return `, so ${months} more ${months === 1 ? 'month' : 'months'} at this pace`;
   }
 
   protected toggleStep(event: Event, goalId: string, stepId: string): void {

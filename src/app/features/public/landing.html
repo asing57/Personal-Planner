@@ -1,0 +1,197 @@
+<div class="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-10">
+  <section
+    class="sky relative isolate overflow-hidden rounded-[1.75rem] lg:min-h-[min(44rem,calc(100dvh-7rem))]"
+    [attr.data-sky]="appearance.sky()"
+  >
+    <app-rooftop-scene
+      class="absolute inset-x-0 bottom-0 -z-10 h-64 sm:h-80 lg:h-[30rem]"
+      [done]="5"
+      [total]="6"
+    />
+    <div class="max-w-[46rem] px-6 pb-72 pt-10 sm:px-10 sm:pb-88 lg:px-14 lg:pb-60 lg:pt-20">
+      <h1 class="lg:w-[54rem] !text-[clamp(2.5rem,1.2rem+4.6vw,5.25rem)] !leading-[0.98]">
+        Plan your month from payday to payday
+      </h1>
+      <p class="mt-5 max-w-lg text-xl font-medium leading-snug">
+        Rent, EMIs and card bills come out first. What is left is one amount you can spend without
+        doing sums in your head.
+      </p>
+      <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2">
+        @if (account.account()) {
+          <a routerLink="/today" class="btn btn-sky btn-big">Open my plan</a>
+        } @else {
+          <a routerLink="/today" class="btn btn-sky btn-big">Try with sample data</a>
+          @if (account.available) {
+            <a
+              routerLink="/sign-in"
+              class="inline-flex min-h-11 items-center text-lg font-semibold underline underline-offset-4"
+              >Sign in with Google</a
+            >
+          }
+        }
+      </div>
+    </div>
+  </section>
+
+  <section
+    aria-labelledby="sum-title"
+    class="mt-20 grid items-center gap-x-20 gap-y-8 lg:mt-28 lg:grid-cols-[1fr_1.15fr]"
+  >
+    <div>
+      <h2 id="sum-title" class="!text-[clamp(1.9rem,1.4rem+1.8vw,3rem)] !leading-[1.05]">
+        “Can I spend this?” has an answer
+      </h2>
+      <p class="mt-4 max-w-md text-lg text-soft">
+        Your bank balance counts money that is already promised to someone. This amount does not.
+        Move the sliders to match your own month.
+      </p>
+      <p class="mt-4 max-w-md text-lg text-soft">
+        Tick a bill as paid and the amount stays the same, because it was set aside on payday.
+      </p>
+    </div>
+    <div class="card !p-6 lg:!p-9">
+      <p class="text-lg font-semibold">
+        {{ sum().amount < 0 ? 'Over by' : 'Safe to spend this cycle' }}
+      </p>
+      <output
+        class="amount !text-[clamp(3rem,1.6rem+5vw,5.5rem)]"
+        [class.text-rani]="sum().amount < 0"
+        data-testid="demo-amount"
+        >{{ amount() }}</output
+      >
+      <app-pay-strip class="mt-5" [sum]="sum()" />
+      <div class="mt-6 grid gap-x-8 gap-y-3 border-t border-line pt-5 sm:grid-cols-2">
+        @for (slider of sliders; track slider.label) {
+          <label class="grid gap-1">
+            <span class="flex justify-between gap-3"
+              ><span>{{ slider.label }}</span
+              ><span class="font-[650]">{{ rupee(slider.value()) }}</span></span
+            >
+            <input
+              type="range"
+              class="h-11 w-full cursor-pointer accent-firozi"
+              [min]="slider.min"
+              [max]="slider.max"
+              [step]="slider.step"
+              [value]="slider.value()"
+              [attr.aria-valuetext]="rupee(slider.value())"
+              (input)="slider.value.set(+$any($event.target).value)"
+            />
+          </label>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section
+    aria-labelledby="add-title"
+    class="mt-20 rounded-[1.75rem] bg-[#10272f] px-6 py-10 text-[#f4f8f8] sm:px-10 lg:mt-28 lg:px-16 lg:py-16"
+  >
+    <h2 id="add-title" class="!text-[clamp(1.9rem,1.4rem+1.8vw,3rem)] !leading-[1.05]">
+      Type it the way you would say it
+    </h2>
+    <div class="mt-7 max-w-4xl">
+      <input
+        class="w-full rounded-2xl border-2 border-[#5f7f88] bg-[#0a1b21] px-5 py-4 text-[clamp(1.25rem,1rem+1.6vw,2.25rem)] font-semibold outline-offset-4 focus-visible:!outline-[#f7c234]"
+        aria-label="Try a line of your own"
+        autocomplete="off"
+        maxlength="100"
+        [value]="line()"
+        (input)="line.set($any($event.target).value)"
+      />
+      <p
+        class="mt-4 min-h-8 text-xl font-semibold text-[#f7c234]"
+        role="status"
+        data-testid="demo-understood"
+      >
+        {{ understood() || 'Write anything: a task, an event, an expense or a bill.' }}
+      </p>
+      <div class="mt-4 flex flex-wrap gap-2">
+        @for (example of lines; track example) {
+          <button
+            type="button"
+            class="min-h-11 rounded-xl border border-[#5f7f88] px-4 text-left hover:border-[#f4f8f8] focus-visible:!outline-[#f7c234]"
+            (click)="line.set(example)"
+          >
+            {{ example }}
+          </button>
+        }
+      </div>
+    </div>
+    <p class="mt-6 max-w-2xl text-[#b9cfd3]">
+      You see what was understood and can correct it before anything is saved. No AI service reads
+      your words: the rules run on your own device.
+    </p>
+  </section>
+
+  <section aria-labelledby="look-title" class="mt-20 lg:mt-28">
+    <h2 id="look-title" class="!text-[clamp(1.9rem,1.4rem+1.8vw,3rem)] !leading-[1.05]">
+      One plan for work, money and yourself
+    </h2>
+    <div class="mt-8 grid items-end gap-6 lg:grid-cols-[2.7fr_1fr]">
+      <figure>
+        <img
+          src="shots/week.webp"
+          width="1280"
+          height="800"
+          loading="lazy"
+          alt="The Week screen on a laptop: events, tasks and bills on a time grid."
+          class="w-full rounded-2xl border border-line"
+        />
+        <figcaption class="mt-3 text-soft">
+          Week puts meetings, tasks and due dates on one page. On Sunday, a five-minute review moves
+          what is left.
+        </figcaption>
+      </figure>
+      <figure>
+        <img
+          src="shots/money.webp"
+          width="390"
+          height="800"
+          loading="lazy"
+          alt="The Money screen on a phone: bills tied to a string from payday to payday."
+          class="mx-auto w-full max-w-xs rounded-[1.75rem] border border-line"
+        />
+        <figcaption class="mt-3 text-soft">Money shows each bill between two paydays.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section
+    aria-labelledby="trust-title"
+    class="mt-20 grid gap-x-20 gap-y-6 lg:mt-28 lg:grid-cols-[1fr_1.5fr]"
+  >
+    <h2 id="trust-title" class="!text-[clamp(1.9rem,1.4rem+1.8vw,3rem)] !leading-[1.05]">
+      Your money stays your business
+    </h2>
+    <dl class="rows text-lg">
+      <div class="pb-4">
+        <dt class="font-[650]">It never asks for your bank login</dt>
+        <dd class="text-soft">You type in your pay and bills. There is no bank connection.</dd>
+      </div>
+      <div class="py-4">
+        <dt class="font-[650]">Only you can open your rows</dt>
+        <dd class="text-soft">
+          The database checks who is asking on every read and every change, not only the app.
+        </dd>
+      </div>
+      <div class="py-4">
+        <dt class="font-[650]">You can take it with you, or delete it all</dt>
+        <dd class="text-soft">Both are in Settings, without writing to anyone.</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section
+    class="card mt-20 flex flex-wrap items-center justify-between gap-6 !p-8 lg:mt-28 lg:!p-12"
+  >
+    <h2 class="max-w-xl !text-[clamp(1.9rem,1.4rem+1.8vw,3rem)] !leading-[1.05]">
+      See your own amount in about a minute
+    </h2>
+    <a
+      [routerLink]="account.available && !account.account() ? '/sign-in' : '/setup'"
+      class="btn btn-big"
+      >Set up my plan</a
+    >
+  </section>
+</div>

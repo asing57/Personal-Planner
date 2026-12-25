@@ -14,11 +14,17 @@ const LABEL_PERCENT = 16;
   host: { class: 'block' },
   imports: [DayPipe],
   template: `
-    <div class="flex justify-between gap-4 font-semibold">
-      <span>Payday, {{ cycle().start | day }}</span>
-      <span class="text-right">Next payday, {{ nextPayday() | day }}</span>
+    <div class="flex justify-between gap-4">
+      <span
+        ><span class="block text-soft">Payday</span
+        ><span class="text-xl font-[700]">{{ cycle().start | day }}</span></span
+      >
+      <span class="text-right"
+        ><span class="block text-soft">Next payday</span
+        ><span class="text-xl font-[700]">{{ nextPayday() | day }}</span></span
+      >
     </div>
-    <div class="relative mx-2 mt-1 h-20 lg:h-28" aria-hidden="true">
+    <div class="relative mx-2 h-20 lg:h-28" aria-hidden="true">
       <svg
         viewBox="0 0 100 40"
         preserveAspectRatio="none"
@@ -27,16 +33,36 @@ const LABEL_PERCENT = 16;
         <path
           d="M0 0Q50 32 100 0"
           fill="none"
-          stroke="var(--control)"
-          stroke-width="2"
+          stroke="var(--line)"
+          stroke-width="4"
+          stroke-linecap="round"
+          vector-effect="non-scaling-stroke"
+        />
+      </svg>
+      <svg
+        viewBox="0 0 100 40"
+        preserveAspectRatio="none"
+        class="absolute inset-x-0 top-7 h-10 w-full overflow-visible"
+        [style.clip-path]="'inset(-12px ' + (100 - now().left) + '% -12px -3px)'"
+      >
+        <path
+          d="M0 0Q50 32 100 0"
+          fill="none"
+          stroke="var(--firozi-paper)"
+          stroke-width="4"
+          stroke-linecap="round"
           vector-effect="non-scaling-stroke"
         />
       </svg>
       @for (mark of marks(); track $index) {
         <span class="absolute" [style.left.%]="mark.left" [style.top.px]="mark.top">
           <span
-            class="absolute -left-2 -top-2 h-4 w-4 rotate-45 border-2"
-            [class]="mark.due.paid ? 'border-tota bg-tota' : 'border-rani bg-page'"
+            class="absolute -left-2.5 -top-2.5 h-5 w-5 rotate-45 rounded-[3px] border-[3px] ring-2 ring-sheet"
+            [class]="
+              mark.due.paid
+                ? 'border-[var(--tota-paper)] bg-[var(--tota-paper)]'
+                : 'border-[var(--rani-paper)] bg-sheet'
+            "
           ></span>
           <span
             class="absolute left-0 hidden -translate-x-1/2 whitespace-nowrap text-[0.9375rem] lg:block"

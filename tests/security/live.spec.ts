@@ -82,7 +82,10 @@ describe.each(TABLES)('$name', (table: TableCase) => {
 
   it('user A cannot read, add, change or delete rows of user B', async () => {
     const before = await rowsOf(b, name);
-    if (may.insert) expect(before).toHaveLength(1);
+    // Activity days of earlier test days stay, because nobody may delete them.
+    if (may.delete) expect(before).toHaveLength(1);
+    else if (may.insert) expect(before.length).toBeGreaterThan(0);
+    expect(before.every((found) => found['user_id'] === b.id)).toBe(true);
 
     const read = await a.db.from(name).select('*');
     expect(read.error).toBeNull();

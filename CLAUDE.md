@@ -8,7 +8,7 @@ Money is one section among twelve, not the main one. Where `docs/SPEC.md` puts p
 
 ## Current phase
 
-**Redesign done on 25 Dec 2026 (branch `launch-ready`, pushed to `main`): whole-life sections, six themes, and a second pass that made it calm and minimal at the owner's request (`docs/DESIGN.md`, fourth version). The backend for the new sections is done too: ten new tables, applied to the test project and tested there. Next: Google sign-in (Part B of `docs/SUPABASE_SETUP.md`), Cloudflare and Razorpay, all untested. The code is public at github.com/asing57/Personal-Planner, so nothing private may be committed.**
+**Redesign done on 25 Dec 2026 (branch `launch-ready`, pushed to `main`): whole-life sections, six themes, and a second pass that made it calm and minimal at the owner's request (`docs/DESIGN.md`, fourth version). The backend for the new sections is done too: ten new tables, applied to the test project and tested there. Google sign-in is switched on in the test project. Next: Cloudflare (needs the owner's login), then Razorpay. The code is public at github.com/asing57/Personal-Planner, so nothing private may be committed.**
 Update this section at the end of every phase.
 
 | Phase | Status |
@@ -16,7 +16,7 @@ Update this section at the end of every phase.
 | 0 Tools, spec, architecture | Done |
 | 1 Design and 4 screens with sample data | Done |
 | 2 Money rules and quick add | Done |
-| 3 Supabase, security, sign-in | Test project connected and tested. Google sign-in not set up yet |
+| 3 Supabase, security, sign-in | Test project connected and tested. Google sign-in switched on |
 | 4 Today and Money on real data, setup | Done locally |
 | 5 Week, Goals, review, undo, search | Done locally |
 | 6 Install, offline, export, deletion, accessibility | Done locally |
@@ -62,6 +62,7 @@ Run in `C:\Projects\planner`:
 | `npm test` | Unit tests |
 | `npm run test:e2e` | Builds the app, then runs browser tests in the installed Chrome. Screenshots go to `test-results/screens`. |
 | `npm run build` | Production build into `dist`, then the security headers (`scripts/headers.mjs`) |
+| `npm run build:live` | The online version for friends, into `dist/live`: test project, no test-account form |
 | `npm run test:security` | Runs the real migrations in an in-memory PostgreSQL and tests user A against user B on every table. No account or Docker. |
 | `npm run test:security:live` | The same attack on the real test project, with two robot accounts from `.env.test.local` |
 | `npx supabase db push --remote --dry-run` | Shows which migrations would be applied. Without `--dry-run` it applies them. |

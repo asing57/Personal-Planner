@@ -5,6 +5,7 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build && node scripts/headers.mjs dist/payday-planner/browser src/environments/environment.ts",
+    "build:live": "ng build --configuration production,live && node scripts/headers.mjs dist/live/browser src/environments/environment.live.ts",
     "watch": "ng build --watch --configuration development",
     "test": "ng test --watch=false",
     "test:e2e": "playwright test",

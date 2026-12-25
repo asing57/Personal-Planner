@@ -8,7 +8,7 @@ webhook secret.
 
 ## 1. Connect the test project
 
-Done on 25 Dec 2026, except Part B (Google sign-in). The steps stay here for the real project later.
+Done on 25 Dec 2026, and Google sign-in was switched on on 26 Dec 2026. The steps stay here for the real project later.
 
 1. **You:** finish Part A and Part B in `docs/SUPABASE_SETUP.md`.
 2. Put the project address and publishable key in `src/environments/environment.ts`.
@@ -52,11 +52,11 @@ If "Delete my account" answers "Invalid JWT", the project still signs with the o
 2. Build and upload:
 
    ```powershell
-   npm --prefix C:\Projects\planner run build
+   npm --prefix C:\Projects\planner run build:live
    ```
 
    ```powershell
-   npx wrangler pages deploy C:\Projects\planner\dist\payday-planner\browser --project-name payday-planner
+   npx wrangler pages deploy C:\Projects\planner\dist\live\browser --project-name personal-planner-india --branch main
    ```
 
 3. **You:** in Supabase, **Authentication**, **URL Configuration**, set the Site URL to the new address and add

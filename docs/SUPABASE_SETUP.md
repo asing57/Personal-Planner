@@ -42,7 +42,8 @@ Send those two values in chat. The tables are then created and tested for you.
    - App name `Personal Planner`, and your own email as the support and contact address
    - Audience: **External**
 3. Under **Audience**, add your own Google address as a **test user**. Leave the app in testing.
-4. Under **Data Access**, make sure `openid`, `userinfo.email` and `userinfo.profile` are there. Add nothing else.
+4. Under **Data Access**, choose **Add or remove scopes** and tick `openid`, `userinfo.email` and `userinfo.profile`.
+   Google does not add `openid` by itself. Add nothing else, then save.
 5. Under **Clients**, choose **Create client**, then **Web application**:
    - Authorized JavaScript origins: `http://localhost:4200`
    - Authorized redirect URIs: the Callback URL from step 1

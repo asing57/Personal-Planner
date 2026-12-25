@@ -126,9 +126,9 @@
       />
       <fieldset class="mt-4">
         <legend class="mb-1.5">How did the day feel?</legend>
-        <div class="grid grid-cols-5 gap-1.5">
+        <div class="flex flex-wrap gap-1.5">
           @for (mood of moods; track mood) {
-            <label class="choice !px-0 text-base">
+            <label class="choice grow !px-2 text-base">
               <input
                 type="radio"
                 class="sr-only"

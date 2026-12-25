@@ -1,7 +1,7 @@
 import { expect, Page } from '@playwright/test';
 
 export const PAGES = ['today', 'week', 'money', 'goals'] as const;
-export const WIDTHS = [360, 768, 1280] as const;
+export const WIDTHS = [360, 768, 1024, 1280] as const;
 
 /** Opens a screen as if today were Friday 25 Dec 2026, 10 am in India. */
 export async function openAt(page: Page, path: string): Promise<void> {

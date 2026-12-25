@@ -2,10 +2,17 @@ import { Component, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { AccountStore } from '../../state/account-store';
+import {
+  LucideDynamicIcon,
+  LucideKeyRound,
+  LucideLock,
+  LucideShieldCheck,
+  LucideTrash2,
+} from '@lucide/angular';
 
 @Component({
   selector: 'app-sign-in',
-  imports: [RouterLink],
+  imports: [RouterLink, LucideDynamicIcon],
   template: `
     <div class="mx-auto my-8 w-[calc(100%-2rem)] max-w-lg lg:my-14">
       <div class="card !p-7 lg:!p-10">
@@ -23,7 +30,9 @@ import { AccountStore } from '../../state/account-store';
           <p role="status" class="text-lg">Checking if you are signed in…</p>
         } @else {
           <h1>Sign in to keep your own plan</h1>
-          <p class="mb-6 mt-2">Your plan is private to you, on your phone and your laptop.</p>
+          <p class="mb-6 mt-2">
+            The same plan on your phone and your laptop, behind your own sign-in.
+          </p>
           <button
             type="button"
             class="btn"
@@ -32,11 +41,31 @@ import { AccountStore } from '../../state/account-store';
           >
             Continue with Google
           </button>
-          <p class="mt-4 text-soft">
-            Google shares your name, email address and profile picture link with us. You will read
-            how your data is used, and choose, before you add anything.
-          </p>
           <p class="mt-3 text-rani" role="alert">{{ account.problem() }}</p>
+          <h2 class="mt-8">How your plan is protected</h2>
+          <ul class="rows mt-1">
+            @for (item of protections; track item.what) {
+              <li class="flex gap-4 py-3.5">
+                <svg
+                  [lucideIcon]="item.icon"
+                  size="22"
+                  class="mt-0.5 shrink-0"
+                  aria-hidden="true"
+                ></svg>
+                <div>
+                  <p class="font-semibold">{{ item.what }}</p>
+                  <p class="text-soft">{{ item.how }}</p>
+                </div>
+              </li>
+            }
+          </ul>
+          <p class="mt-3 border-t border-line pt-4 text-soft">
+            Google shares your name, email address and profile picture link with us. Planora is
+            still being tested, and the person who runs it can open saved plans. Read the
+            <a routerLink="/privacy" class="text-firozi underline underline-offset-4"
+              >privacy page</a
+            >.
+          </p>
 
           @if (testSignIn) {
             <div class="mt-8 border-t border-line pt-2">
@@ -87,6 +116,28 @@ import { AccountStore } from '../../state/account-store';
 export class SignIn {
   protected readonly account = inject(AccountStore);
   protected readonly testSignIn = environment.testSignIn;
+  protected readonly protections = [
+    {
+      icon: LucideKeyRound,
+      what: 'We never see your password',
+      how: 'You type it on Google’s own page, not here.',
+    },
+    {
+      icon: LucideLock,
+      what: 'Other users cannot open your plan',
+      how: 'The database checks who is asking on every read and every change.',
+    },
+    {
+      icon: LucideShieldCheck,
+      what: 'It travels encrypted',
+      how: 'Between your device and our database, every time.',
+    },
+    {
+      icon: LucideTrash2,
+      what: 'You can delete it all',
+      how: 'Or download it first. Both are in Settings.',
+    },
+  ];
   protected readonly testing = signal(false);
   protected readonly email = signal('');
   protected readonly password = signal('');

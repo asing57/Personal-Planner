@@ -49,11 +49,18 @@ import { Component } from '@angular/core';
         journal, health, notes or people into logs or usage counts.
       </p>
 
+      <h2>Who can see it</h2>
+      <p>
+        Other users cannot open your plan. The database checks who is asking on every read and every
+        change, and everything travels encrypted. While Planora is being tested, the person who runs
+        it can open saved plans in the database.
+      </p>
+
       <h2>Who else handles it</h2>
       <ul>
         <li>Supabase stores the database, in Mumbai, and runs sign-in.</li>
         <li>Google confirms who you are when you sign in.</li>
-        <li>Cloudflare delivers the app to your browser.</li>
+        <li>Netlify delivers the app to your browser, and shows its badge on the page.</li>
         <li>Razorpay handles payments, if you buy a plan.</li>
       </ul>
 

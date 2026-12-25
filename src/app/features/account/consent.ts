@@ -35,6 +35,11 @@ import { AccountStore } from '../../state/account-store';
           We do not sell your data, show adverts, or connect to your bank. Your money, mood,
           journal, health, notes and people never go into logs or usage counts.
         </p>
+        <h2 class="mt-6">Who can see it</h2>
+        <p class="mt-1">
+          Other users cannot open your plan. While Planora is being tested, the person who runs it
+          can open saved plans in the database.
+        </p>
         <h2 class="mt-6">Your choice</h2>
         <p class="mt-1">
           Your data is kept with Supabase, in Mumbai. This browser also keeps a copy, so you can

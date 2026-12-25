@@ -610,3 +610,11 @@ dialog[open] {
     transition: none !important;
   }
 }
+
+/* Netlify's badge sits in the bottom right corner. The phone menu and the page end above it. */
+.host-badge {
+  --badge-room: 3.75rem;
+}
+.host-badge body {
+  padding-bottom: var(--badge-room);
+}

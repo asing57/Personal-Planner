@@ -12,4 +12,6 @@ export interface Environment {
   paidPlanEnabled: boolean;
   /** The offers on the pricing page. */
   offers: OfferId[];
+  /** The host shows its own badge in the bottom right corner, so the app keeps that strip free. */
+  hostBadge?: boolean;
 }

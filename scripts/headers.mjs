@@ -1,4 +1,4 @@
-// Writes the security headers that Cloudflare Pages sends with every page.
+// Writes the security headers that the host (Netlify) sends with every page.
 // Usage: node scripts/headers.mjs <build folder> <environment file>
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

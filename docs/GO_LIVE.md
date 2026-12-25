@@ -41,26 +41,29 @@ Done on 25 Dec 2026, and Google sign-in was switched on on 26 Dec 2026. The step
 If "Delete my account" answers "Invalid JWT", the project still signs with the old shared secret. In Supabase open
 **Project Settings**, then **JWT Keys**, and move to the new signing keys.
 
-## 2. Put the app on Cloudflare Pages (free)
+## 2. Put the app on Netlify (free)
 
-1. **You:** make a free account at https://dash.cloudflare.com, then log in from this laptop:
+The owner chose Netlify on 26 Dec 2026: https://planora-in.netlify.app
 
-   ```powershell
-   npx wrangler login
-   ```
-
-2. Build and upload:
+1. Build the folder that is uploaded, `dist\netlify`:
 
    ```powershell
-   npm --prefix C:\Projects\planner run build:live
+   npm --prefix C:\Projects\planner run build:netlify
    ```
 
-   ```powershell
-   npx wrangler pages deploy C:\Projects\planner\dist\live\browser --project-name planora-in --branch main
-   ```
+2. Upload it: ask Claude, or in Netlify open the project **planora-in**, then **Deploys**, and drop the folder
+   `C:\Projects\planner\dist\netlify` there. Upload only this folder, never the whole project.
+3. **You:** in Supabase, **Authentication**, **URL Configuration**, set the Site URL to
+   `https://planora-in.netlify.app` and add `https://planora-in.netlify.app/sign-in` to the Redirect URLs. In
+   Google, add the address to the JavaScript origins.
 
-3. **You:** in Supabase, **Authentication**, **URL Configuration**, set the Site URL to the new address and add
-   `https://YOUR-ADDRESS/sign-in` to the Redirect URLs. In Google, add the address to the JavaScript origins.
+What to know about Netlify's free plan (read on 26 Dec 2026):
+
+- 300 credits a month. A release costs 15, 1 GB of traffic 20 and 10,000 requests 2. When they run out the sites
+  are paused until the next month. Nothing is charged.
+- Netlify adds its badge to the page. `scripts/netlify.mjs` allows that one script and keeps the app working
+  offline with it, and `hostBadge` leaves a free strip for it. If the browser console says a script was blocked,
+  Netlify changed the badge: put the new value from that message into the script.
 
 ## 3. Test payments (optional, no real money)
 

@@ -1,0 +1,10 @@
+# Copied next to the finished app before it is uploaded to Netlify. Nothing is built there.
+[build]
+  publish = "."
+  command = ""
+
+# Every address of the app is answered by the same page.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

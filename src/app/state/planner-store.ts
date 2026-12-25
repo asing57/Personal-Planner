@@ -33,7 +33,7 @@ import { OwnRepository, PlannerRepository } from '../data/repositories';
 import { sampleData } from '../data/sample/sample-data';
 import { previewState, SampleRepository } from '../data/sample/sample-repository';
 import { AccountStore } from './account-store';
-import { clearCopy, readCopy, writeCopy } from './offline-copy';
+import { clearCopy, PATIENCE_MS, readCopy, writeCopy } from './offline-copy';
 
 export interface BillDue extends PaymentDue<Bill> {
   overdue: boolean;
@@ -284,18 +284,26 @@ export class PlannerStore {
     this.status.set('loading');
     this.stale.set(false);
     this.saveState.set('saved');
+    const showCopy = (): boolean => {
+      const owner = this.ownerId();
+      const copy = owner && readCopy(owner);
+      if (!copy) return false;
+      this.stale.set(true);
+      this.show(copy);
+      return true;
+    };
+    // A slow account does not keep anyone waiting: the last plan shows meanwhile, read-only.
+    const slow = setTimeout(() => turn === this.turn && showCopy(), PATIENCE_MS);
     try {
       const data = await this.repository().load(this.today());
       if (turn !== this.turn) return;
+      this.stale.set(false);
       this.show(data);
       if (this.ownerId()) void this.own.recordVisit(this.today()).catch(() => undefined);
     } catch {
-      if (turn !== this.turn) return;
-      const owner = this.ownerId();
-      const copy = owner && readCopy(owner);
-      if (!copy) return this.status.set('error');
-      this.show(copy);
-      this.stale.set(true);
+      if (turn === this.turn && !this.stale() && !showCopy()) this.status.set('error');
+    } finally {
+      clearTimeout(slow);
     }
   }
 

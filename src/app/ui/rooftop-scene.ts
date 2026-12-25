@@ -106,11 +106,15 @@ const SMALL_KITES = [
         <circle r="150" fill="url(#sun-glow)" />
         <circle r="44" fill="var(--sun)" />
       </g>
-      <path d="M640 60A34 34 0 1 0 672 104A28 28 0 0 1 640 60Z" fill="var(--moon)" />
+      <path
+        transform="translate(75 0)"
+        d="M640 60A34 34 0 1 0 672 104A28 28 0 0 1 640 60Z"
+        fill="var(--moon)"
+      />
       <!-- Clouds cut from paper: flat below, one lighter sheet above another -->
       <g fill="var(--cloud)">
         <path
-          d="M560 176h176c0-15-12-25-27-24c-5-19-24-29-43-23c-10-14-34-15-45 0c-18-4-33 8-33 24c-16-2-28 8-28 23Z"
+          d="M620 176h176c0-15-12-25-27-24c-5-19-24-29-43-23c-10-14-34-15-45 0c-18-4-33 8-33 24c-16-2-28 8-28 23Z"
         />
         <path
           d="M1004 176h150c0-13-10-21-23-20c-5-16-21-24-37-19c-10-11-29-11-38 2c-15-3-28 7-28 19c-13-1-24 7-24 18Z"
@@ -295,7 +299,7 @@ const SMALL_KITES = [
   `,
   styles: `
     .sun {
-      transform: translate(var(--sun-x), var(--sun-y));
+      transform: translate(calc(var(--sun-x) + 70px), var(--sun-y));
     }
     .sway {
       transform-origin: 0 0;

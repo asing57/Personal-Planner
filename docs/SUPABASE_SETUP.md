@@ -7,7 +7,7 @@ You do these steps, because they need your accounts and passwords. Checked again
 **Never share or paste in chat:** the database password, any *secret* key (`sb_secret_...`), the Google client
 secret, or the passwords in `.env.test.local`.
 
-This is the **test** project. A separate project for real people comes in Phase 7.
+This is the **test** project. A separate project for real people comes before launch. What follows this guide is in `docs/GO_LIVE.md`.
 
 ## Part A: the project (about 10 minutes)
 

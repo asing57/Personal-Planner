@@ -1,4 +1,20 @@
-# Design plan (Phase 1)
+# Design plan
+
+## Second version, 25 Dec 2026 (what is built now)
+
+The owner found the first version too plain for an investor. What changed:
+
+- **The bold thing is now a place.** A drawn rooftop with a person flying the kite. The sky follows the clock in India: morning, day, evening, night. The kite climbs as things get done and never falls.
+- **Paper you can touch.** White sheets on a pale page, habit tiles with a kite-shaped tick, and the week as seven small kites on a string.
+- **One idea for progress.** Every progress bar is a string with a kite on it: goals, savings, and the pay cycle.
+- **Money shows where the pay goes** in one strip of four papers, with each amount written beside it.
+- Type stays Anek Latin, now wider and heavier for headings and amounts.
+- The owner's reference picture set the level of finish only. Its layout, artwork, words and colours were not used.
+
+Colours for the money strip were checked by calculation for colour-blind readers in light and dark mode. Every part
+also has its name and amount in text. The current values are in `src/styles.css`; the tables below are the first version.
+
+# First version (Phase 1)
 
 Written with the frontend-design skill: draft, criticism against the brief, revision, then build.
 No design screenshots reached the project, so this follows the written rules in `SPEC.md`.

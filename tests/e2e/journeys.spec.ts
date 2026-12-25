@@ -5,6 +5,7 @@ test.use({ viewport: { width: 1280, height: 860 } });
 
 test('safe to spend shows the full sum, and paying a bill does not change it', async ({ page }) => {
   await openAt(page, '/');
+  await page.getByRole('link', { name: 'Try with sample data' }).click();
   await expect(page.getByTestId('safe-amount')).toHaveText('₹20,500');
   await page.getByText('See the full sum').click();
   const dialog = page.getByRole('dialog');
@@ -33,7 +34,8 @@ test('finishing things lifts the kite', async ({ page }) => {
 test('a removed task can be brought back in the same place', async ({ page }) => {
   await openAt(page, '/today');
   const tasks = page.locator('app-task-row');
-  await page.getByRole('button', { name: 'Remove Book the car service' }).click();
+  await page.getByRole('button', { name: 'Edit Book the car service' }).click();
+  await page.getByRole('button', { name: 'Remove', exact: true }).click();
   await expect(tasks).toHaveCount(2);
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(tasks).toHaveCount(3);
@@ -57,7 +59,7 @@ test('typing an expense lowers safe to spend', async ({ page }) => {
   await expect(dialog).toBeHidden();
   await expect(page.getByTestId('safe-amount')).toHaveText('₹20,050');
   await expect(page.getByText('Expense added')).toBeVisible();
-  await page.clock.fastForward(6500);
+  await page.clock.fastForward(20_500);
   await expect(page.getByText('Expense added')).toBeHidden();
 });
 
@@ -215,4 +217,92 @@ test('a failed load explains itself', async ({ page }) => {
   await openAt(page, '/today?state=error');
   await expect(page.getByRole('heading', { name: 'Your plan did not load' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+});
+
+test('a task can be moved to another day', async ({ page }) => {
+  await openAt(page, '/today');
+  await page.getByRole('button', { name: 'Edit Send leave request to Farhan' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByText('Save it as')).toBeHidden();
+  await dialog.getByLabel('Name').fill('Send leave request');
+  await dialog.getByLabel('Day').fill('2026-12-27');
+  await dialog.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.locator('app-task-row')).toHaveCount(2);
+  await page.getByRole('link', { name: 'Week' }).click();
+  await expect(page.getByTestId('week-grid')).toContainText('Send leave request');
+});
+
+test('tasks left from earlier can be moved to today, and back', async ({ page }) => {
+  await openAt(page, '/today');
+  await page.getByRole('button', { name: 'Move to today' }).click();
+  await expect(page.getByText('left from earlier')).toBeHidden();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByText('left from earlier')).toBeVisible();
+});
+
+test('a different pay for this cycle changes the amount', async ({ page }) => {
+  await openAt(page, '/money');
+  await page.getByRole('button', { name: 'Change pay for this cycle' }).click();
+  await page.getByLabel('Take-home pay this cycle').fill('90,000');
+  await page.getByRole('button', { name: 'Save for this cycle' }).click();
+  await expect(page.getByTestId('sum-total')).toHaveText('₹30,500');
+});
+
+test('habits and goals can be added, up to the limits', async ({ page }) => {
+  await openAt(page, '/today');
+  for (const name of ['Water', 'Stretch']) {
+    await page.getByRole('button', { name: 'Add a habit' }).click();
+    await page.getByRole('dialog').getByLabel('Habit', { exact: true }).fill(name);
+    await page.getByRole('button', { name: 'Save habit' }).click();
+  }
+  await expect(page.locator('app-habit-tile')).toHaveCount(6);
+  await expect(page.getByRole('button', { name: 'Add a habit' })).toBeHidden();
+
+  await page.getByRole('link', { name: 'Goals' }).click();
+  await page.getByRole('button', { name: 'Add a goal' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Goal', { exact: true }).fill('New laptop');
+  await dialog.getByLabel('Saved so far').fill('5000');
+  await dialog.getByRole('button', { name: 'Save goal' }).click();
+  await expect(dialog.getByRole('alert')).toContainText('Enter the amount needed');
+  await dialog.getByLabel('Amount needed').fill('60000');
+  await dialog.getByRole('button', { name: 'Add a step' }).click();
+  await dialog.getByRole('textbox', { name: 'Step 1' }).fill('Compare three models');
+  await dialog.getByRole('button', { name: 'Save goal' }).click();
+  await expect(page.getByText('Compare three models')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add a goal' })).toBeHidden();
+});
+
+test('search finds things in every screen and opens them', async ({ page }) => {
+  await openAt(page, '/today');
+  await page.keyboard.press('/');
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('searchbox')).toBeFocused();
+  await page.keyboard.type('zzz');
+  await expect(dialog.getByText('Nothing matches')).toBeVisible();
+  await dialog.getByRole('searchbox').fill('insur');
+  await dialog.getByRole('button', { name: /Renew bike insurance/ }).click();
+  await expect(page).toHaveURL(/week/);
+  await expect(page.getByRole('heading', { name: 'Edit task' })).toBeVisible();
+  await expect(page.getByLabel('Name')).toHaveValue('Renew bike insurance');
+});
+
+test('the landing page answers with the real rules', async ({ page }) => {
+  await openAt(page, '/');
+  await expect(page.getByTestId('demo-amount')).toHaveText('₹23,500');
+  await page.getByLabel('Spent so far').fill('10000');
+  await expect(page.getByTestId('demo-amount')).toHaveText('₹20,000');
+  await page.getByLabel('Try a line of your own').fill('Rent 18000 on 5th every month');
+  await expect(page.getByTestId('demo-understood')).toContainText('Monthly bill, ₹18,000');
+});
+
+test('dark mode can be chosen, and is remembered', async ({ page }) => {
+  await openAt(page, '/settings');
+  await page.getByText('Dark', { exact: true }).click();
+  const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const dark = await background();
+  await page.reload();
+  expect(await background()).toBe(dark);
+  await page.getByText('Light', { exact: true }).click();
+  expect(await background()).not.toBe(dark);
 });

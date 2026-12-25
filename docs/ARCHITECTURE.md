@@ -87,8 +87,8 @@ Supabase functions are deployed with `--use-api`, the documented option that avo
 - Links between tables also check the owner, so a bill payment cannot point to another user's bill.
 - `purchases`: users can only read. Only Edge Functions write.
 - Use the new key types: publishable (`sb_publishable_...`) in Angular and secret (`sb_secret_...`) only in Edge Functions. The old `anon` and `service_role` keys are being retired in early 2027.
-- Payment functions: price comes from the server, signature is checked on the server using our stored order id, and the webhook is checked against its raw text. Razorpay's event id is stored with a unique rule, so repeats are ignored.
-- Undo: deletes are held for a few seconds or marked deleted, then restored on request. Final method is chosen in Phase 5.
+- Payment functions: price comes from the server, signature is checked on the server using our stored order id, and the webhook is checked against its raw text. Repeats are ignored because an order can become paid only once, whatever the number of messages. This also covers a repeat sent by hand, which carries a new event id.
+- Undo: the removed item is added again with the same id. Nothing deleted is kept in the database.
 
 ## 6. How we read unclear parts of the brief
 

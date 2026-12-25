@@ -7,9 +7,13 @@
 
 @let ready = store.status() === 'ready' && !account.blocked();
 <div class="mx-auto flex min-h-dvh max-w-[1500px] flex-col px-4 pb-28 sm:px-6 lg:px-10 lg:pb-10">
-  <header class="flex min-h-[4.5rem] items-center gap-2 lg:gap-6">
+  <header class="flex min-h-[4.5rem] items-center gap-2 xl:gap-6">
     <a routerLink="/today" class="mr-auto flex min-h-11 items-center lg:mr-0">
-      <app-logo><span class="sr-only sm:not-sr-only">Payday Planner</span></app-logo>
+      <app-logo
+        ><span class="sr-only sm:not-sr-only lg:sr-only xl:not-sr-only"
+          >Payday Planner</span
+        ></app-logo
+      >
     </a>
 
     <!-- Bottom tabs on phones and tablets, top tabs on laptops -->
@@ -36,13 +40,13 @@
     @if (ready) {
       <button
         type="button"
-        class="btn btn-quiet lg:min-w-44 lg:justify-start lg:!font-normal lg:text-soft"
+        class="btn btn-quiet xl:min-w-44 xl:justify-start xl:!font-normal xl:text-soft"
         aria-keyshortcuts="/"
         (click)="searching.set(true)"
       >
         <svg lucideSearch size="19" aria-hidden="true"></svg>Search
         <kbd
-          class="ml-auto hidden rounded-md border border-line px-1.5 font-sans text-sm leading-5 lg:inline"
+          class="ml-auto hidden rounded-md border border-line px-1.5 font-sans text-sm leading-5 xl:inline"
           aria-hidden="true"
           >/</kbd
         >
@@ -50,7 +54,7 @@
       <button type="button" class="btn" aria-keyshortcuts="n" (click)="adding.set(true)">
         <svg lucidePlus size="20" aria-hidden="true"></svg>Add
         <kbd
-          class="hidden rounded-md border border-current px-1.5 font-sans text-sm leading-5 lg:inline"
+          class="hidden rounded-md border border-current px-1.5 font-sans text-sm leading-5 xl:inline"
           aria-hidden="true"
           >N</kbd
         >
@@ -156,6 +160,7 @@
 >
   @if (store.notice(); as notice) {
     <div
+      #message
       class="pointer-events-auto flex max-w-lg items-center gap-2 rounded-2xl bg-syahi py-1 pl-5 pr-2 text-page shadow-xl"
     >
       <span class="py-2" style="overflow-wrap: anywhere">{{ notice.text }}</span>

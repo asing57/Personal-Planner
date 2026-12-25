@@ -2,11 +2,18 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { openAt, PAGES, WIDTHS } from './helpers';
 
-for (const name of PAGES) {
+for (const { name, path } of [
+  ...PAGES.map((page) => ({ name: page as string, path: `/${page}` })),
+  ...['settings', 'setup', 'pricing', 'privacy', 'terms'].map((page) => ({
+    name: page,
+    path: `/${page}`,
+  })),
+  { name: 'landing', path: '/' },
+]) {
   for (const width of WIDTHS) {
     test(`${name} at ${width}px fits, and has large enough touch targets`, async ({ page }) => {
       await page.setViewportSize({ width, height: width === 360 ? 740 : 900 });
-      await openAt(page, `/${name}`);
+      await openAt(page, path);
       await page.evaluate(() => document.fonts.ready);
       await page.screenshot({
         path: `test-results/screens/${name}-${width}-light.png`,
@@ -24,6 +31,8 @@ for (const name of PAGES) {
             .filter(
               (element) => element.checkVisibility() && !element.classList.contains('sr-only'),
             )
+            // Links inside a sentence follow the text, as WCAG allows.
+            .filter((element) => !element.matches('.prose p a'))
             .filter((element) => element.getBoundingClientRect().height < 43.5)
             .map((element) => element.textContent!.trim()),
         );
@@ -37,7 +46,7 @@ for (const name of PAGES) {
       await page.emulateMedia({ colorScheme: scheme });
       for (const width of [360, 1280]) {
         await page.setViewportSize({ width, height: 860 });
-        if (width === 360) await openAt(page, `/${name}`);
+        if (width === 360) await openAt(page, path);
         const result = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
           .analyze();
@@ -54,6 +63,7 @@ for (const name of PAGES) {
     });
   }
 
+  if (!PAGES.some((page) => page === name)) continue;
   test(`${name} has a useful empty state`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await openAt(page, `/${name}?state=empty`);
@@ -97,6 +107,11 @@ const dialogs = [
   { name: 'add-card', path: '/today', open: 'Add' },
   { name: 'many', path: '/today', open: 'Add' },
   { name: 'review', path: '/week', open: 'Start review' },
+  { name: 'search', path: '/today', open: 'Search' },
+  { name: 'habit', path: '/today', open: 'Add a habit' },
+  { name: 'goal', path: '/goals', open: 'Edit Get stronger' },
+  { name: 'task', path: '/today', open: 'Edit Book the car service' },
+  { name: 'pay', path: '/money', open: 'Change pay for this cycle' },
 ];
 for (const { name, path, open } of dialogs) {
   for (const width of [360, 1280]) {
@@ -111,6 +126,7 @@ for (const { name, path, open } of dialogs) {
         'add-event': 'Dentist Tue 4pm',
         'add-card': 'Credit card 12000 on 28th every month',
       }[name];
+      if (name === 'search') await dialog.getByRole('searchbox').fill('food');
       if (line) await dialog.getByRole('textbox').first().fill(line);
       if (name === 'many') {
         await dialog.getByRole('button', { name: /Clear your head/ }).click();
@@ -156,14 +172,14 @@ test('the expense list fits a phone', async ({ page }) => {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
   expect(await overflow()).toBe(0);
-  await page.getByRole('button', { name: 'Remove Gift for Neha' }).scrollIntoViewIfNeeded();
+  await page.getByRole('button', { name: 'Edit Gift for Neha' }).scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'test-results/screens/expenses-360.png' });
 });
 
 test('overspending is readable on the kite sheet', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await openAt(page, '/today');
-  await page.getByRole('button', { name: 'Add' }).click();
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
   await page.getByRole('dialog').getByRole('textbox').fill('Bought laptop 22800');
   await page.keyboard.press('Enter');
   await expect(page.getByText('You have overspent by')).toBeVisible();
@@ -171,3 +187,18 @@ test('overspending is readable on the kite sheet', async ({ page }) => {
   expect(result.violations).toEqual([]);
   await page.screenshot({ path: 'test-results/screens/overspent-360.png' });
 });
+
+for (const [hour, sky] of [
+  ['06', 'morning'],
+  ['12', 'day'],
+  ['17', 'evening'],
+  ['21', 'night'],
+]) {
+  test(`the ${sky} sky keeps its text readable`, async ({ page }) => {
+    await page.clock.install({ time: new Date(`2026-12-25T${hour}:00:00+05:30`) });
+    await page.goto('/today');
+    await expect(page.locator('.sky')).toHaveAttribute('data-sky', sky);
+    const result = await new AxeBuilder({ page }).withTags(['wcag2aa']).analyze();
+    expect(result.violations).toEqual([]);
+  });
+}

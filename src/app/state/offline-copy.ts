@@ -2,6 +2,8 @@ import { PlannerData } from '../data/models';
 
 /** The last plan that was loaded or saved, kept in this browser so it can be read offline. */
 const KEY = 'payday-plan';
+/** How long to wait for the account before showing the copy. */
+export const PATIENCE_MS = 3000;
 
 export function writeCopy(owner: string, data: PlannerData): void {
   try {

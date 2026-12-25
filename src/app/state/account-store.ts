@@ -1,4 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
+import { PATIENCE_MS } from './offline-copy';
 import { Account, AccountRepository } from '../data/account-repository';
 
 /** Change this whenever the notice changes, so that people are asked again. */
@@ -59,17 +60,24 @@ export class AccountStore {
   async checkConsent(): Promise<void> {
     const account = this.account();
     this.consent.set('checking');
+    // Already agreed on this device to this same notice: show the copy kept here, read-only.
+    const agreed = readRemembered()?.id === account?.id;
+    const slow = setTimeout(
+      () => agreed && this.account() === account && this.consent.set('given'),
+      PATIENCE_MS,
+    );
     let result: 'given' | 'needed' | 'error';
     try {
       const version = await this.repository.consentVersion();
       result = version === CONSENT_VERSION ? 'given' : 'needed';
     } catch {
       result = 'error';
+    } finally {
+      clearTimeout(slow);
     }
     // The person may have signed out while waiting.
     if (this.account() !== account) return;
-    if (result === 'error' && !navigator.onLine && readRemembered()?.id === account?.id)
-      result = 'given';
+    if (result === 'error' && agreed) result = 'given';
     this.consent.set(result);
     if (result === 'given') this.remember();
   }
@@ -104,7 +112,10 @@ export class AccountStore {
   }
 
   private remember(): void {
-    localStorage.setItem(REMEMBERED_KEY, JSON.stringify(this.account()));
+    localStorage.setItem(
+      REMEMBERED_KEY,
+      JSON.stringify({ ...this.account(), agreed: CONSENT_VERSION }),
+    );
   }
 
   /** Error details are not logged, because they can hold personal data. */
@@ -124,7 +135,8 @@ export class AccountStore {
 
 function readRemembered(): Account | null {
   try {
-    return JSON.parse(localStorage.getItem(REMEMBERED_KEY) ?? 'null') as Account | null;
+    const { id, email, agreed } = JSON.parse(localStorage.getItem(REMEMBERED_KEY) ?? '{}');
+    return agreed === CONSENT_VERSION ? { id, email } : null;
   } catch {
     return null;
   }

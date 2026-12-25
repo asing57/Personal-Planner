@@ -1,4 +1,13 @@
-import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import {
@@ -20,6 +29,8 @@ import { Editors } from './editors';
 import { Search } from './search';
 
 const NOTICE_MS = 6000;
+/** Long enough to read, decide and reach the Undo button. */
+const UNDO_MS = 20_000;
 const SETUP_SEEN_KEY = 'payday-setup-seen';
 
 /** Everything around the four main screens: tabs, search, quick add, messages. */
@@ -49,6 +60,7 @@ export class Shell {
   protected readonly store = inject(PlannerStore);
   protected readonly account = inject(AccountStore);
   private readonly router = inject(Router);
+  private readonly message = viewChild<ElementRef<HTMLElement>>('message');
   protected readonly adding = signal(false);
   protected readonly searching = signal(false);
   private readonly moved = toSignal(
@@ -60,11 +72,17 @@ export class Shell {
   });
 
   constructor() {
-    // Plain messages go away by themselves. Messages with Undo stay until the person decides.
+    // Messages go away by themselves, but never while someone points at one or has reached it.
     effect((onCleanup) => {
       const notice = this.store.notice();
-      if (!notice || notice.undo) return;
-      const timer = setTimeout(() => this.store.notice.set(null), NOTICE_MS);
+      if (!notice) return;
+      const wait = notice.undo ? UNDO_MS : NOTICE_MS;
+      const close = () => {
+        if (this.message()?.nativeElement.matches(':hover, :focus-within'))
+          timer = setTimeout(close, wait);
+        else this.store.notice.set(null);
+      };
+      let timer = setTimeout(close, wait);
       onCleanup(() => clearTimeout(timer));
     });
     // Someone new is asked the first questions once. They can skip them all.

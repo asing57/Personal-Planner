@@ -1,76 +1,19 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, Page, test } from '@playwright/test';
+import { CONSENT, fakeSupabase, signIn, USER } from './fake-supabase';
 import { openAt } from './helpers';
-
-const SUPABASE = 'http://localhost:4399';
-const USER = { id: '11111111-1111-1111-1111-111111111111', email: 'asha@example.com' };
-
-/** Stands in for Supabase, so these tests need no account and no internet. */
-async function fakeSupabase(page: Page, consent: string | null = null) {
-  const state = { consent, failConsent: false, saved: [] as unknown[] };
-  const part = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url');
-  const token = [
-    part({ alg: 'HS256', typ: 'JWT' }),
-    part({ sub: USER.id, role: 'authenticated', exp: 4_000_000_000 }),
-    'signature',
-  ].join('.');
-  await page.route(`${SUPABASE}/**`, async (route) => {
-    const request = route.request();
-    const url = new URL(request.url());
-    const reply = (json: unknown, status = 200) =>
-      route.fulfill({
-        status,
-        json,
-        headers: {
-          'access-control-allow-origin': '*',
-          'access-control-allow-headers': '*',
-          'access-control-allow-methods': '*',
-        },
-      });
-    if (request.method() === 'OPTIONS') return reply({});
-    if (url.pathname === '/auth/v1/token') {
-      if (request.postDataJSON().password !== 'right')
-        return reply({ code: 'invalid_credentials', msg: 'Invalid login credentials' }, 400);
-      return reply({
-        access_token: token,
-        refresh_token: 'refresh',
-        token_type: 'bearer',
-        expires_in: 3600,
-        user: { ...USER, aud: 'authenticated', app_metadata: {}, user_metadata: {} },
-      });
-    }
-    if (url.pathname === '/auth/v1/logout') return route.fulfill({ status: 204 });
-    if (url.pathname === '/auth/v1/authorize')
-      return route.fulfill({ contentType: 'text/html', body: '<h1>Google</h1>' });
-    if (url.pathname === '/rest/v1/profiles') {
-      if (state.failConsent) return reply({ message: 'down' }, 500);
-      if (request.method() === 'GET')
-        return reply(state.consent ? [{ consent_version: state.consent }] : []);
-      state.saved.push(request.postDataJSON());
-      state.consent = request.postDataJSON().consent_version;
-      return reply(null, 201);
-    }
-    return reply({ message: 'not expected' }, 404);
-  });
-  return state;
-}
-
-async function signIn(page: Page, password = 'right'): Promise<void> {
-  await page.getByRole('button', { name: 'Use a test account' }).click();
-  await page.getByLabel('Email').fill(USER.email);
-  await page.getByLabel('Password').fill(password);
-  await page.getByRole('button', { name: 'Sign in with test account' }).click();
-}
 
 const audit = async (page: Page) =>
   (
     await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
   ).violations.map(({ id, nodes }) => [id, nodes.map((node) => node.html)]);
 
-test('first sign-in asks for consent before anything else, and remembers it', async ({ page }) => {
+test('first sign-in asks for consent, then five short questions, and keeps the plan', async ({
+  page,
+}) => {
   const supabase = await fakeSupabase(page);
-  await openAt(page, '/today');
-  await page.getByRole('link', { name: 'Sign in' }).click();
+  await openAt(page, '/');
+  await page.getByRole('link', { name: 'Sign in', exact: true }).click();
   await signIn(page);
 
   await expect(page.getByRole('heading', { name: 'Before you start: your data' })).toBeVisible();
@@ -83,17 +26,135 @@ test('first sign-in asks for consent before anything else, and remembers it', as
 
   await page.getByRole('checkbox').check();
   await page.getByRole('button', { name: 'Agree and continue' }).click();
-  await expect(page.getByTestId('safe-amount')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What should we call you?' })).toBeVisible();
   // Only the version is sent. The database adds the person and the time.
-  expect(supabase.saved).toEqual([{ consent_version: '2026-12-25-draft' }]);
+  expect(supabase.saved).toEqual([{ consent_version: CONSENT }]);
+
+  const next = page.getByRole('button', { name: 'Next question' });
+  await page.getByLabel('Your name').fill('Asha');
+  await next.click();
+  await page.getByLabel('Salary day').fill('40');
+  await next.click();
+  await expect(page.getByRole('alert')).toHaveText('Enter a day from 1 to 31.');
+  await page.getByLabel('Salary day').fill('1');
+  await expect(page.getByText('1 Dec to 31 Dec').first()).toBeVisible();
+  await next.click();
+  await page.getByLabel('Monthly take-home pay').fill('80000');
+  await page.getByLabel('Already spent this cycle').fill('6500');
+  await expect(page.getByTestId('setup-amount')).toHaveText('₹73,500');
+  await next.click();
+  await page.getByRole('button', { name: '+ Rent' }).click();
+  await page.getByLabel('Amount in ₹').fill('20000');
+  await page.getByLabel('Due day').fill('5');
+  await page.getByRole('button', { name: '+ Credit card' }).click();
+  await page.getByLabel('Amount in ₹').nth(1).fill('12000');
+  await page.getByLabel('Due day').nth(1).fill('28');
+  await next.click();
+  await page.getByLabel('Goal', { exact: true }).fill('Emergency fund');
+  await page.getByLabel('Amount needed').fill('150000');
+  await page.getByLabel('Set aside each month').fill('10000');
+  await expect(page.getByTestId('setup-amount')).toHaveText('₹31,500');
+  await page.getByRole('button', { name: 'See my plan' }).click();
+
+  await expect(page.getByTestId('safe-amount')).toHaveText('₹31,500');
+  // The rent of the 5th was paid before the app was opened, so the card is next.
+  await expect(page.getByRole('checkbox', { name: /Credit card/ })).not.toBeChecked();
+  await expect.poll(() => supabase.tables['goals']?.length).toBe(1);
+  await expect.poll(() => supabase.tables['activity_days']).toEqual([{ day: '2026-12-25' }]);
 
   await page.reload();
+  await expect(page.getByTestId('safe-amount')).toHaveText('₹31,500');
   await expect(page.getByText(`Signed in as ${USER.email}`)).toBeVisible();
-  await expect(page.getByTestId('safe-amount')).toBeVisible();
+  await page.getByRole('link', { name: 'Settings' }).first().click();
+  await expect(page.getByLabel('Name')).toHaveValue('Asha');
   await page.getByRole('button', { name: 'Sign out' }).click();
-  await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible();
+  // Nothing of the plan stays on a shared computer.
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toMatch(/Emergency|asha/i);
+});
+
+/** Signs in to an account that has agreed and has a small plan. */
+async function openPlan(page: Page) {
+  const supabase = await fakeSupabase(page, CONSENT);
+  Object.assign(supabase.profile, { name: 'Asha', salary_day: 1, take_home: 8_000_000 });
+  supabase.tables['tasks'] = [
+    { id: 't1', title: 'Pay the plumber', due_date: '2026-12-25', done: false },
+  ];
+  await openAt(page, '/sign-in');
+  await signIn(page);
+  await expect(page.getByText('Pay the plumber')).toBeVisible();
+  return supabase;
+}
+
+test('changes are saved, and a failed save is shown and repeated', async ({ page }) => {
+  const supabase = await openPlan(page);
+  const box = page.getByRole('checkbox', { name: 'Pay the plumber' });
+  await box.check();
+  await expect.poll(() => supabase.tables['tasks'][0]['done']).toBe(true);
+
+  supabase.failSaving = true;
+  await box.uncheck();
+  await expect(page.getByText('Your last changes are not saved yet.')).toBeVisible();
+  await expect(box).not.toBeChecked();
+  supabase.failSaving = false;
+  await page.clock.fastForward(16_000);
+  await expect(page.getByText('Your last changes are not saved yet.')).toBeHidden();
+  await expect.poll(() => supabase.tables['tasks'][0]['done']).toBe(false);
+
+  await page.getByRole('button', { name: 'Edit Pay the plumber' }).click();
+  await page.getByRole('button', { name: 'Remove', exact: true }).click();
+  await expect.poll(() => supabase.tables['tasks']).toEqual([]);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect
+    .poll(() => supabase.tables['tasks'].map((row) => row['title']))
+    .toEqual(['Pay the plumber']);
+});
+
+test('an unreachable account shows the last plan, read-only', async ({ page }) => {
+  const supabase = await openPlan(page);
+  await expect
+    .poll(() => page.evaluate(() => JSON.stringify(localStorage)))
+    .toContain('Pay the plumber');
+  supabase.down = true;
   await page.reload();
-  await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible();
+  await expect(page.getByText('Pay the plumber')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('Your account cannot be reached.')).toBeVisible({ timeout: 15_000 });
+  await page.getByRole('checkbox', { name: 'Pay the plumber' }).click();
+  await expect(page.getByRole('checkbox', { name: 'Pay the plumber' })).not.toBeChecked();
+});
+
+test('someone can take their data and delete their account', async ({ page }) => {
+  const supabase = await openPlan(page);
+  await page.getByRole('link', { name: 'Settings' }).first().click();
+  const waiting = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download everything' }).click();
+  const file = await waiting;
+  expect(file.suggestedFilename()).toBe('payday-planner-2026-12-25.json');
+  const text = Buffer.concat(await (await file.createReadStream()).toArray()).toString();
+  expect(JSON.parse(text).tasks[0].title).toBe('Pay the plumber');
+
+  await page.getByRole('button', { name: 'Delete my account' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Delete my account' }).click();
+  await expect(dialog.getByRole('alert')).toContainText('Type the word delete');
+  expect(supabase.functions).toEqual([]);
+  await dialog.getByLabel('Type delete to confirm').fill('delete');
+  await dialog.getByRole('button', { name: 'Delete my account' }).click();
+  await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible();
+  expect(supabase.functions).toEqual([['delete-account', { confirm: 'delete' }]]);
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toMatch(/plumber|asha/i);
+});
+
+test('buying asks the server, and a refusal is explained', async ({ page }) => {
+  const supabase = await openPlan(page);
+  await page.route('https://checkout.razorpay.com/**', (route) =>
+    route.fulfill({ contentType: 'text/javascript', body: 'window.Razorpay = class {}' }),
+  );
+  await page.goto('/pricing');
+  await page.getByRole('button', { name: 'Pay ₹299' }).click();
+  await expect(page.getByRole('alert')).toContainText('could not be confirmed');
+  // Only the name of the offer is sent, never a price.
+  expect(supabase.functions).toEqual([['create-order', { offer: 'lifetime' }]]);
 });
 
 test('a person who does not agree is signed out and nothing is saved', async ({ page }) => {
@@ -101,7 +162,7 @@ test('a person who does not agree is signed out and nothing is saved', async ({ 
   await openAt(page, '/sign-in');
   await signIn(page);
   await page.getByRole('button', { name: 'Do not agree, sign out' }).click();
-  await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Sign in to keep your own plan' })).toBeVisible();
   expect(supabase.saved).toEqual([]);
 });
 
@@ -113,7 +174,7 @@ test('a newer notice asks again', async ({ page }) => {
 });
 
 test('a failed account check can be tried again', async ({ page }) => {
-  const supabase = await fakeSupabase(page, '2026-12-25-draft');
+  const supabase = await fakeSupabase(page, CONSENT);
   supabase.failConsent = true;
   await openAt(page, '/sign-in');
   await signIn(page);
@@ -122,7 +183,7 @@ test('a failed account check can be tried again', async ({ page }) => {
   });
   supabase.failConsent = false;
   await page.getByRole('button', { name: 'Try again' }).click();
-  await expect(page.getByTestId('safe-amount')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What should we call you?' })).toBeVisible();
 });
 
 test('a wrong password is explained', async ({ page }) => {
@@ -153,6 +214,7 @@ test('a cancelled Google sign-in is explained', async ({ page }) => {
 
 for (const scheme of ['light', 'dark'] as const) {
   test(`sign-in and consent fit and meet WCAG AA in ${scheme} mode`, async ({ page }) => {
+    test.slow(); // Nine full accessibility checks.
     await page.emulateMedia({ colorScheme: scheme });
     await fakeSupabase(page);
     await openAt(page, '/sign-in');

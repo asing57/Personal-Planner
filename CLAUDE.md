@@ -95,7 +95,7 @@ Use `npx ng`, not the global `ng`, which is an older version (21).
 - Test writes "blind" (without asking for rows back). Asking for rows also applies the reading rule and can hide a missing writing rule.
 - `bill_payments` has one row per due date with `paid` and `already_logged`. Events keep minutes after midnight, like the app.
 - `consented_at` is set by the database. Change `CONSENT_VERSION` in `account-store.ts` whenever the notice changes.
-- The database also limits rows per person (`limits.sql`).
+- The database also limits rows per person (`limits.sql`, lowered in `stop_misuse.sql`). Only Google can make new accounts, at most 100.
 - This is the TEST project: password sign-in is on. The real project (Google only, `testSignIn: false`) comes in Phase 7.
 
 ## Phases 4 to 9 notes

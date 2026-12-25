@@ -143,3 +143,25 @@ it('sign-in settings are right for a test project', async () => {
   expect(settings.external.anonymous_users, 'Anonymous sign-in is off').toBe(false);
   expect(settings.mailer_autoconfirm, 'New email accounts need confirmation').toBe(false);
 });
+
+describe('a stranger with the public key', () => {
+  it('cannot make an account without Google', async () => {
+    const stranger = connect();
+    const email = `stranger-${crypto.randomUUID()}@example.com`;
+    const made = await stranger.auth.signUp({ email, password: crypto.randomUUID() });
+    expect(made.error).not.toBeNull();
+    expect(made.data.user).toBeNull();
+    const link = await stranger.auth.signInWithOtp({ email });
+    expect(link.error).not.toBeNull();
+    const nobody = await stranger.auth.signInAnonymously();
+    expect(nobody.error).not.toBeNull();
+    console.log('Refused with:', made.error?.message, '|', link.error?.message);
+  });
+
+  it('cannot upload a file', async () => {
+    const { error } = await a.db.storage.createBucket('mine');
+    expect(error).not.toBeNull();
+    const upload = await a.db.storage.from('mine').upload('x.txt', 'x');
+    expect(upload.error).not.toBeNull();
+  });
+});

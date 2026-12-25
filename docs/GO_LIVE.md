@@ -65,6 +65,18 @@ What to know about Netlify's free plan (read on 26 Dec 2026):
   offline with it, and `hostBadge` leaves a free strip for it. If the browser console says a script was blocked,
   Netlify changed the badge: put the new value from that message into the script.
 
+### Misuse and cost
+
+- Supabase, Netlify and Google sign-in are on free plans here. Misuse can pause the app, but free plans do not send a
+  bill. Keep it so: add no card, and do not upgrade, without reading what the plan charges for.
+- `supabase/migrations/20261226120000_stop_misuse.sql` lets only Google make new accounts, stops at 100 accounts and
+  lowers how much one account can store. To add another robot account, or more than 100 people, change it in a new
+  migration first.
+- Nothing can stop someone from loading the public page again and again. On Netlify that uses up the month's credits
+  and pauses every site in the account until the next month.
+- **You:** turn on two-step sign-in for Google, GitHub, Supabase and Netlify. Whoever gets into those accounts gets
+  past every other protection.
+
 ## 3. Test payments (optional, no real money)
 
 1. **You:** in Razorpay, switch the dashboard to **Test Mode** and create test keys. They start with `rzp_test_`.

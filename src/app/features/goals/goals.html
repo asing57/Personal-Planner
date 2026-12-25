@@ -1,18 +1,17 @@
-<div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-3 pb-5 pt-2">
-  <div>
-    <h1>Goals</h1>
-    @if (store.goals().length) {
-      <p class="mt-2 text-soft">
-        {{ store.goals().length }} of {{ most }} goals. Fewer goals are easier to finish.
-      </p>
-    }
-  </div>
+<app-page-head
+  path="goals"
+  [line]="
+    store.goals().length
+      ? store.goals().length + ' of ' + most + ' goals. Fewer goals are easier to finish.'
+      : ''
+  "
+>
   @if (store.goals().length < most) {
     <button type="button" class="btn btn-quiet" (click)="editor.open({ kind: 'goals', id: null })">
       Add a goal
     </button>
   }
-</div>
+</app-page-head>
 
 @if (store.goals().length) {
   <div class="grid gap-5 lg:grid-cols-2">

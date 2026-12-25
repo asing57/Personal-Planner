@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { formatDate, startOfWeek } from '../../core/dates/dates';
 import { Findable, search } from '../../core/search/search';
 import { Editor, EditTarget } from '../../state/editor';
+import { LifeKind, LifeStore } from '../../state/life-store';
 import { PlannerStore } from '../../state/planner-store';
 import { MoneyPipe, RelativePipe } from '../../ui/pipes';
 import { Sheet } from '../../ui/sheet';
@@ -33,7 +34,7 @@ interface Found extends Findable {
       </label>
       <p class="mt-3 text-soft" role="status">
         @if (!query().trim()) {
-          Search tasks, events, bills, expenses, habits, goals and your journal.
+          Search everything: tasks, habits, notes, people, chores, your journal and more.
         } @else if (!results().length) {
           Nothing matches “{{ query().trim() }}”. Try one shorter word.
         } @else {
@@ -68,11 +69,13 @@ export class Search {
   readonly open = model(false);
   protected readonly query = signal('');
   private readonly store = inject(PlannerStore);
+  private readonly life = inject(LifeStore);
   private readonly router = inject(Router);
   private readonly editor = inject(Editor);
 
   private readonly everything = computed<Found[]>(() => {
-    const { store } = this;
+    const { store, life } = this;
+    const list = (kind: LifeKind, id: string): EditTarget => ({ kind: 'life', list: kind, id });
     return [
       ...store.tasks().map(({ id, title, date, done }): Found => ({
         kind: 'task',
@@ -118,7 +121,7 @@ export class Search {
         id,
         title: name,
         label: 'Habit',
-        go: 'today',
+        go: 'habits',
         edit: { kind: 'habits', id },
       })),
       ...store.goals().flatMap((goal): Found[] => [
@@ -139,8 +142,61 @@ export class Search {
           id: entry.date,
           title: entry.text,
           label: `Journal, ${formatDate(entry.date)}${entry.mood ? `, ${entry.mood}` : ''}`,
-          go: 'today',
+          go: 'journal',
         })),
+      ...life.notes().map(({ id, title, text }): Found => ({
+        kind: 'note',
+        id,
+        title,
+        extra: text,
+        label: 'Note',
+        go: 'notes',
+        edit: list('notes', id),
+      })),
+      ...life.people().map(({ id, name, relation }): Found => ({
+        kind: 'person',
+        id,
+        title: name,
+        extra: relation,
+        label: relation || 'Person',
+        go: 'people',
+        edit: list('people', id),
+      })),
+      ...life.chores().map(({ id, title }): Found => ({
+        kind: 'chore',
+        id,
+        title,
+        label: 'Chore',
+        go: 'home',
+        edit: list('chores', id),
+      })),
+      ...life.renewals().map(({ id, title, date }): Found => ({
+        kind: 'renewal',
+        id,
+        title,
+        date,
+        label: 'Runs out',
+        go: 'home',
+        edit: list('renewals', id),
+      })),
+      ...life.shopping().map(({ id, title, aisle }): Found => ({
+        kind: 'shopping',
+        id,
+        title,
+        extra: aisle,
+        label: 'Shopping list',
+        go: 'meals',
+        edit: list('shopping', id),
+      })),
+      ...life.shelf().map(({ id, title, by, kind }): Found => ({
+        kind: 'shelf',
+        id,
+        title,
+        extra: by,
+        label: kind,
+        go: 'library',
+        edit: list('shelf', id),
+      })),
     ];
   });
   protected readonly results = computed(() => search(this.everything(), this.query()));

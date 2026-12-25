@@ -54,7 +54,7 @@ export class Payments {
         order_id: order.orderId,
         amount: order.amount,
         currency: order.currency,
-        name: 'Payday Planner',
+        name: 'Personal Planner',
         prefill: { email },
         handler: resolve,
         modal: { ondismiss: () => resolve(null) },

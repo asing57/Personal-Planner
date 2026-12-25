@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openAt } from './helpers';
+import { openAt, PAGES } from './helpers';
 
 test.describe('installed app', () => {
   test.use({ serviceWorkers: 'allow' });
@@ -51,16 +51,7 @@ test('no screen needs anything the security rules block', async ({ page }) => {
   const problems: string[] = [];
   page.on('console', (message) => message.type() === 'error' && problems.push(message.text()));
   page.on('pageerror', (error) => problems.push(error.message));
-  for (const path of [
-    '/',
-    '/today',
-    '/week',
-    '/money',
-    '/goals',
-    '/settings',
-    '/setup',
-    '/pricing',
-  ])
+  for (const path of ['/', ...PAGES.map((name) => `/${name}`), '/settings', '/setup', '/pricing'])
     await openAt(page, path);
   expect(problems).toEqual([]);
 });
@@ -72,7 +63,7 @@ test('text typed by a person is never run as code', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('week-grid')).toContainText('<img src=x');
   expect(await page.locator('main img').count()).toBe(0);
-  expect(await page.title()).toBe('Week | Payday Planner');
+  expect(await page.title()).toBe('Week | Personal Planner');
 });
 
 test('the landing page pictures load', async ({ page }) => {

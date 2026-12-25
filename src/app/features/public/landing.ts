@@ -1,14 +1,18 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { LucideDynamicIcon } from '@lucide/angular';
 import { todayInIndia } from '../../core/dates/dates';
+import { habitLook } from '../../core/life/habit-look';
 import { formatPaise, rupees } from '../../core/money/money';
 import { safeToSpend } from '../../core/money/safe-to-spend';
 import { describeDraft } from '../../core/quick-add/draft';
 import { readLine } from '../../core/quick-add/read-line';
 import { AccountStore } from '../../state/account-store';
-import { Appearance } from '../../state/appearance';
 import { PayStrip } from '../../ui/pay-strip';
-import { RooftopScene } from '../../ui/rooftop-scene';
+import { SECTIONS } from '../../ui/sections';
+import { SkyHero } from '../../ui/sky-hero';
+import { AppearancePicker } from '../../ui/appearance-picker';
+import { HabitIconView } from '../../ui/habit-icon';
 
 const LINES = [
   'Dentist Tue 4pm',
@@ -17,15 +21,36 @@ const LINES = [
   'Gym tomorrow 7am 45 min',
 ];
 
+/** Things to tick on the front page. Each one flies its own kite. */
+const SMALL_THINGS = [
+  'Drink water',
+  'Call home',
+  'Walk after dinner',
+  'Read ten pages',
+  'Water the plants',
+  'In bed by 11',
+].map((name) => ({ name, ...habitLook(name) }));
+
 @Component({
   selector: 'app-landing',
-  imports: [PayStrip, RooftopScene, RouterLink],
+  imports: [AppearancePicker, HabitIconView, LucideDynamicIcon, PayStrip, RouterLink, SkyHero],
   templateUrl: './landing.html',
 })
 export class Landing {
   protected readonly account = inject(AccountStore);
-  protected readonly appearance = inject(Appearance);
   private readonly today = todayInIndia(new Date());
+
+  protected readonly sections = SECTIONS;
+  protected readonly things = SMALL_THINGS;
+  protected readonly finished = signal<readonly string[]>(['Drink water', 'Call home']);
+  protected readonly kites = computed(() =>
+    SMALL_THINGS.map(({ name, hue }) => ({ id: name, hue, up: this.finished().includes(name) })),
+  );
+  protected toggle(name: string): void {
+    this.finished.update((list) =>
+      list.includes(name) ? list.filter((item) => item !== name) : [...list, name],
+    );
+  }
 
   // The real calculation, with sliders.
   protected readonly sliders = [

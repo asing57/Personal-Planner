@@ -3,12 +3,13 @@ import { Goal, MAX_GOALS } from '../../data/models';
 import { Editor } from '../../state/editor';
 import { PlannerStore } from '../../state/planner-store';
 import { EditButton } from '../../ui/edit-button';
+import { PageHead } from '../../ui/page-head';
 import { MoneyPipe } from '../../ui/pipes';
 import { StringMeter } from '../../ui/string-meter';
 
 @Component({
   selector: 'app-goals',
-  imports: [EditButton, MoneyPipe, StringMeter],
+  imports: [PageHead, EditButton, MoneyPipe, StringMeter],
   templateUrl: './goals.html',
 })
 export class Goals {

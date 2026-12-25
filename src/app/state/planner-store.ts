@@ -25,6 +25,7 @@ import {
   JournalEntry,
   MAX_GOALS,
   MAX_HABITS,
+  MAX_SAMPLE_HABITS,
   PlannerData,
   Profile,
   SalaryCycle,
@@ -64,6 +65,7 @@ export interface SetupAnswers {
   spentSoFar: Paise;
   payments: { name: string; amount: Paise; dueDay: number }[];
   goal: { name: string; target: Paise | null; monthly: Paise } | null;
+  habits: string[];
 }
 
 const RETRY_MS = 15_000;
@@ -98,6 +100,9 @@ export class PlannerStore {
       : null,
   );
   readonly isSample = computed(() => !this.ownerId());
+  /** Made-up things are on screen, not an empty plan and not somebody's own. */
+  readonly showingSample = signal(false);
+  readonly maxHabits = computed(() => (this.isSample() ? MAX_SAMPLE_HABITS : MAX_HABITS));
   readonly notice = signal<Notice | null>(null);
   readonly today = signal<IsoDate>(todayInIndia(new Date()));
 
@@ -332,6 +337,7 @@ export class PlannerStore {
   private show(data: PlannerData): void {
     this.saved = data;
     this.data.set(data);
+    this.showingSample.set(this.isSample() && !this.isEmpty());
     this.loadedAt = Date.now();
     this.status.set('ready');
     this.keepCopy();
@@ -393,6 +399,14 @@ export class PlannerStore {
     return this.data()
       .expenses.filter((expense) => expense.date >= from && expense.date <= to)
       .reduce((total, expense) => total + expense.amount, 0);
+  }
+
+  habitDates(habitId: string): Set<IsoDate> {
+    return new Set(
+      this.data()
+        .habitLogs.filter((log) => log.habitId === habitId)
+        .map((log) => log.date),
+    );
   }
 
   habitCount(habitId: string): number {
@@ -497,6 +511,12 @@ export class PlannerStore {
       const wasDone = others.length < data.habitLogs.length;
       return { ...data, habitLogs: wasDone ? others : [...others, { habitId, date }] };
     });
+  }
+
+  /** A counted habit is done once its number is reached, and open again below it. */
+  settleHabit(habitId: string, value: number): void {
+    const item = this.habitsToday().find(({ habit }) => habit.id === habitId);
+    if (item?.habit.target && item.done !== value >= item.habit.target) this.toggleHabit(habitId);
   }
 
   toggleBill({ bill, dueDate, paid }: BillDue): void {
@@ -707,7 +727,7 @@ export class PlannerStore {
 
   /** Adds a habit, or changes the one with the same id. */
   saveHabit(habit: Habit): void {
-    this.edit((data) => put(data, 'habits', habit, MAX_HABITS), 'Habit saved');
+    this.edit((data) => put(data, 'habits', habit, this.maxHabits()), 'Habit saved');
   }
 
   saveGoal(goal: Goal): void {
@@ -785,6 +805,12 @@ export class PlannerStore {
             },
           ]
         : data.expenses,
+      habits: [
+        ...data.habits,
+        ...answers.habits
+          .slice(0, this.maxHabits() - data.habits.length)
+          .map((name) => ({ id: id(), name, restDays: [] })),
+      ],
       goals:
         goal && data.goals.length < MAX_GOALS
           ? [
@@ -817,17 +843,36 @@ export class PlannerStore {
   clearSample(): void {
     if (this.account.account()) return this.wantsSample.set(false);
     const before = this.data();
+    if (!this.canChange()) return;
+    this.showingSample.set(false);
     this.edit(
       () => emptyData(),
       'Sample data cleared',
-      () => this.data.set(before),
+      () => {
+        this.data.set(before);
+        this.showingSample.set(true);
+      },
     );
   }
 
   /** The sample never touches a signed-in person's own plan. */
   loadSample(): void {
     if (this.ownerId()) this.wantsSample.set(true);
-    else this.edit(() => sampleData(this.today()));
+    else if (this.canChange()) {
+      this.edit(() => sampleData(this.today()));
+      this.showingSample.set(true);
+    }
+  }
+
+  /** False while the plan can only be read. Says why. */
+  canChange(): boolean {
+    if (!this.offline()) return true;
+    this.notice.set({
+      text: this.connected()
+        ? 'Your account cannot be reached, so this change was not saved. Try again soon.'
+        : 'You are offline, so this change was not saved. Try again when you are connected.',
+    });
+    return false;
   }
 
   /** Every change passes through here, so offline is read-only everywhere. */
@@ -836,14 +881,7 @@ export class PlannerStore {
     message?: string,
     undo?: () => void,
   ): void {
-    if (this.offline()) {
-      this.notice.set({
-        text: this.connected()
-          ? 'Your account cannot be reached, so this change was not saved. Try again soon.'
-          : 'You are offline, so this change was not saved. Try again when you are connected.',
-      });
-      return;
-    }
+    if (!this.canChange()) return;
     this.data.update(change);
     if (message) this.notice.set({ text: message, undo });
     void this.sync();

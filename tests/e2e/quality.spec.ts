@@ -43,6 +43,7 @@ for (const { name, path } of [
 
   for (const scheme of ['light', 'dark'] as const) {
     test(`${name} meets WCAG AA in ${scheme} mode`, async ({ page }) => {
+      test.slow(); // Two full accessibility checks and pictures of a long page.
       await page.emulateMedia({ colorScheme: scheme });
       for (const width of [360, 1280]) {
         await page.setViewportSize({ width, height: 860 });
@@ -74,22 +75,40 @@ for (const { name, path } of [
 
 test('the rupee sign uses the app font', async ({ page }) => {
   await openAt(page, '/today');
-  expect(
-    await page.evaluate(() => document.fonts.check("700 60px 'Anek Latin Variable'", '₹')),
-  ).toBe(true);
+  expect(await page.evaluate(() => document.fonts.check("700 60px 'Figtree Variable'", '₹'))).toBe(
+    true,
+  );
 });
 
-test('with reduced motion the kite moves at once', async ({ page }) => {
+test('with reduced motion a kite is up at once', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openAt(page, '/today');
-  const kite = page.getByTestId('kite');
-  const before = await kite.getAttribute('transform');
+  const up = page.locator('[data-kite="up"]');
+  await expect(up).toHaveCount(4);
   await page.getByRole('checkbox', { name: 'Book the car service' }).check();
-  const after = await kite.getAttribute('transform');
-  expect(after).not.toBe(before);
+  await expect(up).toHaveCount(5);
+  const place = () => up.last().evaluate((kite) => kite.getBoundingClientRect().top);
+  const first = await place();
   await page.waitForTimeout(300);
-  expect(await kite.getAttribute('transform')).toBe(after);
+  expect(await place()).toBe(first);
 });
+
+for (const palette of ['monsoon', 'indigo', 'jacaranda', 'lotus', 'marigold', 'graphite']) {
+  for (const scheme of ['light', 'dark'] as const) {
+    test(`the ${palette} colours stay readable in ${scheme} mode`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.addInitScript((id) => localStorage.setItem('planner-palette', id), palette);
+      for (const path of ['/today', '/notes']) {
+        await openAt(page, path);
+        await expect(page.locator('html')).toHaveAttribute('data-palette', palette);
+        const result = await new AxeBuilder({ page }).withTags(['wcag2aa']).analyze();
+        expect(
+          result.violations.map(({ id, nodes }) => [id, nodes.map((node) => node.html)]),
+        ).toEqual([]);
+      }
+    });
+  }
+}
 
 test('on a phone, the week opens at today with earlier days folded away', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
@@ -101,7 +120,6 @@ test('on a phone, the week opens at today with earlier days folded away', async 
 });
 
 const dialogs = [
-  { name: 'sum', path: '/today', open: 'See the full sum' },
   { name: 'add', path: '/today', open: 'Add' },
   { name: 'add-event', path: '/today', open: 'Add' },
   { name: 'add-card', path: '/today', open: 'Add' },
@@ -112,6 +130,12 @@ const dialogs = [
   { name: 'goal', path: '/goals', open: 'Edit Get stronger' },
   { name: 'task', path: '/today', open: 'Edit Book the car service' },
   { name: 'pay', path: '/money', open: 'Change pay for this cycle' },
+  { name: 'workout', path: '/health', open: 'Add a workout' },
+  { name: 'chore', path: '/home', open: 'Add a chore' },
+  { name: 'renewal', path: '/home', open: 'Add a renewal' },
+  { name: 'person', path: '/people', open: 'Add a person' },
+  { name: 'note', path: '/notes', open: 'Write a note' },
+  { name: 'title', path: '/library', open: 'Add a title' },
 ];
 for (const { name, path, open } of dialogs) {
   for (const width of [360, 1280]) {
@@ -176,13 +200,13 @@ test('the expense list fits a phone', async ({ page }) => {
   await page.screenshot({ path: 'test-results/screens/expenses-360.png' });
 });
 
-test('overspending is readable on the kite sheet', async ({ page }) => {
+test('overspending is readable', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await openAt(page, '/today');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await page.getByRole('dialog').getByRole('textbox').fill('Bought laptop 22800');
   await page.keyboard.press('Enter');
-  await expect(page.getByText('You have overspent by')).toBeVisible();
+  await expect(page.getByText('Overspent by')).toBeVisible();
   const result = await new AxeBuilder({ page }).withTags(['wcag2aa']).analyze();
   expect(result.violations).toEqual([]);
   await page.screenshot({ path: 'test-results/screens/overspent-360.png' });

@@ -1,7 +1,7 @@
 // Saves plans the way the app does, into the real tables, and reads them back.
 import type { PGlite } from '@electric-sql/pglite';
 import { beforeAll, expect, it } from 'vitest';
-import { emptyData, Goal, PlannerData } from '../../src/app/data/models';
+import { emptyData, Goal, MAX_HABITS, PlannerData } from '../../src/app/data/models';
 import { sampleData } from '../../src/app/data/sample/sample-data';
 import {
   profileRow,
@@ -93,8 +93,15 @@ const sorted = (data: PlannerData) => {
   };
 };
 
+// The sample shows more habits than an account may keep, and counts, which have no columns yet.
+const sample = sampleData('2026-12-25');
+const habits = sample.habits
+  .slice(0, MAX_HABITS)
+  .map(({ target: _target, unit: _unit, ...habit }) => habit);
 const full = withRealIds({
-  ...sampleData('2026-12-25'),
+  ...sample,
+  habits,
+  habitLogs: sample.habitLogs.filter((log) => habits.some(({ id }) => id === log.habitId)),
   cycles: [
     { start: '2026-12-01', end: '2026-12-31', takeHome: 8_000_000, plannedSavings: 1_000_000 },
   ],

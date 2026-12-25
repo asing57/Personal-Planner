@@ -21,11 +21,16 @@ const shots = [
   ['goals-360-dark', '/goals', 360, 740, 21, 'dark'],
   ['settings-1280-day', '/settings', 1280, 800, 12, 'light'],
   ['setup-1280-day', '/setup', 1280, 800, 12, 'light'],
+  ...['habits', 'health', 'meals', 'home', 'people', 'journal', 'notes', 'library'].flatMap(
+    (name) => [
+      [`${name}-1440-day`, `/${name}`, 1440, 900, 12, 'light'],
+      [`${name}-360-dark`, `/${name}`, 360, 740, 21, 'dark'],
+    ],
+  ),
   ['pricing-1280-day', '/pricing', 1280, 800, 12, 'light'],
 ];
-for (const [name, path, width, height, hour, colorScheme] of shots.filter(([n]) =>
-  n.includes(only),
-)) {
+const wanted = shots.filter(([name]) => only.split(',').some((part) => name.includes(part)));
+const take = async ([name, path, width, height, hour, colorScheme]) => {
   const context = await browser.newContext({
     viewport: { width, height },
     colorScheme,
@@ -46,5 +51,11 @@ for (const [name, path, width, height, hour, colorScheme] of shots.filter(([n]) 
   if (wide > 0) console.log(name, 'sideways scroll', wide);
   await page.screenshot({ path: `${folder}/${name}.png`, fullPage: true });
   await context.close();
-}
+};
+// Four at a time, each in its own window.
+await Promise.all(
+  Array.from({ length: 4 }, async () => {
+    for (let shot = wanted.shift(); shot; shot = wanted.shift()) await take(shot);
+  }),
+);
 await browser.close();

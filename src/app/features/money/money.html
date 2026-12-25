@@ -1,16 +1,16 @@
 @if (store.cycle(); as cycle) {
-  <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-2 pb-5 pt-2">
-    <div>
-      <h1>Money</h1>
-      <p class="mt-2 text-soft">
-        {{ store.daysLeft() }} {{ store.daysLeft() === 1 ? 'day' : 'days' }} left in this salary
-        cycle, including today
-      </p>
-    </div>
+  <app-page-head
+    path="money"
+    [line]="
+      store.daysLeft() +
+      (store.daysLeft() === 1 ? ' day' : ' days') +
+      ' left in this salary cycle, including today'
+    "
+  >
     <button type="button" class="btn btn-quiet" (click)="editor.open({ kind: 'pay' })">
       Change pay for this cycle
     </button>
-  </div>
+  </app-page-head>
 
   <div class="grid gap-5 lg:grid-cols-12">
     <section aria-label="Salary cycle" class="card lg:col-span-12">
@@ -146,8 +146,8 @@
     </section>
   </div>
 } @else {
-  <h1 class="pt-2">Money</h1>
-  <div class="card mt-5 max-w-2xl">
+  <app-page-head path="money" />
+  <div class="card max-w-2xl">
     <p class="mb-5 text-lg">
       Money needs your salary date and take-home pay. Then it can show each bill in order and what
       is safe to spend.

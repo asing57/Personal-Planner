@@ -1,13 +1,14 @@
-# Payday Planner
+# Personal Planner
 
-A planner that runs from payday to payday, for salaried Indians.
+A planner for the whole day, made for India. It began as "Payday Planner"; on 25 Dec 2026 the owner made it general.
+Money is one section among twelve, not the main one. Where `docs/SPEC.md` puts payday first, this decision wins.
 
 - Full brief (final decisions): `docs/SPEC.md`. Read it before starting any phase.
 - Structure, versions, interpretations and risks: `docs/ARCHITECTURE.md`
 
 ## Current phase
 
-**Phases 4 to 9 were built in one go at the owner's request, on branch `launch-ready`. Everything passes on this laptop. The Supabase test project is connected and passed the live attack test on 25 Dec 2026. Next: Google sign-in, Part B of `docs/SUPABASE_SETUP.md`. Google, Cloudflare and Razorpay are still untested. The code is public at github.com/asing57/Personal-Planner (local `launch-ready` is pushed to `main`), so nothing private may be committed.**
+**Redesign done on 25 Dec 2026 (branch `launch-ready`, pushed to `main`): whole-life sections, six themes, new look. The new sections are screens only. Next: the backend phase, a NEW migration for the tables behind `LifeStore` and for habit `target`/`unit`. After that Google sign-in (Part B of `docs/SUPABASE_SETUP.md`), Cloudflare and Razorpay, all untested. The code is public at github.com/asing57/Personal-Planner, so nothing private may be committed.**
 Update this section at the end of every phase.
 
 | Phase | Status |
@@ -105,3 +106,12 @@ Use `npx ng`, not the global `ng`, which is an older version (21).
 - Payment rules live in `supabase/functions/_shared/payments.ts`. Live Razorpay keys are refused there on purpose.
 - What a paid plan unlocks is the owner's decision. Nothing is locked now.
 - Browser tests use `tests/e2e/fake-supabase.ts`. It does not check rules; `tests/security` does.
+
+## Whole-life redesign notes
+
+- `LifeStore` (`state/life-store.ts`) holds health, meals, shopping, chores, renewals, people, notes and library in memory only. Signed-in people are told so by `app-page-head [memoryOnly]`. Remove that only when saving really works.
+- Sections are listed once in `ui/sections.ts`. Forms for life items are described in `shell/life-editor.ts`.
+- Themes: `[data-palette]` in `styles.css` and `PALETTES` in `state/appearance.ts`. Use tokens, never fixed colours. `.hued` with `--hue` gives a section or item its own colour.
+- The sample shows 8 habits; an account may keep 6 (`MAX_HABITS`, also a database limit). Never save the sample to an account.
+- Internal ids still say `payday-planner` (package, `dist` folder, Supabase config) on purpose.
+- `node scripts/shots.mjs <folder>` pictures every screen from the running app.

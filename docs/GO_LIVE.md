@@ -1,4 +1,4 @@
-# Putting Payday Planner online
+# Putting Personal Planner online
 
 Do these in order. Lines marked **You** need your own accounts or passwords. Everything else can be done for you
 in chat once the login steps are finished.
@@ -84,7 +84,7 @@ To switch payments off at once, set the secret `PAID_PLAN_ENABLED` to `false`. N
 - [ ] The refund rule is decided and written in the terms
 - [ ] Decided: what does paying unlock? Today nothing is locked, because the brief does not say
 - [ ] Decided: is "lifetime" for ₹299 safe, when hosting costs repeat every month?
-- [ ] Name and trademark check for "Payday Planner", which is still a working name
+- [ ] Name and trademark check for "Personal Planner", which is still a working name
 - [ ] Two-step sign-in on your Google, Supabase, Cloudflare, Razorpay and GitHub accounts
 - [ ] Supabase paid plan, or accept that a quiet free project pauses and has no downloadable backups
 - [ ] Google app published (it stays limited to listed test users until then)
@@ -126,6 +126,7 @@ pay an independent tester for a security review.
 
 ## Known problems
 
+- Health, Meals, Home, People, Notes, Library and counted habits are not saved to an account yet.
 - Google sign-in, Cloudflare and Razorpay have not been tried yet. They need your logins. On the test project,
   account deletion and real test payments have not been tried either, only on this laptop against stand-ins.
 - Two devices open at once: the last change to the same item wins. The app reloads the plan when you return to it.

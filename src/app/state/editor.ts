@@ -1,10 +1,12 @@
 import { Injectable, signal } from '@angular/core';
+import { LifeKind } from './life-store';
 
 export type EditTarget =
   | { kind: 'tasks' | 'events' | 'expenses' | 'bills'; id: string }
   /** Without an id, a new one is made. */
   | { kind: 'habits' | 'goals'; id: string | null }
-  | { kind: 'pay' };
+  | { kind: 'pay' }
+  | { kind: 'life'; list: LifeKind; id: string | null };
 
 /** Which thing is open for editing. Any screen can open one; the shell shows the dialog. */
 @Injectable({ providedIn: 'root' })

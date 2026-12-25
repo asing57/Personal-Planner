@@ -5,6 +5,7 @@ import { PlannerStore } from '../../state/planner-store';
 import { BillRow } from '../../ui/bill-row';
 import { EditButton } from '../../ui/edit-button';
 import { PayStrip } from '../../ui/pay-strip';
+import { PageHead } from '../../ui/page-head';
 import { MoneyPipe, RelativePipe } from '../../ui/pipes';
 import { StringMeter } from '../../ui/string-meter';
 import { SumBreakdown } from '../../ui/sum-breakdown';
@@ -13,6 +14,7 @@ import { CycleString } from './cycle-string';
 @Component({
   selector: 'app-money',
   imports: [
+    PageHead,
     BillRow,
     CycleString,
     EditButton,

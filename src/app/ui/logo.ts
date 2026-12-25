@@ -9,7 +9,7 @@ import { Component } from '@angular/core';
       <path d="M12 1L1 12L12 23Z" fill="var(--rani-paper)" />
       <path d="M12 20L16.500 27H7.500Z" fill="var(--firozi-paper)" />
     </svg>
-    <span style="font-stretch: 112%"><ng-content>Payday Planner</ng-content></span>
+    <span class="font-display tracking-tight"><ng-content>Personal Planner</ng-content></span>
   `,
 })
 export class Logo {}

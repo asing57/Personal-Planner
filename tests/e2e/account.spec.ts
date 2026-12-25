@@ -8,7 +8,7 @@ const audit = async (page: Page) =>
     await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
   ).violations.map(({ id, nodes }) => [id, nodes.map((node) => node.html)]);
 
-test('first sign-in asks for consent, then five short questions, and keeps the plan', async ({
+test('first sign-in asks for consent, then six short questions, and keeps the plan', async ({
   page,
 }) => {
   const supabase = await fakeSupabase(page);
@@ -33,6 +33,12 @@ test('first sign-in asks for consent, then five short questions, and keeps the p
   const next = page.getByRole('button', { name: 'Next question' });
   await page.getByLabel('Your name').fill('Asha');
   await next.click();
+  await page.getByText('Read', { exact: true }).click();
+  await next.click();
+  await page.getByLabel('Goal', { exact: true }).fill('Emergency fund');
+  await page.getByLabel('Amount needed').fill('150000');
+  await page.getByLabel('Set aside each month').fill('10000');
+  await next.click();
   await page.getByLabel('Salary day').fill('40');
   await next.click();
   await expect(page.getByRole('alert')).toHaveText('Enter a day from 1 to 31.');
@@ -41,7 +47,7 @@ test('first sign-in asks for consent, then five short questions, and keeps the p
   await next.click();
   await page.getByLabel('Monthly take-home pay').fill('80000');
   await page.getByLabel('Already spent this cycle').fill('6500');
-  await expect(page.getByTestId('setup-amount')).toHaveText('₹73,500');
+  await expect(page.getByTestId('setup-amount')).toHaveText('₹63,500');
   await next.click();
   await page.getByRole('button', { name: '+ Rent' }).click();
   await page.getByLabel('Amount in ₹').fill('20000');
@@ -49,16 +55,13 @@ test('first sign-in asks for consent, then five short questions, and keeps the p
   await page.getByRole('button', { name: '+ Credit card' }).click();
   await page.getByLabel('Amount in ₹').nth(1).fill('12000');
   await page.getByLabel('Due day').nth(1).fill('28');
-  await next.click();
-  await page.getByLabel('Goal', { exact: true }).fill('Emergency fund');
-  await page.getByLabel('Amount needed').fill('150000');
-  await page.getByLabel('Set aside each month').fill('10000');
   await expect(page.getByTestId('setup-amount')).toHaveText('₹31,500');
   await page.getByRole('button', { name: 'See my plan' }).click();
 
   await expect(page.getByTestId('safe-amount')).toHaveText('₹31,500');
   // The rent of the 5th was paid before the app was opened, so the card is next.
-  await expect(page.getByRole('checkbox', { name: /Credit card/ })).not.toBeChecked();
+  await expect(page.getByText('Credit card ₹12,000')).toBeVisible();
+  await expect.poll(() => supabase.tables['habits']?.map((row) => row['name'])).toEqual(['Read']);
   await expect.poll(() => supabase.tables['goals']?.length).toBe(1);
   await expect.poll(() => supabase.tables['activity_days']).toEqual([{ day: '2026-12-25' }]);
 
@@ -129,7 +132,7 @@ test('someone can take their data and delete their account', async ({ page }) =>
   const waiting = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download everything' }).click();
   const file = await waiting;
-  expect(file.suggestedFilename()).toBe('payday-planner-2026-12-25.json');
+  expect(file.suggestedFilename()).toBe('personal-planner-2026-12-25.json');
   const text = Buffer.concat(await (await file.createReadStream()).toArray()).toString();
   expect(JSON.parse(text).tasks[0].title).toBe('Pay the plumber');
 

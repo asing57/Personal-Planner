@@ -11,15 +11,28 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { formatDate } from '../../core/dates/dates';
 import { cycleFor, dueDatesIn } from '../../core/money/cycle';
+import { habitLook } from '../../core/life/habit-look';
 import { Paise, parseRupees } from '../../core/money/money';
 import { safeToSpend } from '../../core/money/safe-to-spend';
 import { Appearance } from '../../state/appearance';
 import { PlannerStore } from '../../state/planner-store';
+import { HabitIconView } from '../../ui/habit-icon';
 import { MoneyPipe } from '../../ui/pipes';
-import { RooftopScene } from '../../ui/rooftop-scene';
+import { SkyHero } from '../../ui/sky-hero';
 
 const COMMON = ['Rent', 'Home loan EMI', 'Car EMI', 'Credit card', 'SIP', 'Electricity', 'Wifi'];
-const QUESTIONS = 5;
+const QUESTIONS = 6;
+const HABIT_IDEAS = [
+  'Drink water',
+  'Read',
+  'Walk',
+  'Exercise',
+  'Meditate',
+  'Sleep by 11',
+  'Call family',
+  'Write a line',
+  'Skincare',
+].map((name) => ({ name, ...habitLook(name) }));
 
 interface Payment {
   key: number;
@@ -31,10 +44,10 @@ interface Payment {
 /** Empty means zero. Null means it is not an amount. */
 const read = (text: string): Paise | null => (/^\s*0*\s*$/.test(text) ? 0 : parseRupees(text));
 
-/** Up to five questions, each of which can be skipped. The amount builds up beside them. */
+/** Up to six questions, money last, each of which can be skipped. The amount builds up beside them. */
 @Component({
   selector: 'app-setup',
-  imports: [MoneyPipe, RooftopScene, RouterLink],
+  imports: [HabitIconView, MoneyPipe, RouterLink, SkyHero],
   templateUrl: './setup.html',
 })
 export class Setup {
@@ -50,6 +63,15 @@ export class Setup {
   protected readonly problem = signal('');
 
   protected readonly name = signal(this.store.isSample() ? '' : this.store.name());
+  protected readonly habitIdeas = HABIT_IDEAS;
+  protected readonly habits = signal<string[]>([]);
+  protected readonly kites = computed(() =>
+    HABIT_IDEAS.filter(({ name }) => this.habits().includes(name)).map(({ name, hue }) => ({
+      id: name,
+      hue,
+      up: true,
+    })),
+  );
   protected readonly salaryDay = signal('');
   protected readonly takeHome = signal('');
   protected readonly spent = signal('');
@@ -95,6 +117,12 @@ export class Setup {
     });
   });
 
+  protected toggleHabit(name: string): void {
+    this.habits.update((list) =>
+      list.includes(name) ? list.filter((item) => item !== name) : [...list, name],
+    );
+  }
+
   protected addPayment(name = ''): void {
     this.payments.update((list) => [...list, { key: this.nextKey++, name, amount: '', day: '' }]);
   }
@@ -118,10 +146,11 @@ export class Setup {
   protected skip(): void {
     const clear = {
       1: () => this.name.set(''),
-      2: () => this.salaryDay.set(''),
-      3: () => [this.takeHome, this.spent].forEach((box) => box.set('')),
-      4: () => this.payments.set([]),
-      5: () => [this.goalName, this.goalTarget, this.goalMonthly].forEach((box) => box.set('')),
+      2: () => this.habits.set([]),
+      4: () => this.salaryDay.set(''),
+      5: () => [this.takeHome, this.spent].forEach((box) => box.set('')),
+      6: () => this.payments.set([]),
+      3: () => [this.goalName, this.goalTarget, this.goalMonthly].forEach((box) => box.set('')),
     }[this.step()];
     clear?.();
     this.go();
@@ -145,21 +174,21 @@ export class Setup {
 
   private check(): string {
     switch (this.step()) {
-      case 2:
+      case 4:
         return this.day() || !this.salaryDay().trim() ? '' : 'Enter a day from 1 to 31.';
-      case 3:
+      case 5:
         if (this.takeHome().trim() && !parseRupees(this.takeHome()))
           return 'Write your pay as a number, such as 80,000.';
         return read(this.spent()) === null
           ? 'Write what you spent as a number, such as 6,500.'
           : '';
-      case 4: {
+      case 6: {
         const started = this.payments().filter(({ amount, day }) => amount.trim() || day.trim());
         return started.length === this.readyPayments().length
           ? ''
           : 'Give each payment a name, an amount, and a day from 1 to 31.';
       }
-      case 5: {
+      case 3: {
         const [target, monthly] = [read(this.goalTarget()), read(this.goalMonthly())];
         if (target === null || monthly === null)
           return 'Write amounts as numbers, such as 1,50,000.';
@@ -171,7 +200,7 @@ export class Setup {
     }
   }
 
-  private finish(): void {
+  protected finish(): void {
     if (this.store.offline())
       return this.problem.set('This cannot be saved right now. Try again when you are connected.');
     this.store.finishSetup({
@@ -187,6 +216,7 @@ export class Setup {
             monthly: read(this.goalMonthly()) ?? 0,
           }
         : null,
+      habits: this.habits(),
     });
     void this.router.navigateByUrl('/today');
   }

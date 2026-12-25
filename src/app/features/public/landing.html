@@ -1,24 +1,16 @@
 <div class="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-10">
-  <section
-    class="sky relative isolate overflow-hidden rounded-[1.75rem] lg:min-h-[min(44rem,calc(100dvh-7rem))]"
-    [attr.data-sky]="appearance.sky()"
-  >
-    <app-rooftop-scene
-      class="absolute inset-x-0 bottom-0 -z-10 h-64 sm:h-80 lg:h-[30rem]"
-      [done]="5"
-      [total]="6"
-    />
-    <div class="max-w-[46rem] px-6 pb-72 pt-10 sm:px-10 sm:pb-88 lg:px-14 lg:pb-60 lg:pt-20">
-      <h1 class="lg:w-[54rem] !text-[clamp(2.5rem,1.2rem+4.6vw,5.25rem)] !leading-[0.98]">
-        Plan your month from payday to payday
+  <app-sky-hero [tall]="true" label="Personal Planner" [kites]="kites()">
+    <div class="max-w-[46rem] px-6 pb-80 pt-9 sm:px-10 sm:pb-96 lg:px-14 lg:pb-56 lg:pt-16">
+      <h1 class="!text-[clamp(2.5rem,1.3rem+4vw,4.75rem)] !leading-[0.98]">
+        Finish something small, and a kite goes up
       </h1>
       <p class="mt-5 max-w-lg text-xl font-medium leading-snug">
-        Rent, EMIs and card bills come out first. What is left is one amount you can spend without
-        doing sums in your head.
+        One planner for your whole day: habits, tasks, meals, home, people, money, and a line about
+        how it went.
       </p>
-      <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2">
+      <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
         @if (account.account()) {
-          <a routerLink="/today" class="btn btn-sky btn-big">Open my plan</a>
+          <a routerLink="/today" class="btn btn-sky btn-big">Open my planner</a>
         } @else {
           <a routerLink="/today" class="btn btn-sky btn-big">Try with sample data</a>
           @if (account.available) {
@@ -31,6 +23,138 @@
         }
       </div>
     </div>
+    <fieldset class="absolute inset-x-4 bottom-4 sm:inset-x-8 lg:inset-x-12 lg:bottom-6">
+      <legend class="sr-only">Try it: tick what you did today</legend>
+      <div class="flex flex-wrap gap-2">
+        @for (thing of things; track thing.name) {
+          <label
+            class="hued flex min-h-11 items-center gap-2 rounded-full bg-tint px-3.5 text-[0.9375rem] font-semibold text-deep shadow-md transition-transform duration-200 hover:-translate-y-0.5 active:scale-95 has-checked:bg-tint-strong has-checked:ring-2 has-checked:ring-paper has-focus-visible:outline-3 has-focus-visible:outline-offset-2"
+            [style.--hue]="thing.hue"
+          >
+            <input
+              type="checkbox"
+              class="sr-only"
+              [checked]="finished().includes(thing.name)"
+              (change)="toggle(thing.name)"
+            />
+            <app-habit-icon [name]="thing.icon" [size]="17" />
+            {{ thing.name }}
+          </label>
+        }
+      </div>
+    </fieldset>
+  </app-sky-hero>
+
+  <section aria-labelledby="all-title" class="mt-20 lg:mt-28">
+    <h2 id="all-title" class="max-w-2xl !text-[clamp(1.9rem,1.4rem+1.8vw,3rem)] !leading-[1.05]">
+      A place for every part of an ordinary day
+    </h2>
+    <ul class="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-4">
+      @for (section of sections; track section.path) {
+        <li>
+          <a
+            class="hued flex h-full min-h-32 flex-col justify-between gap-4 rounded-3xl bg-tint p-4 text-deep transition-transform duration-200 hover:-translate-y-1 lg:p-5"
+            [style.--hue]="section.hue"
+            [routerLink]="'/' + section.path"
+          >
+            <svg [lucideIcon]="section.icon" size="28" aria-hidden="true"></svg>
+            <span>
+              <span class="block font-display text-xl font-[650]">{{ section.name }}</span>
+              <span class="text-[0.9375rem]">{{ section.about }}</span>
+            </span>
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section
+    aria-labelledby="colour-title"
+    class="mt-20 grid items-center gap-x-16 gap-y-8 lg:mt-28 lg:grid-cols-[1fr_1.3fr]"
+  >
+    <div>
+      <h2 id="colour-title" class="!text-[clamp(1.9rem,1.4rem+1.8vw,3rem)] !leading-[1.05]">
+        Make it look like yours
+      </h2>
+      <p class="mt-4 max-w-md text-lg text-soft">
+        Six colour themes, each in light and dark. Pick one and this whole page changes, sky and
+        hills included.
+      </p>
+    </div>
+    <div class="card !p-5 lg:!p-8"><app-appearance-picker /></div>
+  </section>
+
+  <section aria-labelledby="look-title" class="mt-20 lg:mt-28">
+    <h2 id="look-title" class="!text-[clamp(1.9rem,1.4rem+1.8vw,3rem)] !leading-[1.05]">
+      Your day on one screen
+    </h2>
+    <div class="mt-8 grid items-end gap-6 lg:grid-cols-[2.7fr_1fr]">
+      <figure>
+        <img
+          src="shots/today.webp"
+          width="1280"
+          height="800"
+          loading="lazy"
+          alt="The Today screen on a laptop: a greeting under a sky of kites, habits in soft colours, and today’s tasks."
+          class="w-full rounded-2xl border border-line"
+        />
+        <figcaption class="mt-3 text-soft">
+          Tap a habit and it fills with colour. Rest days never break a run.
+        </figcaption>
+      </figure>
+      <figure>
+        <img
+          src="shots/journal.webp"
+          width="390"
+          height="800"
+          loading="lazy"
+          alt="The Journal screen on a phone: one line about today and five drawn faces for the mood."
+          class="mx-auto w-full max-w-xs rounded-[1.75rem] border border-line"
+        />
+        <figcaption class="mt-3 text-soft">One line a day is a journal.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section
+    aria-labelledby="add-title"
+    class="mt-20 rounded-[1.75rem] bg-[oklch(0.27_0.05_var(--accent-h))] px-6 py-10 text-[#f4f8f8] sm:px-10 lg:mt-28 lg:px-16 lg:py-16"
+  >
+    <h2 id="add-title" class="!text-[clamp(1.9rem,1.4rem+1.8vw,3rem)] !leading-[1.05]">
+      Type it the way you would say it
+    </h2>
+    <div class="mt-7 max-w-4xl">
+      <input
+        class="w-full rounded-2xl border-2 border-[#5f7f88] bg-[#0a1b21] px-5 py-4 text-[clamp(1.25rem,1rem+1.6vw,2.25rem)] font-semibold outline-offset-4 focus-visible:!outline-[#f7c234]"
+        aria-label="Try a line of your own"
+        autocomplete="off"
+        maxlength="100"
+        [value]="line()"
+        (input)="line.set($any($event.target).value)"
+      />
+      <p
+        class="mt-4 min-h-8 text-xl font-semibold text-[#f7c234]"
+        role="status"
+        data-testid="demo-understood"
+      >
+        {{ understood() || 'Write anything: a task, an event, an expense or a bill.' }}
+      </p>
+      <div class="mt-4 flex flex-wrap gap-2">
+        @for (example of lines; track example) {
+          <button
+            type="button"
+            class="min-h-11 rounded-xl border border-[#5f7f88] px-4 text-left hover:border-[#f4f8f8] focus-visible:!outline-[#f7c234]"
+            (click)="line.set(example)"
+          >
+            {{ example }}
+          </button>
+        }
+      </div>
+    </div>
+    <p class="mt-6 max-w-2xl text-[#b9cfd3]">
+      You see what was understood and can correct it before anything is saved. No AI service reads
+      your words: the rules run on your own device.
+    </p>
   </section>
 
   <section
@@ -39,11 +163,11 @@
   >
     <div>
       <h2 id="sum-title" class="!text-[clamp(1.9rem,1.4rem+1.8vw,3rem)] !leading-[1.05]">
-        “Can I spend this?” has an answer
+        Money, when you want it
       </h2>
       <p class="mt-4 max-w-md text-lg text-soft">
-        Your bank balance counts money that is already promised to someone. This amount does not.
-        Move the sliders to match your own month.
+        Leave it out, or let it answer one question: what is safe to spend? Rent, EMIs and savings
+        come out first. Move the sliders to match your own month.
       </p>
       <p class="mt-4 max-w-md text-lg text-soft">
         Tick a bill as paid and the amount stays the same, because it was set aside on payday.
@@ -84,90 +208,18 @@
   </section>
 
   <section
-    aria-labelledby="add-title"
-    class="mt-20 rounded-[1.75rem] bg-[#10272f] px-6 py-10 text-[#f4f8f8] sm:px-10 lg:mt-28 lg:px-16 lg:py-16"
-  >
-    <h2 id="add-title" class="!text-[clamp(1.9rem,1.4rem+1.8vw,3rem)] !leading-[1.05]">
-      Type it the way you would say it
-    </h2>
-    <div class="mt-7 max-w-4xl">
-      <input
-        class="w-full rounded-2xl border-2 border-[#5f7f88] bg-[#0a1b21] px-5 py-4 text-[clamp(1.25rem,1rem+1.6vw,2.25rem)] font-semibold outline-offset-4 focus-visible:!outline-[#f7c234]"
-        aria-label="Try a line of your own"
-        autocomplete="off"
-        maxlength="100"
-        [value]="line()"
-        (input)="line.set($any($event.target).value)"
-      />
-      <p
-        class="mt-4 min-h-8 text-xl font-semibold text-[#f7c234]"
-        role="status"
-        data-testid="demo-understood"
-      >
-        {{ understood() || 'Write anything: a task, an event, an expense or a bill.' }}
-      </p>
-      <div class="mt-4 flex flex-wrap gap-2">
-        @for (example of lines; track example) {
-          <button
-            type="button"
-            class="min-h-11 rounded-xl border border-[#5f7f88] px-4 text-left hover:border-[#f4f8f8] focus-visible:!outline-[#f7c234]"
-            (click)="line.set(example)"
-          >
-            {{ example }}
-          </button>
-        }
-      </div>
-    </div>
-    <p class="mt-6 max-w-2xl text-[#b9cfd3]">
-      You see what was understood and can correct it before anything is saved. No AI service reads
-      your words: the rules run on your own device.
-    </p>
-  </section>
-
-  <section aria-labelledby="look-title" class="mt-20 lg:mt-28">
-    <h2 id="look-title" class="!text-[clamp(1.9rem,1.4rem+1.8vw,3rem)] !leading-[1.05]">
-      One plan for work, money and yourself
-    </h2>
-    <div class="mt-8 grid items-end gap-6 lg:grid-cols-[2.7fr_1fr]">
-      <figure>
-        <img
-          src="shots/week.webp"
-          width="1280"
-          height="800"
-          loading="lazy"
-          alt="The Week screen on a laptop: events, tasks and bills on a time grid."
-          class="w-full rounded-2xl border border-line"
-        />
-        <figcaption class="mt-3 text-soft">
-          Week puts meetings, tasks and due dates on one page. On Sunday, a five-minute review moves
-          what is left.
-        </figcaption>
-      </figure>
-      <figure>
-        <img
-          src="shots/money.webp"
-          width="390"
-          height="800"
-          loading="lazy"
-          alt="The Money screen on a phone: bills tied to a string from payday to payday."
-          class="mx-auto w-full max-w-xs rounded-[1.75rem] border border-line"
-        />
-        <figcaption class="mt-3 text-soft">Money shows each bill between two paydays.</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section
     aria-labelledby="trust-title"
     class="mt-20 grid gap-x-20 gap-y-6 lg:mt-28 lg:grid-cols-[1fr_1.5fr]"
   >
     <h2 id="trust-title" class="!text-[clamp(1.9rem,1.4rem+1.8vw,3rem)] !leading-[1.05]">
-      Your money stays your business
+      Your days stay your business
     </h2>
     <dl class="rows text-lg">
       <div class="pb-4">
         <dt class="font-[650]">It never asks for your bank login</dt>
-        <dd class="text-soft">You type in your pay and bills. There is no bank connection.</dd>
+        <dd class="text-soft">
+          Money is optional, and you type it in yourself. There is no bank connection.
+        </dd>
       </div>
       <div class="py-4">
         <dt class="font-[650]">Only you can open your rows</dt>
@@ -186,12 +238,12 @@
     class="card mt-20 flex flex-wrap items-center justify-between gap-6 !p-8 lg:mt-28 lg:!p-12"
   >
     <h2 class="max-w-xl !text-[clamp(1.9rem,1.4rem+1.8vw,3rem)] !leading-[1.05]">
-      See your own amount in about a minute
+      Set it up in about a minute
     </h2>
     <a
       [routerLink]="account.available && !account.account() ? '/sign-in' : '/setup'"
       class="btn btn-big"
-      >Set up my plan</a
+      >Set up my planner</a
     >
   </section>
 </div>

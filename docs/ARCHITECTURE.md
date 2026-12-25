@@ -2,6 +2,9 @@
 
 Status: proposed, waiting for the product owner. Facts and versions checked on 25 Dec 2026.
 
+> Since 25 Dec 2026 the app is a whole-life planner called Personal Planner. The new sections live in `LifeStore`, in
+> memory, until their tables are added. See `CLAUDE.md`.
+
 ## 1. The app in one picture
 
 ```

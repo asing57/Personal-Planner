@@ -28,8 +28,8 @@ for (const [name, size, kite] of [
 }
 
 for (const [name, path, width, height] of [
-  ['week', '/week', 1280, 800],
-  ['money', '/money', 390, 800],
+  ['today', '/today', 1280, 800],
+  ['journal', '/journal', 390, 800],
 ]) {
   const context = await browser.newContext({
     viewport: { width, height },
@@ -42,7 +42,10 @@ for (const [name, path, width, height] of [
   await page.clock.setFixedTime(new Date('2026-12-25T12:00:00+05:30'));
   await page.goto(base + path);
   await page.getByRole('heading', { level: 1 }).waitFor();
-  await page.getByText('This is sample data').evaluate((text) => text.parentElement.remove());
+  await page
+    .getByText('This is sample data')
+    .first()
+    .evaluate((text) => text.parentElement.remove());
   await page.evaluate(() => document.fonts.ready);
   const png = (await page.screenshot()).toString('base64');
   const webp = await page.evaluate(async (data) => {

@@ -7,86 +7,76 @@ import { formatPaise, parseRupees } from '../../core/money/money';
 import { activePurchase, OFFERS, Purchase } from '../../core/plan/plan';
 import { Payments } from '../../data/payments';
 import { AccountStore } from '../../state/account-store';
-import { Appearance, Theme } from '../../state/appearance';
+import { LifeStore } from '../../state/life-store';
 import { PlannerStore } from '../../state/planner-store';
+import { AppearancePicker } from '../../ui/appearance-picker';
 import { Sheet } from '../../ui/sheet';
 
 const plain = (amount: number | undefined): string => (amount ? formatPaise(amount).slice(1) : '');
 
 @Component({
   selector: 'app-settings',
-  imports: [RouterLink, Sheet],
+  imports: [AppearancePicker, RouterLink, Sheet],
   template: `
     <h1 class="pb-5 pt-2">Settings</h1>
     <div class="grid items-start gap-5 lg:grid-cols-[1.3fr_1fr]">
-      <form class="card grid gap-5" novalidate (submit)="save($event)">
-        <h2>You and your pay</h2>
-        <label class="grid gap-1.5 font-semibold">
-          Name
-          <input
-            class="field font-normal"
-            maxlength="80"
-            autocomplete="given-name"
-            [value]="form().name"
-            (input)="set({ name: $any($event.target).value })"
-          />
-        </label>
-        <div class="grid gap-4 sm:grid-cols-3">
-          <label class="grid content-start gap-1.5 font-semibold">
-            Salary day
-            <input
-              class="field font-normal"
-              inputmode="numeric"
-              maxlength="2"
-              [value]="form().day"
-              (input)="set({ day: $any($event.target).value })"
-            />
-          </label>
-          <label class="grid content-start gap-1.5 font-semibold">
-            Take-home pay in ₹
-            <input
-              class="field font-normal"
-              inputmode="decimal"
-              [value]="form().pay"
-              (input)="set({ pay: $any($event.target).value })"
-            />
-          </label>
-          <label class="grid content-start gap-1.5 font-semibold">
-            Planned savings in ₹
-            <input
-              class="field font-normal"
-              inputmode="decimal"
-              [value]="form().savings"
-              (input)="set({ savings: $any($event.target).value })"
-            />
-          </label>
-        </div>
-        <p class="text-soft">
-          A salary day of 31 uses the last day of shorter months. Changes count from this cycle on.
-        </p>
-        <p class="text-rani" role="alert">{{ problem() }}</p>
-        <button class="btn justify-self-start">Save changes</button>
-      </form>
-
       <div class="grid gap-5">
         <section class="card" aria-labelledby="look-title">
           <h2 id="look-title">Appearance</h2>
-          <div class="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-labelledby="look-title">
-            @for (option of themes; track option.value) {
-              <label class="choice">
-                <input
-                  type="radio"
-                  name="theme"
-                  class="sr-only"
-                  [checked]="appearance.theme() === option.value"
-                  (change)="appearance.setTheme(option.value)"
-                />
-                {{ option.label }}
-              </label>
-            }
-          </div>
+          <app-appearance-picker class="mt-4" />
         </section>
+        <form class="card grid gap-5" novalidate (submit)="save($event)">
+          <h2>You and your pay</h2>
+          <label class="grid gap-1.5 font-semibold">
+            Name
+            <input
+              class="field font-normal"
+              maxlength="80"
+              autocomplete="given-name"
+              [value]="form().name"
+              (input)="set({ name: $any($event.target).value })"
+            />
+          </label>
+          <div class="grid gap-4 sm:grid-cols-3">
+            <label class="grid content-start gap-1.5 font-semibold">
+              Salary day
+              <input
+                class="field font-normal"
+                inputmode="numeric"
+                maxlength="2"
+                [value]="form().day"
+                (input)="set({ day: $any($event.target).value })"
+              />
+            </label>
+            <label class="grid content-start gap-1.5 font-semibold">
+              Take-home pay in ₹
+              <input
+                class="field font-normal"
+                inputmode="decimal"
+                [value]="form().pay"
+                (input)="set({ pay: $any($event.target).value })"
+              />
+            </label>
+            <label class="grid content-start gap-1.5 font-semibold">
+              Planned savings in ₹
+              <input
+                class="field font-normal"
+                inputmode="decimal"
+                [value]="form().savings"
+                (input)="set({ savings: $any($event.target).value })"
+              />
+            </label>
+          </div>
+          <p class="text-soft">
+            A salary day of 31 uses the last day of shorter months. Changes count from this cycle
+            on.
+          </p>
+          <p class="text-rani" role="alert">{{ problem() }}</p>
+          <button class="btn justify-self-start">Save changes</button>
+        </form>
+      </div>
 
+      <div class="grid gap-5">
         <section class="card" aria-labelledby="plan-title">
           <h2 id="plan-title">Your plan</h2>
           <p class="mt-2">{{ planText() }}</p>
@@ -178,15 +168,10 @@ const plain = (amount: number | undefined): string => (amount ? formatPaise(amou
 export class Settings {
   protected readonly store = inject(PlannerStore);
   protected readonly account = inject(AccountStore);
-  protected readonly appearance = inject(Appearance);
+  private readonly life = inject(LifeStore);
   private readonly payments = inject(Payments);
   private readonly router = inject(Router);
 
-  protected readonly themes: { value: Theme; label: string }[] = [
-    { value: 'device', label: 'Match device' },
-    { value: 'light', label: 'Light' },
-    { value: 'dark', label: 'Dark' },
-  ];
   protected readonly problem = signal('');
   protected readonly form = linkedSignal(() => {
     const profile = this.store.profile();
@@ -253,8 +238,12 @@ export class Settings {
       exportedAt: this.store.today(),
       note: 'Amounts are in paise. 100 paise make 1 rupee.',
     };
-    const text = JSON.stringify({ exportedAt, note, ...this.store.exportData() }, null, 2);
-    download(`payday-planner-${exportedAt}.json`, text, 'application/json');
+    const text = JSON.stringify(
+      { exportedAt, note, ...this.store.exportData(), ...this.life.exportData() },
+      null,
+      2,
+    );
+    download(`personal-planner-${exportedAt}.json`, text, 'application/json');
   }
 
   protected downloadExpenses(): void {
@@ -262,7 +251,7 @@ export class Settings {
       .expenses()
       .map(({ date, note, category, amount }) => [date, note, category, amount / 100]);
     const text = toCsv([['Date', 'Expense', 'Category', 'Amount in rupees'], ...rows]);
-    download(`payday-planner-expenses-${this.store.today()}.csv`, text, 'text/csv');
+    download(`personal-planner-expenses-${this.store.today()}.csv`, text, 'text/csv');
   }
 
   protected async signOut(): Promise<void> {

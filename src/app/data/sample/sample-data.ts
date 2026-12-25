@@ -2,7 +2,18 @@ import { addDays, IsoDate, startOfWeek, weekday } from '../../core/dates/dates';
 import { cycleFor, dueDatesIn } from '../../core/money/cycle';
 import { Category } from '../../core/money/kinds';
 import { rupees } from '../../core/money/money';
-import { Bill, BillPayment, Expense, Habit, HabitLog, PlannerData } from '../models';
+import { Bill, BillPayment, Expense, Habit, HabitLog, Mood, PlannerData } from '../models';
+
+const MOOD_DAYS: Mood[] = [
+  'Good', 'Okay', 'Low', 'Good', 'Great', 'Good', 'Okay', 'Okay', 'Good', 'Rough', 'Okay',
+  'Good', 'Great', 'Good', 'Good', 'Low', 'Okay', 'Good', 'Good', 'Great',
+]; // prettier-ignore
+const JOURNAL_LINES = [
+  'Tea on the balcony before anyone woke up.',
+  'Meetings all day. Walked home the long way to clear my head.',
+  'Slept badly. Going easy on myself.',
+  'Fixed the shelf that has been crooked since June.',
+];
 
 /** Made-up data placed around today's date. The amounts match test C in the spec: ₹20,500 is safe to spend. */
 export function sampleData(today: IsoDate): PlannerData {
@@ -50,9 +61,13 @@ export function sampleData(today: IsoDate): PlannerData {
   const gym: Habit = { id: 'gym', name: 'Gym', restDays: [0, 3] };
   const habits: Habit[] = [
     gym,
-    { id: 'read', name: 'Read 10 pages', restDays: [] },
+    { id: 'read', name: 'Read', restDays: [], target: 20, unit: 'pages' },
     { id: 'walk', name: 'Walk after dinner', restDays: [6] },
-    { id: 'sleep', name: 'In bed by 11', restDays: [5, 6] },
+    { id: 'bed', name: 'In bed by 11', restDays: [6] },
+    { id: 'water', name: 'Drink water', restDays: [], target: 8, unit: 'glasses' },
+    { id: 'calm', name: 'Meditate', restDays: [], target: 10, unit: 'minutes' },
+    { id: 'call', name: 'Call home', restDays: [1, 2, 4] },
+    { id: 'guitar', name: 'Practise guitar', restDays: [0] },
   ];
 
   return {
@@ -91,11 +106,17 @@ export function sampleData(today: IsoDate): PlannerData {
     ],
     habits,
     habitLogs: [
-      ...pastLogs(gym, today, 75, 9),
+      ...pastLogs(gym, today, 74, 9),
       ...pastLogs(habits[1], today, 24, 12),
       ...pastLogs(habits[2], today, 15, 4),
       ...pastLogs(habits[3], today, 12, 3),
-      { habitId: 'read', date: today },
+      ...pastLogs(habits[4], today, 21, 6),
+      ...pastLogs(habits[5], today, 34, 17),
+      ...pastLogs(habits[6], today, 14, 5),
+      ...pastLogs(habits[7], today, 9, 2),
+      { habitId: 'gym', date: today },
+      { habitId: 'calm', date: today },
+      { habitId: 'call', date: today },
     ],
     goals: [
       {
@@ -140,6 +161,11 @@ export function sampleData(today: IsoDate): PlannerData {
       { date: addDays(today, -1), text: 'Finished the report before lunch.', mood: 'Good' },
       { date: addDays(today, -2), text: 'Long call, but Priya made me laugh.', mood: 'Okay' },
       { date: addDays(today, -4), text: 'Cooked at home three days in a row.', mood: 'Great' },
+      ...MOOD_DAYS.map((mood, index) => ({
+        date: addDays(today, -5 - index),
+        text: JOURNAL_LINES[index] ?? '',
+        mood,
+      })),
     ],
     reviewedWeeks: [],
   };

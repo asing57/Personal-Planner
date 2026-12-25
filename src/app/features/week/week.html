@@ -1,20 +1,18 @@
-<div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 pb-5 pt-2">
-  <div>
-    <h1>{{ title() }}</h1>
-    <p class="mt-2 text-soft">{{ monday() | day }} to {{ sunday() | day }}</p>
-  </div>
-  <div class="flex flex-wrap items-center gap-2">
-    <button type="button" class="btn btn-quiet" (click)="offset.set(offset() - 1)">
-      Previous week
-    </button>
-    <button type="button" class="btn btn-quiet" (click)="offset.set(offset() + 1)">
-      Following week
-    </button>
-    @if (offset() !== 0) {
-      <button type="button" class="text-btn" (click)="offset.set(0)">Back to this week</button>
-    }
-  </div>
-</div>
+<app-page-head
+  path="week"
+  [heading]="title()"
+  [line]="(monday() | day) + ' to ' + (sunday() | day)"
+>
+  <button type="button" class="btn btn-quiet" (click)="offset.set(offset() - 1)">
+    Previous week
+  </button>
+  <button type="button" class="btn btn-quiet" (click)="offset.set(offset() + 1)">
+    Following week
+  </button>
+  @if (offset() !== 0) {
+    <button type="button" class="text-btn" (click)="offset.set(0)">Back to this week</button>
+  }
+</app-page-head>
 
 @if (isEmpty()) {
   <p class="card mb-5">

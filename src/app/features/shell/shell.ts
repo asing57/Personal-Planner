@@ -11,21 +11,24 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import {
-  LucideCalendarDays,
-  LucideFlag,
+  LucideDynamicIcon,
+  LucideLayoutGrid,
+  LucidePalette,
   LucidePlus,
   LucideSearch,
   LucideSettings,
-  LucideSun,
-  LucideWallet,
 } from '@lucide/angular';
 import { filter } from 'rxjs';
 import { AccountStore } from '../../state/account-store';
 import { PlannerStore } from '../../state/planner-store';
+import { AppearancePicker } from '../../ui/appearance-picker';
 import { Logo } from '../../ui/logo';
 import { QuickAdd } from '../../ui/quick-add';
+import { sectionAt, SECTIONS } from '../../ui/sections';
+import { Sheet } from '../../ui/sheet';
 import { Consent } from '../account/consent';
 import { Editors } from './editors';
+import { LifeEditor } from './life-editor';
 import { Search } from './search';
 
 const NOTICE_MS = 6000;
@@ -33,25 +36,29 @@ const NOTICE_MS = 6000;
 const UNDO_MS = 20_000;
 const SETUP_SEEN_KEY = 'payday-setup-seen';
 
-/** Everything around the four main screens: tabs, search, quick add, messages. */
+const MAIN_TABS = ['today', 'week', 'habits', 'journal'].map(sectionAt);
+
+/** Everything around the sections: navigation, search, quick add, colours, messages. */
 @Component({
   selector: 'app-shell',
   imports: [
+    AppearancePicker,
     Consent,
     Editors,
+    LifeEditor,
     Logo,
-    LucideCalendarDays,
-    LucideFlag,
+    LucideDynamicIcon,
+    LucideLayoutGrid,
+    LucidePalette,
     LucidePlus,
     LucideSearch,
     LucideSettings,
-    LucideSun,
-    LucideWallet,
     QuickAdd,
     RouterLink,
     RouterLinkActive,
     RouterOutlet,
     Search,
+    Sheet,
   ],
   templateUrl: './shell.html',
   host: { '(document:keydown)': 'shortcut($event)' },
@@ -63,12 +70,22 @@ export class Shell {
   private readonly message = viewChild<ElementRef<HTMLElement>>('message');
   protected readonly adding = signal(false);
   protected readonly searching = signal(false);
+  protected readonly more = signal(false);
+  protected readonly colouring = signal(false);
+  protected readonly sections = SECTIONS;
+  protected readonly mainTabs = MAIN_TABS;
   private readonly moved = toSignal(
     this.router.events.pipe(filter((event) => event instanceof NavigationEnd)),
   );
   protected readonly onSetup = computed(() => {
     this.moved();
     return this.router.url.startsWith('/setup');
+  });
+
+  /** The open screen is not one of the tabs, so More is marked instead. */
+  protected readonly underMore = computed(() => {
+    this.moved();
+    return !MAIN_TABS.some(({ path }) => this.router.url.startsWith(`/${path}`));
   });
 
   constructor() {

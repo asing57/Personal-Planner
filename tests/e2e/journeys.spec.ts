@@ -7,28 +7,80 @@ test('safe to spend shows the full sum, and paying a bill does not change it', a
   await openAt(page, '/');
   await page.getByRole('link', { name: 'Try with sample data' }).click();
   await expect(page.getByTestId('safe-amount')).toHaveText('₹20,500');
-  await page.getByText('See the full sum').click();
-  const dialog = page.getByRole('dialog');
-  await expect(dialog).toContainText('−₹43,000');
-  await expect(dialog.getByTestId('sum-total')).toHaveText('₹20,500');
-  await page.keyboard.press('Escape');
-  await expect(dialog).toBeHidden();
-
+  await page.getByRole('link', { name: 'Money', exact: true }).first().click();
+  await expect(page.locator('app-sum-breakdown')).toContainText('−₹43,000');
+  await expect(page.getByTestId('sum-total')).toHaveText('₹20,500');
   await page.getByRole('checkbox', { name: /Credit card/ }).check();
-  await expect(page.getByTestId('safe-amount')).toHaveText('₹20,500');
-  await expect(page.getByText('House rent')).toBeVisible();
+  await expect(page.getByTestId('sum-total')).toHaveText('₹20,500');
 });
 
-test('finishing things lifts the kite', async ({ page }) => {
+test('finishing a thing flies its kite', async ({ page }) => {
   await openAt(page, '/today');
-  const height = async () => {
-    const transform = await page.getByTestId('kite').getAttribute('transform');
-    return Number(/translate\(\S+ (\S+)\)/.exec(transform!)![1]);
-  };
-  const before = await height();
+  const up = page.locator('[data-kite="up"]');
+  await expect(up).toHaveCount(4);
   await page.getByRole('checkbox', { name: 'Book the car service' }).check();
-  await expect.poll(height).toBeLessThan(before - 3);
-  await expect(page.getByTestId('day-progress')).toHaveText('3 of 6 done today');
+  await expect(up).toHaveCount(5);
+  await expect(page.getByTestId('day-progress')).toContainText('5 of 11 done today');
+});
+
+test('a counted habit fills up and is done at its target', async ({ page }) => {
+  await openAt(page, '/today');
+  const water = page.locator('app-habit-tile').filter({ hasText: 'Drink water' });
+  const more = water.getByRole('button', { name: /^Add 1 glasses/ });
+  await expect(water).toContainText('5 of 8 glasses');
+  for (let i = 0; i < 3; i++) await more.click();
+  await expect(water).toContainText('8 of 8 glasses');
+  await expect(water.getByRole('checkbox')).toBeChecked();
+  await expect(page.getByTestId('day-progress')).toContainText('5 of 11 done today');
+  // The same glass of water is shown under Health.
+  await page.getByRole('link', { name: 'Health', exact: true }).click();
+  await expect(page.locator('section', { hasText: 'Drank one' })).toContainText('8');
+});
+
+test('the shopping list takes a line, ticks it and clears it', async ({ page }) => {
+  await openAt(page, '/meals');
+  await page.getByLabel('Add to the shopping list').fill('Milk, 1 litre');
+  await page.keyboard.press('Enter');
+  const milk = page.getByRole('checkbox', { name: /Milk, 1 litre/ });
+  await milk.check();
+  await page.getByRole('button', { name: 'Clear what is bought' }).click();
+  await expect(milk).toHaveCount(0);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(milk).toBeChecked();
+});
+
+test('people, chores and notes can be added, and removing offers undo', async ({ page }) => {
+  await openAt(page, '/people');
+  const dialog = page.getByRole('dialog');
+  await page.getByRole('button', { name: 'Add a person' }).click();
+  await dialog.locator('button.btn').first().click();
+  await expect(dialog.getByRole('alert')).toContainText('Fill in “Name” first');
+  await dialog.getByLabel('Name').fill('Kabir');
+  await dialog.locator('button.btn').first().click();
+  await expect(page.getByRole('heading', { name: 'Kabir' })).toBeVisible();
+
+  await page.getByRole('link', { name: 'Home', exact: true }).click();
+  await page.getByRole('button', { name: 'Add a chore' }).click();
+  await dialog.getByLabel('Chore').fill('Dust the fans');
+  await dialog.locator('button.btn').first().click();
+  await expect(page.getByRole('checkbox', { name: /Dust the fans/ })).toBeVisible();
+
+  await page.getByRole('link', { name: 'Notes', exact: true }).click();
+  const note = page.getByRole('button', { name: 'Edit Gift ideas for Priya' });
+  await note.click();
+  await dialog.getByRole('button', { name: 'Remove note' }).click();
+  await expect(note).toHaveCount(0);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(note).toBeVisible();
+});
+
+test('a colour theme can be chosen, and is remembered', async ({ page }) => {
+  await openAt(page, '/today');
+  await page.getByRole('button', { name: 'Colours' }).click();
+  await page.getByRole('dialog').getByText('Jacaranda').click();
+  await expect(page.locator('html')).toHaveAttribute('data-palette', 'jacaranda');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-palette', 'jacaranda');
 });
 
 test('a removed task can be brought back in the same place', async ({ page }) => {
@@ -67,7 +119,7 @@ test('overspending is stated plainly', async ({ page }) => {
   await openAt(page, '/today');
   await typeLine(page, 'Bought laptop 22800');
   await page.keyboard.press('Enter');
-  await expect(page.getByText('You have overspent by')).toBeVisible();
+  await expect(page.getByText('Overspent by')).toBeVisible();
   await expect(page.getByTestId('safe-amount')).toHaveText('₹2,300');
 });
 
@@ -250,12 +302,12 @@ test('a different pay for this cycle changes the amount', async ({ page }) => {
 
 test('habits and goals can be added, up to the limits', async ({ page }) => {
   await openAt(page, '/today');
-  for (const name of ['Water', 'Stretch']) {
+  for (const name of ['Stretch', 'Floss', 'Sketch', 'No phone in bed']) {
     await page.getByRole('button', { name: 'Add a habit' }).click();
     await page.getByRole('dialog').getByLabel('Habit', { exact: true }).fill(name);
     await page.getByRole('button', { name: 'Save habit' }).click();
   }
-  await expect(page.locator('app-habit-tile')).toHaveCount(6);
+  await expect(page.locator('app-habit-tile')).toHaveCount(12);
   await expect(page.getByRole('button', { name: 'Add a habit' })).toBeHidden();
 
   await page.getByRole('link', { name: 'Goals' }).click();

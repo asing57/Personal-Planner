@@ -7,6 +7,7 @@ import { Editor } from '../../state/editor';
 import { BillDue, PlannerStore } from '../../state/planner-store';
 import { BillRow } from '../../ui/bill-row';
 import { EditButton } from '../../ui/edit-button';
+import { PageHead } from '../../ui/page-head';
 import { DayPipe, MoneyPipe, TimePipe } from '../../ui/pipes';
 import { TaskRow } from '../../ui/task-row';
 import { layOutDay, PlacedEvent } from './day-layout';
@@ -35,6 +36,7 @@ export class DayRow {
 @Component({
   selector: 'app-week',
   imports: [
+    PageHead,
     BillRow,
     DayRow,
     EditButton,

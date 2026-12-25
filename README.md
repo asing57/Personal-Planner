@@ -1,9 +1,13 @@
-# Payday Planner
+# Personal Planner
 
-A planner that runs from payday to payday, for salaried people in India. It shows one amount that is safe to spend
-after rent, EMIs, card bills and savings, next to tasks, events, habits and goals.
+A planner for the whole day: tasks and events, habits, health, meals, home, people, journal, notes, library, goals and
+money. Six colour themes, each in light and dark. Made for India: the rupee, salary cycles and India's clock.
 
-"Payday Planner" is a working name. The privacy and terms pages are drafts, and payments are switched off.
+![The Today screen](public/shots/today.webp)
+
+The design comes first. Tasks, events, habits, journal, goals and money can be saved to an account. Health, meals, home,
+people, notes, library and counted habits (such as 8 glasses) are not saved yet and disappear after a reload.
+The privacy and terms pages are drafts, and payments are switched off.
 
 ## Run it on your computer
 

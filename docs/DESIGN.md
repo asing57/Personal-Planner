@@ -1,6 +1,22 @@
 # Design plan
 
-## Second version, 25 Dec 2026 (what is built now)
+## Third version, 25 Dec 2026 (what is built now)
+
+The owner changed the direction: a planner for the whole day, with money as one section and colours each person picks.
+
+- **Twelve sections:** Today, Week, Habits, Health, Meals, Home, People, Journal, Notes, Library, Goals, Money.
+  Laptop: a side menu. Phone: five tabs, with the rest under More.
+- **The bold thing is the sky on Today.** Each thing of the day is a kite waiting on the terrace, and finishing it
+  sends the kite up. Morning, day, evening and night follow the clock in India, or a fixed choice.
+- **Six themes:** Monsoon, Indigo, Jacaranda, Lotus, Marigold, Graphite, each light and dark. A theme changes the
+  buttons, page, hills and trees. The colours of habits, notes and people stay the same, so they stay recognisable.
+- **Habit tiles fill like a glass.** Simple habits are ticked anywhere on the tile, counted ones have minus and plus.
+- **Type:** Bricolage Grotesque for headings and amounts, Figtree for everything else. Body text is 17px.
+- No points, levels or made-up scores. The reference pictures set the level of finish; the artwork is our own.
+
+Values are in `src/styles.css`. A browser test checks the contrast of every theme in light and dark.
+
+## Second version (replaced)
 
 The owner found the first version too plain for an investor. What changed:
 

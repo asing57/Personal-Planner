@@ -39,7 +39,7 @@ Send those two values in chat. The tables are then created and tested for you.
    Keep this tab open.
 2. Open https://console.cloud.google.com/auth/overview in a new tab. Create a project named `payday-planner`,
    then choose **Get started**:
-   - App name `Payday Planner`, and your own email as the support and contact address
+   - App name `Personal Planner`, and your own email as the support and contact address
    - Audience: **External**
 3. Under **Audience**, add your own Google address as a **test user**. Leave the app in testing.
 4. Under **Data Access**, make sure `openid`, `userinfo.email` and `userinfo.profile` are there. Add nothing else.
@@ -57,7 +57,7 @@ Send those two values in chat. The tables are then created and tested for you.
 - Supabase pauses a free project after about a week with little activity. Your data stays. Open the dashboard and
   choose **Restore**.
 - Do not change tables in the Supabase dashboard. Changes go through the files in `supabase\migrations`.
-- Google's page will show your Supabase address, not "Payday Planner", as the site you sign in to. Changing that
+- Google's page will show your Supabase address, not "Personal Planner", as the site you sign in to. Changing that
   needs a paid custom domain, so we leave it.
 
 Sources: [migrations](https://supabase.com/docs/guides/deployment/database-migrations),

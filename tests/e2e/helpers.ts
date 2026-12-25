@@ -1,6 +1,19 @@
 import { expect, Page } from '@playwright/test';
 
-export const PAGES = ['today', 'week', 'money', 'goals'] as const;
+export const PAGES = [
+  'today',
+  'week',
+  'habits',
+  'health',
+  'meals',
+  'home',
+  'people',
+  'journal',
+  'notes',
+  'library',
+  'goals',
+  'money',
+] as const;
 export const WIDTHS = [360, 768, 1024, 1280] as const;
 
 /** Opens a screen as if today were Friday 25 Dec 2026, 10 am in India. */

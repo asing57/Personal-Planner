@@ -13,8 +13,8 @@ import { RouterLink } from '@angular/router';
 
       <h2>What this is</h2>
       <p>
-        Payday Planner helps you plan tasks and money between two paydays. The amounts come only
-        from what you type in, so they are as right as your entries.
+        Personal Planner helps you plan your days: tasks, habits, home, people and money. The
+        amounts come only from what you type in, so they are as right as your entries.
       </p>
 
       <h2>What this is not</h2>

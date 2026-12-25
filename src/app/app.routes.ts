@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-const page = (name: string) => `${name} | Payday Planner`;
+const page = (name: string) => `${name} | Personal Planner`;
 
 export const routes: Routes = [
   {
@@ -10,7 +10,7 @@ export const routes: Routes = [
       {
         path: '',
         pathMatch: 'full',
-        title: 'Payday Planner: plan your month from payday to payday',
+        title: 'Personal Planner: your whole day in one calm place',
         loadComponent: () => import('./features/public/landing').then((m) => m.Landing),
       },
       {
@@ -48,6 +48,46 @@ export const routes: Routes = [
         path: 'week',
         title: page('Week'),
         loadComponent: () => import('./features/week/week').then((m) => m.Week),
+      },
+      {
+        path: 'habits',
+        title: page('Habits'),
+        loadComponent: () => import('./features/habits/habits').then((m) => m.Habits),
+      },
+      {
+        path: 'health',
+        title: page('Health'),
+        loadComponent: () => import('./features/health/health').then((m) => m.Health),
+      },
+      {
+        path: 'meals',
+        title: page('Meals'),
+        loadComponent: () => import('./features/meals/meals').then((m) => m.Meals),
+      },
+      {
+        path: 'home',
+        title: page('Home'),
+        loadComponent: () => import('./features/home/home').then((m) => m.Home),
+      },
+      {
+        path: 'people',
+        title: page('People'),
+        loadComponent: () => import('./features/people/people').then((m) => m.People),
+      },
+      {
+        path: 'journal',
+        title: page('Journal'),
+        loadComponent: () => import('./features/journal/journal').then((m) => m.Journal),
+      },
+      {
+        path: 'notes',
+        title: page('Notes'),
+        loadComponent: () => import('./features/notes/notes').then((m) => m.Notes),
+      },
+      {
+        path: 'library',
+        title: page('Library'),
+        loadComponent: () => import('./features/library/library').then((m) => m.Library),
       },
       {
         path: 'money',

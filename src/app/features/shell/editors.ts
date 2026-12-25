@@ -26,7 +26,11 @@ const read = (value: string): Paise | null => (/^\s*0*\s*$/.test(value) ? 0 : pa
   selector: 'app-editors',
   imports: [DraftFields, Sheet],
   template: `
-    <app-sheet [heading]="heading()" [open]="!!target()" (openChange)="$event || editor.close()">
+    <app-sheet
+      [heading]="heading()"
+      [open]="!!target() && target()!.kind !== 'life'"
+      (openChange)="$event || editor.close()"
+    >
       @switch (target()?.kind) {
         @case ('habits') {
           <form class="grid gap-5" novalidate (submit)="saveHabit($event)">
@@ -58,6 +62,36 @@ const read = (value: string): Paise | null => (/^\s*0*\s*$/.test(value) ? 0 : pa
                 }
               </div>
             </fieldset>
+            @if (store.isSample()) {
+              <fieldset>
+                <legend class="font-semibold">Count it</legend>
+                <p class="mb-2 text-soft">
+                  For habits with a number, such as 8 glasses. Leave empty for a simple tick.
+                </p>
+                <div class="grid max-w-sm grid-cols-2 gap-3">
+                  <label class="grid gap-1.5 font-semibold">
+                    How many
+                    <input
+                      class="field font-normal"
+                      inputmode="numeric"
+                      maxlength="5"
+                      [value]="habit().target ?? ''"
+                      (input)="setTarget($any($event.target).value)"
+                    />
+                  </label>
+                  <label class="grid gap-1.5 font-semibold">
+                    Of what
+                    <input
+                      class="field font-normal"
+                      maxlength="20"
+                      placeholder="glasses"
+                      [value]="habit().unit ?? ''"
+                      (input)="habit.set({ ...habit(), unit: $any($event.target).value })"
+                    />
+                  </label>
+                </div>
+              </fieldset>
+            }
             <p class="text-rani" role="alert">{{ problem() }}</p>
             <div class="sheet-actions">
               <button class="btn">Save habit</button>
@@ -242,7 +276,7 @@ export class Editors {
   });
   private readonly id = computed(() => {
     const target = this.target();
-    return target && 'id' in target ? target.id : null;
+    return target && target.kind !== 'life' && 'id' in target ? target.id : null;
   });
   protected readonly exists = computed(() => !!this.id());
   protected readonly heading = computed(() => {
@@ -250,6 +284,7 @@ export class Editors {
     if (kind === 'habits') return this.exists() ? 'Edit habit' : 'Add a habit';
     if (kind === 'goals') return this.exists() ? 'Edit goal' : 'Add a goal';
     if (kind === 'pay') return 'Pay for this cycle';
+    if (kind === 'life') return '';
     return {
       tasks: 'Edit task',
       events: 'Edit event',
@@ -332,6 +367,10 @@ export class Editors {
     });
   }
 
+  protected setTarget(value: string): void {
+    this.habit.set({ ...this.habit(), target: value.trim() ? Number(value) : undefined });
+  }
+
   protected set(change: Partial<ReturnType<typeof goalForm>>): void {
     this.goal.update((goal) => ({ ...goal, ...change }));
   }
@@ -354,10 +393,13 @@ export class Editors {
 
   protected saveHabit(event: Event): void {
     event.preventDefault();
-    const { name, restDays } = this.habit();
+    const { name, restDays, target, unit } = this.habit();
     if (!name.trim()) return this.problem.set('Give the habit a name.');
     if (restDays.length > 6)
       return this.problem.set('Leave at least one day that is not a rest day.');
+    if (target !== undefined && !(Number.isInteger(target) && target > 0))
+      return this.problem.set('Write how many as a whole number, such as 8.');
+    if (target && !unit?.trim()) return this.problem.set('Say what you count, such as glasses.');
     this.finish(() => this.store.saveHabit({ ...this.habit(), name: name.trim() }));
   }
 
@@ -416,7 +458,7 @@ export class Editors {
   protected remove(name: string): void {
     const target = this.target();
     const id = this.id();
-    if (!target || target.kind === 'pay' || !id) return;
+    if (!target || target.kind === 'pay' || target.kind === 'life' || !id) return;
     this.finish(() => this.store.remove(target.kind, id, name.trim() || 'this'));
   }
 

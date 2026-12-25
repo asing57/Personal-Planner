@@ -9,7 +9,7 @@ import { Component } from '@angular/core';
         Draft, needs lawyer review.
       </p>
       <p class="mt-4">
-        This page says what Payday Planner keeps about you, why, and what you can do about it.
+        This page says what Personal Planner keeps about you, why, and what you can do about it.
       </p>
 
       <h2>What we keep, and why</h2>
@@ -47,9 +47,9 @@ import { Component } from '@angular/core';
 
       <h2>On your own device</h2>
       <p>
-        Your browser keeps your sign-in, your light or dark choice, and a copy of your plan so that
-        you can read it offline. Signing out removes the sign-in and the copy. There are no
-        advertising or tracking cookies.
+        Your browser keeps your sign-in, the colours you chose, and a copy of your plan so that you
+        can read it offline. Signing out removes the sign-in and the copy. There are no advertising
+        or tracking cookies.
       </p>
 
       <h2>Your choices</h2>
@@ -70,7 +70,7 @@ import { Component } from '@angular/core';
       </p>
 
       <h2>Age</h2>
-      <p>Payday Planner is for people who are 18 or older.</p>
+      <p>Personal Planner is for people who are 18 or older.</p>
 
       <h2>Contact</h2>
       <p>To be added before launch: the name, address and email of the person who answers.</p>

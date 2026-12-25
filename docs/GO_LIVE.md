@@ -8,7 +8,9 @@ webhook secret.
 
 ## 1. Connect the test project
 
-1. **You:** finish Part A and Part B in `docs/SUPABASE_SETUP.md`. Step 5, the login, is the one still missing.
+Done on 25 Dec 2026, except Part B (Google sign-in). The steps stay here for the real project later.
+
+1. **You:** finish Part A and Part B in `docs/SUPABASE_SETUP.md`.
 2. Put the project address and publishable key in `src/environments/environment.ts`.
 3. Link the project, look at what would change, then apply it:
 
@@ -124,8 +126,8 @@ pay an independent tester for a security review.
 
 ## Known problems
 
-- The live project, Google sign-in, Cloudflare and Razorpay have not been tried yet. They need your logins. The
-  functions were run on this laptop against stand-ins.
+- Google sign-in, Cloudflare and Razorpay have not been tried yet. They need your logins. On the test project,
+  account deletion and real test payments have not been tried either, only on this laptop against stand-ins.
 - Two devices open at once: the last change to the same item wins. The app reloads the plan when you return to it.
 - Offline is for reading only, as the brief asks.
 - A bill can repeat monthly only. Yearly insurance must be added as an expense or planned by hand.

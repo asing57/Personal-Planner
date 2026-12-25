@@ -7,7 +7,7 @@ A planner that runs from payday to payday, for salaried Indians.
 
 ## Current phase
 
-**Phases 4 to 9 were built in one go at the owner's request, on branch `launch-ready`. Everything passes on this laptop. Next: the owner's logins, in the order of `docs/GO_LIVE.md`. The live project, Google sign-in, Cloudflare and Razorpay are still untested.**
+**Phases 4 to 9 were built in one go at the owner's request, on branch `launch-ready`. Everything passes on this laptop. The Supabase test project is connected and passed the live attack test on 25 Dec 2026. Next: Google sign-in, Part B of `docs/SUPABASE_SETUP.md`. Google, Cloudflare and Razorpay are still untested. The code is public at github.com/asing57/Personal-Planner (local `launch-ready` is pushed to `main`), so nothing private may be committed.**
 Update this section at the end of every phase.
 
 | Phase | Status |
@@ -15,7 +15,7 @@ Update this section at the end of every phase.
 | 0 Tools, spec, architecture | Done |
 | 1 Design and 4 screens with sample data | Done |
 | 2 Money rules and quick add | Done |
-| 3 Supabase, security, sign-in | Built. Not connected: needs the owner's Supabase login |
+| 3 Supabase, security, sign-in | Test project connected and tested. Google sign-in not set up yet |
 | 4 Today and Money on real data, setup | Done locally |
 | 5 Week, Goals, review, undo, search | Done locally |
 | 6 Install, offline, export, deletion, accessibility | Done locally |

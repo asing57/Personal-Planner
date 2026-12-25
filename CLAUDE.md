@@ -8,7 +8,7 @@ Money is one section among twelve, not the main one. Where `docs/SPEC.md` puts p
 
 ## Current phase
 
-**Redesign done on 25 Dec 2026 (branch `launch-ready`, pushed to `main`): whole-life sections, six themes, and a second pass that made it calm and minimal at the owner's request (`docs/DESIGN.md`, fourth version). The backend for the new sections is done too: ten new tables, applied to the test project and tested there. Google sign-in is switched on in the test project. Next: Cloudflare (needs the owner's login), then Razorpay. The code is public at github.com/asing57/Personal-Planner, so nothing private may be committed.**
+**Redesign done on 25 Dec 2026 (branch `launch-ready`, pushed to `main`): whole-life sections, six themes, and a second pass that made it calm and minimal at the owner's request (`docs/DESIGN.md`, fourth version). The backend for the new sections is done too: ten new tables, applied to the test project and tested there. Google sign-in is switched on in the test project. The online version for friends is https://kiteday.pages.dev (test project, uploaded by hand with `wrangler pages deploy`, see `docs/GO_LIVE.md`). Next: Razorpay. The code is public at github.com/asing57/Personal-Planner, so nothing private may be committed.**
 Update this section at the end of every phase.
 
 | Phase | Status |
@@ -20,7 +20,7 @@ Update this section at the end of every phase.
 | 4 Today and Money on real data, setup | Done locally |
 | 5 Week, Goals, review, undo, search | Done locally |
 | 6 Install, offline, export, deletion, accessibility | Done locally |
-| 7 Public pages, deploy | Pages done, deploy needs the owner's Cloudflare login |
+| 7 Public pages, deploy | Test version live at kiteday.pages.dev |
 | 8 Razorpay test payments | Built and switched off. Needs test keys |
 | 9 Full review and launch checklist | Done: `docs/GO_LIVE.md` |
 

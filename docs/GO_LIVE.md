@@ -56,7 +56,7 @@ If "Delete my account" answers "Invalid JWT", the project still signs with the o
    ```
 
    ```powershell
-   npx wrangler pages deploy C:\Projects\planner\dist\live\browser --project-name personal-planner-india --branch main
+   npx wrangler pages deploy C:\Projects\planner\dist\live\browser --project-name kiteday --branch main
    ```
 
 3. **You:** in Supabase, **Authentication**, **URL Configuration**, set the Site URL to the new address and add

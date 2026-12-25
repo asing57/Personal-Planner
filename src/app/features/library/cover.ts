@@ -7,7 +7,7 @@ import { ShelfItem } from '../../data/life';
   host: { class: 'hued block', '[style.--hue]': 'item().hue' },
   template: `
     <span
-      class="relative block aspect-[2/3] overflow-hidden rounded-r-xl rounded-l-[4px] shadow-md"
+      class="relative block aspect-[2/3] overflow-hidden rounded-r-xl rounded-l-[4px] shadow-sm"
     >
       <svg viewBox="0 0 80 120" class="absolute inset-0 h-full w-full" aria-hidden="true">
         <rect width="80" height="120" fill="var(--paper-light)" />
@@ -36,7 +36,7 @@ import { ShelfItem } from '../../data/life';
       </svg>
       @if (titled()) {
         <span
-          class="absolute inset-x-0 top-0 p-2.5 pl-3.5 text-left font-display text-[0.9375rem] font-bold leading-tight text-[#231a2e]"
+          class="absolute inset-x-0 top-0 p-2.5 pl-3.5 text-left font-display text-[1rem] font-medium leading-tight text-[#231a2e]"
           style="overflow-wrap: anywhere"
           >{{ item().title }}</span
         >

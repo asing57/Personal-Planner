@@ -16,16 +16,16 @@ import { Cover } from './cover';
     @if (life.shelf().length) {
       <section aria-labelledby="now-title">
         <h2 id="now-title" class="mb-3">Now</h2>
-        <ul class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <ul class="grid gap-5 md:grid-cols-2 lg:gap-6 xl:grid-cols-3">
           @for (item of place('Now'); track item.id) {
             <li class="card flex gap-4">
               <button
                 type="button"
-                class="flex-none transition-transform duration-200 hover:-rotate-2"
+                class="flex-none rounded-lg"
                 [attr.aria-label]="'Edit ' + item.title"
                 (click)="open(item.id)"
               >
-                <app-cover class="w-24" [item]="item" />
+                <app-cover class="w-20" [item]="item" />
               </button>
               <div class="hued flex min-w-0 flex-1 flex-col" [style.--hue]="item.hue">
                 <h3 style="overflow-wrap: anywhere">{{ item.title }}</h3>
@@ -37,7 +37,7 @@ import { Cover } from './cover';
                     </p>
                     <div class="mt-1.5 flex items-center gap-3">
                       <span
-                        class="h-2.5 flex-1 overflow-hidden rounded-full bg-tint-strong"
+                        class="h-1.5 flex-1 overflow-hidden rounded-full bg-tint-strong"
                         aria-hidden="true"
                       >
                         <span
@@ -47,7 +47,7 @@ import { Cover } from './cover';
                       </span>
                       <button
                         type="button"
-                        class="flex h-11 items-center gap-0.5 rounded-xl bg-tint px-3 font-bold text-deep transition-transform active:scale-90"
+                        class="flex h-11 items-center gap-0.5 rounded-full bg-tint px-3.5 font-semibold text-deep active:scale-95"
                         [attr.aria-label]="
                           'Add ' + step(item) + ' ' + unit(item) + ' to ' + item.title
                         "
@@ -66,17 +66,14 @@ import { Cover } from './cover';
         </ul>
       </section>
       @for (shelf of shelves(); track shelf.name) {
-        <section class="mt-8" [attr.aria-labelledby]="shelf.name">
+        <section class="mt-12" [attr.aria-labelledby]="shelf.name">
           <h2 [id]="shelf.name">{{ shelf.name }}</h2>
-          <ul
-            class="mt-3 flex flex-wrap items-end gap-x-6 gap-y-8 px-2 sm:px-5"
-            style="--board: light-dark(oklch(0.72 0.07 60), oklch(0.42 0.05 55))"
-          >
+          <ul class="mt-3 flex flex-wrap items-end gap-x-6 gap-y-8 px-2 sm:px-5">
             @for (item of shelf.items; track item.id) {
               <li class="relative">
                 <button
                   type="button"
-                  class="block transition-transform duration-200 hover:-translate-y-2"
+                  class="block transition-transform duration-200 hover:-translate-y-1"
                   [attr.aria-label]="'Edit ' + item.title"
                   (click)="open(item.id)"
                 >
@@ -86,12 +83,9 @@ import { Cover } from './cover';
             }
           </ul>
           <div
-            class="h-3 rounded-sm shadow-[0_10px_14px_-8px_var(--shadow)]"
+            class="h-1.5 rounded-full"
             style="
-              background: linear-gradient(
-                light-dark(oklch(0.8 0.06 65), oklch(0.48 0.05 58)),
-                light-dark(oklch(0.68 0.075 58), oklch(0.36 0.045 52))
-              );
+              background: light-dark(oklch(0.84 0.025 75), oklch(0.4 0.02 70));
             "
             aria-hidden="true"
           ></div>

@@ -28,8 +28,8 @@ import { DayPipe } from '../../ui/pipes';
         Add a renewal
       </button>
     </app-page-head>
-    <div class="grid items-start gap-4 lg:grid-cols-12 lg:gap-5">
-      <div class="grid gap-4 lg:col-span-7 lg:gap-5">
+    <div class="grid items-start gap-4 lg:grid-cols-12 lg:gap-6">
+      <div class="grid gap-4 lg:col-span-7 lg:gap-6">
         <section class="card" aria-labelledby="now-title">
           <div class="flex items-baseline justify-between gap-3">
             <h2 id="now-title">To do today</h2>
@@ -62,25 +62,25 @@ import { DayPipe } from '../../ui/pipes';
       </div>
       <section class="card lg:col-span-5" aria-labelledby="renewals-title">
         <h2 id="renewals-title">Do not let these run out</h2>
-        <ul class="mt-4 grid gap-3">
+        <ul class="rows mt-2">
           @for (item of life.renewals(); track item.id) {
             <li>
               <button
                 type="button"
-                class="hued flex w-full items-center gap-4 rounded-2xl bg-tint p-3.5 text-left text-deep transition-transform hover:-translate-y-0.5"
+                class="hued flex w-full items-center gap-4 py-3 text-left hover:text-firozi"
                 [style.--hue]="hue(item.date)"
                 [attr.aria-label]="'Edit ' + item.title"
                 (click)="editor.open({ kind: 'life', list: 'renewals', id: item.id })"
               >
                 <span
-                  class="grid h-13 w-13 flex-none place-content-center rounded-xl bg-sheet text-center leading-none"
+                  class="grid h-13 w-13 flex-none place-content-center rounded-xl bg-tint-strong text-center leading-none text-deep"
                 >
-                  <span class="font-display text-xl font-bold">{{ +item.date.slice(8) }}</span>
+                  <span class="font-display text-xl">{{ +item.date.slice(8) }}</span>
                   <span class="mt-0.5 text-xs">{{ (item.date | day).split(' ')[1] }}</span>
                 </span>
                 <span class="min-w-0" style="overflow-wrap: anywhere">
-                  <span class="block font-[650]">{{ item.title }}</span>
-                  <span class="text-[0.9375rem]">{{ when(item.date) }}</span>
+                  <span class="block font-medium">{{ item.title }}</span>
+                  <span class="text-[0.9375rem] text-soft">{{ when(item.date) }}</span>
                 </span>
               </button>
             </li>

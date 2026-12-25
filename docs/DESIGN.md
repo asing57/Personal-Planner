@@ -1,6 +1,24 @@
 # Design plan
 
-## Third version, 25 Dec 2026 (what is built now)
+## Fourth version, 25 Dec 2026 (what is built now)
+
+The owner asked for calm and minimal, closer to the reference picture, with new colours, type and spacing.
+Where the "Avoid" list in `SPEC.md` disagrees with that request, the newer request wins. The artwork, words and
+kites stay our own, and the menu keeps its words.
+
+- **Warm paper, few colours.** The page is soft ivory. Colour appears in three places only: the sky, the habit tiles
+  and the one main button of a screen. All papers are dusty, not bright.
+- **Type:** Newsreader, a quiet serif, for headings and figures. Figtree for everything else. Both have the rupee sign.
+- **Fewer boxes.** Today went from nine cards to four: habits, tasks, the rest of the day, and the evening line.
+  Headings carry no coloured icon. Editing is a small pencil with a spoken name and a tooltip.
+- **The sky keeps the kites** and loses the clutter: a few houses, a few trees, two clouds, a plain wall.
+- **Habit tiles** show a ring, a streak, a name. The tile fills as the day does. The week pattern is on Habits.
+- **The menu floats** and can be folded to icons. It opens with words, and the choice is remembered.
+- Six themes stay: Monsoon, Indigo, Jacaranda, Lotus, Marigold, Graphite. Lightness is fixed, so contrast holds.
+
+Values are in `src/styles.css`. A browser test checks the contrast of every theme in light and dark.
+
+## Third version (replaced)
 
 The owner changed the direction: a planner for the whole day, with money as one section and colours each person picks.
 
@@ -45,27 +63,27 @@ tanks, dish antennas, washing lines, a spool of string.
 
 ## First draft, and what was wrong with it
 
-| Draft | Criticism | Revision |
-|---|---|---|
-| White page, blue buttons, a kite picture at the top | Could be any finance app. The kite is a sticker, not part of the product. | The safe-to-spend amount and the kite share one sheet of haldi-yellow paper. It is the only large area of colour. |
-| Four equal cards under it | The brief rejects a grid of identical boxes. | Tasks get the widest column. Next bill is short. Journal is a single line. Lists sit on the page without boxes unless grouping needs one. |
-| Large amount, small label, row of statistics | The standard dashboard opening. | The amount reads as a sentence: how much, until which day, and how much that is per day. Tapping it opens the sum. No statistics row. |
-| Two fonts, one decorative | The kite is meant to be the only bold element. | One family, Anek Latin. Its width setting gives the amount a wide, steady stance, the opposite of a tall condensed heading. |
-| Kite falls back as time passes | Punishes the user, and the brief forbids it. | It starts each day already flying. Finishing things only lifts it. |
-| Progress bar for the salary cycle | Generic, and hides when bills fall. | A length of kite string from payday to payday, with each bill tied on at its real date. |
+| Draft                                               | Criticism                                                                 | Revision                                                                                                                                  |
+| --------------------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| White page, blue buttons, a kite picture at the top | Could be any finance app. The kite is a sticker, not part of the product. | The safe-to-spend amount and the kite share one sheet of haldi-yellow paper. It is the only large area of colour.                         |
+| Four equal cards under it                           | The brief rejects a grid of identical boxes.                              | Tasks get the widest column. Next bill is short. Journal is a single line. Lists sit on the page without boxes unless grouping needs one. |
+| Large amount, small label, row of statistics        | The standard dashboard opening.                                           | The amount reads as a sentence: how much, until which day, and how much that is per day. Tapping it opens the sum. No statistics row.     |
+| Two fonts, one decorative                           | The kite is meant to be the only bold element.                            | One family, Anek Latin. Its width setting gives the amount a wide, steady stance, the opposite of a tall condensed heading.               |
+| Kite falls back as time passes                      | Punishes the user, and the brief forbids it.                              | It starts each day already flying. Finishing things only lifts it.                                                                        |
+| Progress bar for the salary cycle                   | Generic, and hides when bills fall.                                       | A length of kite string from payday to payday, with each bill tied on at its real date.                                                   |
 
 ## Colour
 
 Six colours named after kite paper and what goes with it.
 
-| Name | Light | Dark | Used for |
-|---|---|---|---|
-| Safed (paper white) | `#F4F8F8` page, `#FFFFFF` sheet | `#0F2229` page, `#17303A` sheet | Backgrounds |
-| Syahi (ink) | `#14303A` | `#E8F1F1` | Text and main buttons |
-| Haldi (turmeric) | `#F7C234` | `#F7C234` | The Today sheet in light mode; the kite at night |
-| Rani (magenta) | `#B3154F` | `#FF8FB4` | The kite, overdue items, a negative amount |
-| Tota (parrot green) | `#1B7247` | `#6FD3A0` | Done and paid |
-| Firozi (turquoise) | `#0A6472` | `#6CCFDD` | Links, events, today, focus ring |
+| Name                | Light                           | Dark                            | Used for                                         |
+| ------------------- | ------------------------------- | ------------------------------- | ------------------------------------------------ |
+| Safed (paper white) | `#F4F8F8` page, `#FFFFFF` sheet | `#0F2229` page, `#17303A` sheet | Backgrounds                                      |
+| Syahi (ink)         | `#14303A`                       | `#E8F1F1`                       | Text and main buttons                            |
+| Haldi (turmeric)    | `#F7C234`                       | `#F7C234`                       | The Today sheet in light mode; the kite at night |
+| Rani (magenta)      | `#B3154F`                       | `#FF8FB4`                       | The kite, overdue items, a negative amount       |
+| Tota (parrot green) | `#1B7247`                       | `#6FD3A0`                       | Done and paid                                    |
+| Firozi (turquoise)  | `#0A6472`                       | `#6CCFDD`                       | Links, events, today, focus ring                 |
 
 In dark mode the yellow sheet becomes a night sky and the kite is lit, like the lantern kites flown after
 dark at Uttarayan. Colour is never the only signal: paid, overdue and negative are also written in words.
@@ -74,13 +92,13 @@ dark at Uttarayan. Colour is never the only signal: paid, overdue and negative a
 
 Anek Latin variable, stored in the app, no outside font service. It includes the rupee sign.
 
-| Role | Size | Weight | Width |
-|---|---|---|---|
-| Safe-to-spend amount | 48 to 84px | 700 | 112 |
-| Page title | 28 to 34px | 650 | 105 |
-| Section title | 20px | 650 | 100 |
-| Body | 17px | 400 | 100 |
-| Supporting text | 15px | 400 | 100 |
+| Role                 | Size       | Weight | Width |
+| -------------------- | ---------- | ------ | ----- |
+| Safe-to-spend amount | 48 to 84px | 700    | 112   |
+| Page title           | 28 to 34px | 650    | 105   |
+| Section title        | 20px       | 650    | 100   |
+| Body                 | 17px       | 400    | 100   |
+| Supporting text      | 15px       | 400    | 100   |
 
 Numbers in lists line up in columns. Sentence case everywhere.
 

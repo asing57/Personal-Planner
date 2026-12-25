@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, Locator, Page, test } from '@playwright/test';
 import { openAt } from './helpers';
 
@@ -357,4 +358,22 @@ test('dark mode can be chosen, and is remembered', async ({ page }) => {
   expect(await background()).toBe(dark);
   await page.getByText('Light', { exact: true }).click();
   expect(await background()).not.toBe(dark);
+});
+
+test('the laptop menu folds to icons, keeps its names and stays folded', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openAt(page, '/today');
+  const menu = page.getByRole('navigation', { name: 'Main' });
+  const width = async () => (await menu.boundingBox())!.width;
+  const open = await width();
+  await page.getByRole('button', { name: 'Fold the menu' }).click();
+  await expect.poll(width).toBeLessThan(open / 2);
+  await page.reload();
+  await expect.poll(width).toBeLessThan(open / 2);
+  const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+  expect(result.violations.map(({ id }) => id)).toEqual([]);
+  await menu.getByRole('link', { name: 'Notes' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Notes' })).toBeVisible();
+  await page.getByRole('button', { name: 'Open the menu' }).click();
+  await expect.poll(width).toBe(open);
 });

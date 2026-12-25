@@ -19,13 +19,13 @@ const LOOKS = [
   imports: [DayPipe, EditButton, PageHead],
   template: `
     <app-page-head path="meals" line="What we eat, and what to buy" [memoryOnly]="true" />
-    <div class="grid items-start gap-4 lg:grid-cols-12 lg:gap-5">
+    <div class="grid items-start gap-4 lg:grid-cols-12 lg:gap-6">
       <section class="card lg:col-span-8" aria-labelledby="menu-title">
         <h2 id="menu-title">This week’s menu</h2>
         <div class="mt-3 grid grid-cols-7 gap-1 sm:gap-2" role="radiogroup" aria-label="Day">
           @for (date of days(); track date) {
             <label
-              class="grid min-h-16 content-center justify-items-center rounded-2xl text-soft transition-colors hover:bg-well has-checked:bg-button has-checked:text-on-button has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-firozi"
+              class="grid min-h-16 content-center justify-items-center rounded-2xl text-soft transition-colors hover:bg-well has-checked:bg-firozi-wash has-checked:text-firozi has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-firozi"
             >
               <input
                 type="radio"
@@ -36,7 +36,7 @@ const LOOKS = [
                 (change)="chosen.set(date)"
               />
               <span class="text-[0.875rem]">{{ (date | day: 'dayName').slice(0, 3) }}</span>
-              <span class="font-display text-xl font-bold leading-tight">{{ +date.slice(8) }}</span>
+              <span class="font-display text-2xl leading-tight">{{ +date.slice(8) }}</span>
               <span
                 class="mt-0.5 h-1.5 w-1.5 rounded-full"
                 [class.bg-current]="date === store.today()"
@@ -50,12 +50,12 @@ const LOOKS = [
         <div class="grid gap-3 sm:grid-cols-2">
           @for (look of looks; track look.slot) {
             <label
-              class="hued grid gap-1 rounded-3xl bg-tint p-4 text-deep has-focus-visible:outline-3 has-focus-visible:outline-firozi"
+              class="hued grid gap-1 rounded-2xl bg-tint p-4 text-deep has-focus-visible:outline-3 has-focus-visible:outline-firozi"
               [style.--hue]="look.hue"
             >
-              <span class="text-[0.9375rem] font-semibold">{{ look.slot }}</span>
+              <span class="text-[0.9375rem]">{{ look.slot }}</span>
               <textarea
-                class="min-h-16 w-full resize-none bg-transparent font-display text-xl font-[600] leading-snug outline-none placeholder:font-sans placeholder:text-base placeholder:font-normal placeholder:text-deep/85"
+                class="min-h-16 w-full resize-none bg-transparent font-display text-[1.375rem] leading-snug outline-none placeholder:font-sans placeholder:text-base placeholder:font-normal placeholder:text-deep/85"
                 rows="2"
                 maxlength="80"
                 placeholder="Write what you will have"
@@ -67,11 +67,11 @@ const LOOKS = [
           }
         </div>
 
-        <h3 class="mb-1 mt-6">Dinners this week</h3>
+        <h3 class="mb-1 mt-8">Dinners this week</h3>
         <ul class="rows">
           @for (date of days(); track date) {
             <li class="grid min-h-11 grid-cols-[6.5rem_1fr] items-center gap-3 py-1.5">
-              <span [class]="date === store.today() ? 'font-bold' : 'text-soft'">{{
+              <span [class]="date === store.today() ? 'font-semibold' : 'text-soft'">{{
                 date | day: 'dayName'
               }}</span>
               <span style="overflow-wrap: anywhere">
@@ -103,7 +103,7 @@ const LOOKS = [
           <button class="btn">Add</button>
         </form>
         @for (aisle of aisles(); track aisle.name) {
-          <h3 class="mt-4 text-soft">{{ aisle.name }}</h3>
+          <h3 class="mt-6 text-soft">{{ aisle.name }}</h3>
           <ul class="rows">
             @for (item of aisle.items; track item.id) {
               <li class="flex items-center gap-3">

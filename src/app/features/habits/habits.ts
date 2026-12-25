@@ -27,10 +27,10 @@ const DAYS = 28;
         }
       </div>
 
-      <section class="card mt-5" aria-labelledby="month-title">
+      <section class="card mt-6" aria-labelledby="month-title">
         <h2 id="month-title">The last four weeks</h2>
         <p class="mt-1 text-soft">
-          A filled kite is a day you did it, a dot is a rest day. Missing one is only a gap.
+          A filled mark is a day you did it, a dot is a rest day. Missing one is only a gap.
         </p>
         <ul class="mt-4 grid gap-4">
           @for (row of rows(); track row.id) {
@@ -38,7 +38,7 @@ const DAYS = 28;
               class="hued grid items-center gap-x-5 gap-y-1.5 md:grid-cols-[13rem_1fr_7rem]"
               [style.--hue]="row.look.hue"
             >
-              <span class="flex min-w-0 items-center gap-2.5 font-semibold">
+              <span class="flex min-w-0 items-center gap-2.5 font-medium">
                 <app-habit-icon class="text-deep" [name]="row.look.icon" [size]="19" />
                 <span class="min-w-0" style="overflow-wrap: anywhere">{{ row.name }}</span>
                 <span class="ml-auto whitespace-nowrap font-normal text-soft md:hidden"
@@ -52,14 +52,14 @@ const DAYS = 28;
               >
                 @for (day of row.days; track day.date) {
                   <span
-                    class="aspect-square rotate-45 rounded-[20%] transition-colors"
+                    class="aspect-square rounded-full transition-colors"
                     [title]="day.title"
                     [class]="
                       day.state === 'done'
-                        ? 'w-[58%] max-w-4 bg-paper'
+                        ? 'w-[52%] max-w-3.5 bg-paper'
                         : day.state === 'rest'
                           ? 'w-[24%] max-w-1.5 bg-control/60'
-                          : 'w-[58%] max-w-4 bg-tint-strong/70'
+                          : 'w-[52%] max-w-3.5 bg-tint-strong/70'
                     "
                   ></span>
                 }

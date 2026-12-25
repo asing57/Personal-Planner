@@ -14,12 +14,15 @@ import {
   LucideDynamicIcon,
   LucideLayoutGrid,
   LucidePalette,
+  LucidePanelLeftClose,
+  LucidePanelLeftOpen,
   LucidePlus,
   LucideSearch,
   LucideSettings,
 } from '@lucide/angular';
 import { filter } from 'rxjs';
 import { AccountStore } from '../../state/account-store';
+import { Appearance } from '../../state/appearance';
 import { PlannerStore } from '../../state/planner-store';
 import { AppearancePicker } from '../../ui/appearance-picker';
 import { Logo } from '../../ui/logo';
@@ -50,6 +53,8 @@ const MAIN_TABS = ['today', 'week', 'habits', 'journal'].map(sectionAt);
     LucideDynamicIcon,
     LucideLayoutGrid,
     LucidePalette,
+    LucidePanelLeftClose,
+    LucidePanelLeftOpen,
     LucidePlus,
     LucideSearch,
     LucideSettings,
@@ -66,6 +71,7 @@ const MAIN_TABS = ['today', 'week', 'habits', 'journal'].map(sectionAt);
 export class Shell {
   protected readonly store = inject(PlannerStore);
   protected readonly account = inject(AccountStore);
+  protected readonly appearance = inject(Appearance);
   private readonly router = inject(Router);
   private readonly message = viewChild<ElementRef<HTMLElement>>('message');
   protected readonly adding = signal(false);

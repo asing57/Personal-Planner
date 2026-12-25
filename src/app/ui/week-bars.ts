@@ -9,14 +9,14 @@ import { formatDate, IsoDate } from '../core/dates/dates';
     <p class="mb-2 min-h-6 text-[0.9375rem] text-soft" aria-hidden="true">{{ caption() }}</p>
     <div class="relative" (mouseleave)="shown.set(null)">
       <div
-        class="absolute inset-x-0 border-t-2 border-dashed border-control/60"
+        class="absolute inset-x-0 border-t border-dashed border-control"
         aria-hidden="true"
         [style.bottom.%]="(target() / top()) * 100"
       ></div>
       <ol class="flex h-32 items-end gap-2">
         @for (day of days(); track day.date; let last = $last) {
           <li
-            class="group flex h-full flex-1 items-end rounded-lg outline-offset-1"
+            class="group flex h-full flex-1 items-end justify-center rounded-lg outline-offset-1"
             tabindex="0"
             [attr.aria-label]="say()(day)"
             (mouseenter)="shown.set(day)"
@@ -24,10 +24,10 @@ import { formatDate, IsoDate } from '../core/dates/dates';
             (blur)="shown.set(null)"
           >
             <span
-              class="block w-full rounded-t-lg bg-paper transition-[height,opacity] duration-500"
+              class="block w-full max-w-9 rounded-t-lg bg-paper transition-[height,opacity] duration-500"
               [style.height.%]="(day.value / top()) * 100"
               [style.min-height.px]="4"
-              [class.opacity-55]="shown() ? shown()!.date !== day.date : !last"
+              [class.opacity-50]="shown() ? shown()!.date !== day.date : !last"
             ></span>
           </li>
         }
@@ -35,7 +35,7 @@ import { formatDate, IsoDate } from '../core/dates/dates';
     </div>
     <ol class="mt-1.5 flex gap-2 text-center text-[0.8125rem] text-soft" aria-hidden="true">
       @for (day of days(); track day.date; let last = $last) {
-        <li class="flex-1" [class]="last ? 'font-bold !text-syahi' : ''">
+        <li class="flex-1" [class]="last ? 'font-semibold !text-syahi' : ''">
           {{ dayName(day.date) }}
         </li>
       }

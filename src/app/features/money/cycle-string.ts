@@ -17,11 +17,11 @@ const LABEL_PERCENT = 16;
     <div class="flex justify-between gap-4">
       <span
         ><span class="block text-soft">Payday</span
-        ><span class="text-xl font-[700]">{{ cycle().start | day }}</span></span
+        ><span class="font-display text-2xl">{{ cycle().start | day }}</span></span
       >
       <span class="text-right"
         ><span class="block text-soft">Next payday</span
-        ><span class="text-xl font-[700]">{{ nextPayday() | day }}</span></span
+        ><span class="font-display text-2xl">{{ nextPayday() | day }}</span></span
       >
     </div>
     <div class="relative mx-2 h-20 lg:h-28" aria-hidden="true">
@@ -34,7 +34,7 @@ const LABEL_PERCENT = 16;
           d="M0 0Q50 32 100 0"
           fill="none"
           stroke="var(--line)"
-          stroke-width="4"
+          stroke-width="3"
           stroke-linecap="round"
           vector-effect="non-scaling-stroke"
         />
@@ -49,7 +49,7 @@ const LABEL_PERCENT = 16;
           d="M0 0Q50 32 100 0"
           fill="none"
           stroke="var(--firozi-paper)"
-          stroke-width="4"
+          stroke-width="3"
           stroke-linecap="round"
           vector-effect="non-scaling-stroke"
         />
@@ -57,7 +57,7 @@ const LABEL_PERCENT = 16;
       @for (mark of marks(); track $index) {
         <span class="absolute" [style.left.%]="mark.left" [style.top.px]="mark.top">
           <span
-            class="absolute -left-2.5 -top-2.5 h-5 w-5 rotate-45 rounded-[3px] border-[3px] ring-2 ring-sheet"
+            class="absolute -left-2 -top-2 h-4 w-4 rotate-45 rounded-[3px] border-[3px] ring-2 ring-sheet"
             [class]="
               mark.due.paid
                 ? 'border-[var(--tota-paper)] bg-[var(--tota-paper)]'

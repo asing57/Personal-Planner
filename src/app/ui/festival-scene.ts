@@ -20,25 +20,16 @@ const WALL = 404;
 /** [left, foot, width, height, hue of the wall, roof] */
 type House = [number, number, number, number, number, 'tiles' | 'flat'];
 const HOUSES: House[] = [
-  [34, 352, 58, 44, 62, 'tiles'], [96, 346, 44, 60, 20, 'flat'], [150, 344, 62, 40, 200, 'tiles'],
-  [262, 352, 54, 52, 85, 'tiles'], [322, 354, 46, 38, 350, 'flat'],
-  [424, 356, 60, 46, 145, 'tiles'], [492, 352, 48, 62, 50, 'flat'], [548, 350, 56, 42, 25, 'tiles'],
-  [664, 346, 58, 50, 230, 'tiles'], [728, 344, 46, 40, 75, 'tiles'],
-  [846, 342, 62, 48, 15, 'tiles'], [914, 342, 46, 64, 95, 'flat'], [968, 344, 58, 42, 190, 'tiles'],
-  [1092, 352, 60, 50, 60, 'tiles'], [1158, 356, 48, 40, 340, 'flat'],
-  [1262, 364, 58, 54, 130, 'tiles'], [1326, 366, 50, 42, 30, 'tiles'],
-  [1430, 362, 60, 48, 80, 'tiles'], [1496, 356, 46, 62, 215, 'flat'],
+  [664, 346, 58, 46, 85, 'tiles'], [728, 344, 46, 36, 50, 'tiles'],
+  [914, 342, 46, 58, 95, 'flat'], [968, 344, 58, 40, 70, 'tiles'],
+  [1430, 362, 60, 46, 80, 'tiles'], [1496, 356, 46, 56, 60, 'flat'],
 ]; // prettier-ignore
 
 /** [x, foot, size, whether it is in bloom] */
 const TREES: [number, number, number, boolean][] = [
-  [18, 356, 1, false], [226, 352, 1.25, true], [246, 354, 0.9, false], [392, 360, 1.1, false],
-  [408, 362, 0.8, true], [628, 354, 1.3, true], [648, 356, 0.85, false], [798, 350, 1.1, false],
-  [824, 350, 0.95, true], [1048, 352, 1.3, false], [1072, 354, 0.95, true], [1226, 366, 1.2, true],
-  [1246, 368, 0.85, false], [1398, 372, 1.2, false], [1416, 372, 0.85, true], [1566, 362, 1.3, true],
-]; // prettier-ignore
-const PALMS: [number, number, number][] = [
-  [372, 358, 1], [784, 350, 0.9], [1208, 362, 1.05], [1590, 360, 0.95],
+  [246, 354, 1, false], [270, 356, 0.75, false], [628, 354, 1.25, false], [648, 356, 0.85, true],
+  [798, 350, 1.1, false], [1048, 352, 1.2, false], [1072, 354, 0.85, true], [1246, 368, 0.95, false],
+  [1398, 372, 1.15, false], [1566, 362, 1.2, false], [1590, 364, 0.8, true],
 ]; // prettier-ignore
 
 const STARS = Array.from({ length: 64 }, (_, i) => ({
@@ -67,7 +58,7 @@ let nextId = 0;
       <defs>
         <radialGradient [id]="uid + 'glow'">
           <stop offset="0" style="stop-color: var(--sun)" stop-opacity="0.95" />
-          <stop offset="0.3" style="stop-color: var(--sun)" stop-opacity="0.42" />
+          <stop offset="0.3" style="stop-color: var(--sun)" stop-opacity="0.3" />
           <stop offset="1" style="stop-color: var(--sun)" stop-opacity="0" />
         </radialGradient>
         <radialGradient [id]="uid + 'moon'">
@@ -117,39 +108,19 @@ let nextId = 0;
         }
       </g>
       <g class="sun">
-        <circle r="210" [attr.fill]="url('glow')" />
-        <circle r="38" fill="var(--sun)" />
+        <circle r="190" [attr.fill]="url('glow')" />
+        <circle r="32" fill="var(--sun)" />
       </g>
       <circle cx="1110" cy="74" r="120" [attr.fill]="url('moon')" />
       <path d="M1096 40a36 36 0 1 0 44 46a30 30 0 0 1-44-46Z" fill="var(--moon)" />
 
       <!-- Clouds with a lit top and a shaded floor -->
-      <g class="cloud slow" opacity="0.95">
-        <path
-          [attr.fill]="url('cloud')"
-          d="M612 178c-17 0-28-10-27-23s13-22 27-20c4-20 22-33 43-30c9-17 32-24 50-13c12 7 18 18 18 30c18-4 35 6 38 23c13-1 23 6 23 17s-10 16-24 16Z"
-        />
-      </g>
       <g class="cloud" opacity="0.85">
         <path
           [attr.fill]="url('cloud')"
           d="M1236 150c-13 0-21-8-20-17s10-16 21-14c3-16 18-25 34-22c8-13 27-17 40-8c9 6 13 14 13 23c14-3 26 5 28 17c10 0 17 5 17 12s-8 9-18 9Z"
         />
       </g>
-      <g class="cloud slow" opacity="0.7">
-        <path
-          [attr.fill]="url('cloud')"
-          d="M300 262c-11 0-18-6-17-14s9-14 18-12c3-13 15-21 29-18c7-11 22-14 33-7c8 5 11 12 11 19c12-2 22 4 24 14c8 0 14 4 14 10s-7 8-15 8Z"
-        />
-      </g>
-      <g class="cloud" opacity="0.6">
-        <path
-          [attr.fill]="url('cloud')"
-          transform="translate(-60 80)"
-          d="M884 92c-9 0-14-5-13-11s7-10 14-9c2-10 12-16 22-14c5-8 17-11 26-5c6 4 8 9 8 15c9-2 17 3 18 11c6 0 11 3 11 7s-5 6-12 6Z"
-        />
-      </g>
-
       <!-- Birds, far off -->
       <g
         class="cloud birds"
@@ -158,7 +129,10 @@ let nextId = 0;
         stroke-width="2"
         stroke-linecap="round"
       >
-        <path d="M690 232q8-8 13 0q6-8 14-1M724 216q6-6 10 0q5-6 11-1M744 238q5-5 8 0q4-5 9-1" />
+        <path
+          transform="translate(210 -20)"
+          d="M690 232q8-8 13 0q6-8 14-1M724 216q6-6 10 0q5-6 11-1M744 238q5-5 8 0q4-5 9-1"
+        />
       </g>
 
       <!-- Hills, each closer one deeper in colour -->
@@ -175,21 +149,6 @@ let nextId = 0;
         d="M0 350C140 326 300 350 460 352S720 328 900 334S1140 362 1290 366S1500 340 1600 356V480H0Z"
       />
 
-      @for (palm of palms; track $index) {
-        <g [attr.transform]="'translate(' + palm[0] + ' ' + palm[1] + ') scale(' + palm[2] + ')'">
-          <path
-            class="trunk"
-            d="M0 2C5 -24 3 -48 -3 -72"
-            fill="none"
-            stroke-width="4.500"
-            stroke-linecap="round"
-          />
-          <path
-            class="leaf"
-            d="M-3 -72C-14 -88 -30 -86 -38 -70C-26 -78 -14 -76 -3 -72C-20 -74 -32 -62 -32 -48C-24 -62 -12 -68 -3 -72C6 -90 24 -92 34 -78C20 -82 8 -78 -3 -72C14 -76 30 -66 32 -50C22 -64 10 -70 -3 -72C2 -60 2 -50 -4 -42C-8 -52 -8 -62 -3 -72Z"
-          />
-        </g>
-      }
       @for (tree of trees; track $index) {
         <g [attr.transform]="'translate(' + tree[0] + ' ' + tree[1] + ') scale(' + tree[2] + ')'">
           <path class="trunk" d="M0 4V-20" stroke-width="4" stroke-linecap="round" />
@@ -248,13 +207,6 @@ let nextId = 0;
         [attr.fill]="url('h4')"
         d="M0 398C220 362 430 384 640 380S980 352 1180 372S1460 396 1600 378V480H0Z"
       />
-      <!-- Terraced fields -->
-      <g class="field-line" fill="none" stroke-width="2.500" stroke-linecap="round">
-        <path
-          d="M20 412C200 380 420 398 620 394M60 428C240 398 440 414 600 410M740 388C900 368 1060 370 1200 386M1240 392C1380 402 1490 402 1580 394"
-        />
-      </g>
-
       <!-- The strings, then our terrace wall in front of them -->
       @for (kite of placed(); track kite.id) {
         <g class="string" [class.up]="kite.up" [style.transform]="kite.string">
@@ -269,11 +221,6 @@ let nextId = 0;
       }
       <path [attr.fill]="url('wall')" d="M-10 410H1610V490H-10Z" />
       <rect class="cap" x="-10" y="403" width="1620" height="10" rx="3" />
-      <g class="jali">
-        @for (x of jali; track x) {
-          <path [attr.d]="'M' + x + ' 431l11 13l-11 13l-11 -13Z'" />
-        }
-      </g>
       <!-- Lamps on a wire, lit after sunset -->
       <g fill="var(--lamp)">
         @for (x of lamps; track x) {
@@ -294,7 +241,7 @@ let nextId = 0;
           stroke-linecap="round"
         />
       </g>
-      <!-- Potted plants -->
+      <!-- A potted plant -->
       <g transform="translate(866 403)">
         <path
           class="leaf"
@@ -302,21 +249,6 @@ let nextId = 0;
         />
         <path class="pot" d="M-15 -20H17L12 1H-10Z" />
       </g>
-      <g transform="translate(66 403)">
-        <path
-          class="leaf"
-          d="M0 -18C-30 -14 -40 -32 -38 -44C-24 -44 -12 -36 -4 -26C-14 -46 -8 -62 0 -72C10 -60 12 -42 6 -26C14 -40 28 -46 42 -44C42 -28 26 -14 4 -16Z"
-        />
-        <g class="bloom-lit">
-          <circle cx="-26" cy="-36" r="6" />
-          <circle cx="0" cy="-58" r="7" />
-          <circle cx="29" cy="-37" r="6" />
-          <circle cx="-9" cy="-37" r="5" />
-          <circle cx="14" cy="-30" r="5" />
-        </g>
-        <path class="pot" d="M-19 -20H21L15 1H-13Z" />
-      </g>
-
       <!-- The kites -->
       @for (kite of placed(); track kite.id) {
         <g
@@ -412,14 +344,14 @@ let nextId = 0;
     .wall-top {
       stop-color: color-mix(
         in oklab,
-        oklch(0.95 0.025 78),
+        oklch(0.945 0.016 85),
         var(--light) calc(16% * var(--haze) * var(--haze))
       );
     }
     .wall-low {
       stop-color: color-mix(
         in oklab,
-        oklch(0.87 0.04 66),
+        oklch(0.9 0.022 78),
         var(--light) calc(17% * var(--haze) * var(--haze))
       );
     }
@@ -429,14 +361,6 @@ let nextId = 0;
         oklch(0.99 0.012 85),
         var(--light) calc(14% * var(--haze) * var(--haze))
       );
-    }
-    .jali {
-      fill: color-mix(
-        in oklab,
-        oklch(0.74 var(--bloom-c) var(--bloom-h)),
-        var(--light) calc(28% * var(--haze))
-      );
-      opacity: 0.6;
     }
     .leaf {
       fill: var(--deep-tree);
@@ -462,13 +386,13 @@ let nextId = 0;
       stroke: color-mix(in oklab, oklch(0.45 0.04 55), var(--light) calc(16% * var(--haze)));
     }
     .house {
-      fill: color-mix(in oklab, oklch(0.92 0.045 var(--hue)), var(--light) calc(24% * var(--haze)));
+      fill: color-mix(in oklab, oklch(0.94 0.022 var(--hue)), var(--light) calc(24% * var(--haze)));
     }
     .house-shade {
       fill: oklch(0.4 0.06 270 / 0.1);
     }
     .roof {
-      fill: color-mix(in oklab, oklch(0.63 0.12 36), var(--light) calc(22% * var(--haze)));
+      fill: color-mix(in oklab, oklch(0.68 0.065 40), var(--light) calc(22% * var(--haze)));
     }
     .tank {
       fill: color-mix(in oklab, oklch(0.4 0.03 250), var(--light) calc(20% * var(--haze)));
@@ -476,12 +400,8 @@ let nextId = 0;
     .pane {
       fill: var(--window);
     }
-    .field-line {
-      stroke: color-mix(in oklab, var(--deep-tree), oklch(0.93 0.07 calc(var(--land-h) - 30)) 48%);
-      opacity: 0.55;
-    }
     .pot {
-      fill: color-mix(in oklab, oklch(0.6 0.13 35), var(--light) calc(18% * var(--haze)));
+      fill: color-mix(in oklab, oklch(0.64 0.07 40), var(--light) calc(18% * var(--haze)));
     }
     .cat {
       fill: color-mix(in oklab, oklch(0.36 0.03 50), var(--light) calc(10% * var(--haze)));
@@ -538,9 +458,7 @@ export class FestivalScene {
   protected readonly uid = `scene${nextId++}-`;
   protected readonly houses = HOUSES;
   protected readonly trees = TREES;
-  protected readonly palms = PALMS;
   protected readonly stars = STARS;
-  protected readonly jali = Array.from({ length: 34 }, (_, i) => 22 + i * 48);
   protected readonly lamps = Array.from({ length: 17 }, (_, i) => 46 + i * 96);
   protected readonly url = (name: string): string => `url(#${this.uid}${name})`;
 

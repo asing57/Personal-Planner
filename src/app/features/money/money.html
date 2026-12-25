@@ -12,12 +12,12 @@
     </button>
   </app-page-head>
 
-  <div class="grid gap-5 lg:grid-cols-12">
+  <div class="grid gap-5 lg:grid-cols-12 lg:gap-6">
     <section aria-label="Salary cycle" class="card lg:col-span-12">
       <app-cycle-string [cycle]="cycle" [today]="store.today()" [bills]="store.billsThisCycle()" />
       @if (store.safe(); as safe) {
-        <div class="mt-6 border-t border-line pt-5">
-          <h2 class="mb-3">Where this pay goes</h2>
+        <div class="mt-6">
+          <h2 class="mb-4">Where this pay goes</h2>
           <app-pay-strip [sum]="safe" />
         </div>
       }
@@ -78,11 +78,11 @@
             <span>{{ row.category }}</span>
             <span aria-hidden="true">
               <span
-                class="block h-5 rounded-r bg-[var(--part-spent)]"
+                class="block h-2 rounded-full bg-[var(--part-spent)]"
                 [style.width.%]="(row.amount / largestCategory()) * 100"
               ></span>
             </span>
-            <span class="text-right font-[650]">{{ row.amount | money }}</span>
+            <span class="text-right font-medium">{{ row.amount | money }}</span>
           </li>
         } @empty {
           <li>No expenses logged in this cycle. Add one, such as “Spent 450 lunch”.</li>
@@ -117,11 +117,11 @@
         <span class="figure">{{ store.pay()!.plannedSavings | money }}</span>
         <span class="ml-2 text-soft">set aside</span>
       </p>
-      <ul class="mt-5 grid gap-4">
+      <ul class="mt-6 grid gap-6">
         @for (goal of savingGoals(); track goal.id) {
           <li>
             <div class="flex justify-between gap-4">
-              <span class="font-[650]">{{ goal.name }}</span>
+              <span class="font-medium">{{ goal.name }}</span>
               <span class="whitespace-nowrap">{{ goal.monthly | money }}</span>
             </div>
             <app-string-meter

@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/figtree/wght.css';
-@import '@fontsource-variable/bricolage-grotesque/standard.css';
+@import '@fontsource-variable/newsreader/opsz.css';
 
 /*
  * Design tokens. Names and reasons are in docs/DESIGN.md.
@@ -9,58 +9,61 @@
  */
 :root,
 [data-palette] {
-  --h: 165;
+  --h: 92;
   --c: 1;
-  --accent-h: 168;
-  --accent-c: 0.085;
+  --accent-h: 158;
+  --accent-c: 0.055;
   /* The landscape: hills, and what is in bloom on them. */
-  --land-h: 152;
-  --land-c: 0.075;
-  --bloom-h: 28;
-  --bloom-c: 0.15;
+  --land-h: 146;
+  --land-c: 0.05;
+  --bloom-h: 38;
+  --bloom-c: 0.075;
 }
 [data-palette='indigo'] {
   --h: 262;
+  --c: 0.6;
   --accent-h: 262;
-  --accent-c: 0.15;
+  --accent-c: 0.085;
   --land-h: 205;
-  --land-c: 0.055;
-  --bloom-h: 255;
-  --bloom-c: 0.12;
+  --land-c: 0.035;
+  --bloom-h: 262;
+  --bloom-c: 0.065;
 }
 [data-palette='jacaranda'] {
-  --h: 302;
+  --h: 310;
+  --c: 0.65;
   --accent-h: 302;
-  --accent-c: 0.14;
+  --accent-c: 0.08;
   --land-h: 160;
-  --land-c: 0.05;
+  --land-c: 0.032;
   --bloom-h: 302;
-  --bloom-c: 0.13;
+  --bloom-c: 0.075;
 }
 [data-palette='lotus'] {
-  --h: 356;
+  --h: 25;
+  --c: 0.75;
   --accent-h: 0;
-  --accent-c: 0.15;
-  --land-h: 172;
-  --land-c: 0.05;
-  --bloom-h: 356;
-  --bloom-c: 0.13;
+  --accent-c: 0.085;
+  --land-h: 165;
+  --land-c: 0.035;
+  --bloom-h: 0;
+  --bloom-c: 0.075;
 }
 [data-palette='marigold'] {
   --h: 82;
-  --c: 1.25;
-  --accent-h: 58;
-  --accent-c: 0.105;
-  --land-h: 118;
-  --land-c: 0.08;
-  --bloom-h: 66;
-  --bloom-c: 0.16;
+  --c: 1.7;
+  --accent-h: 68;
+  --accent-c: 0.07;
+  --land-h: 116;
+  --land-c: 0.055;
+  --bloom-h: 74;
+  --bloom-c: 0.095;
 }
 [data-palette='graphite'] {
   --h: 255;
-  --c: 0.3;
+  --c: 0.25;
   --accent-h: 255;
-  --accent-c: 0.02;
+  --accent-c: 0.018;
   --land-h: 235;
   --land-c: 0.016;
   --bloom-h: 235;
@@ -70,39 +73,39 @@
 :root,
 [data-palette] {
   --page: light-dark(
-    oklch(0.966 calc(0.012 * var(--c)) var(--h)),
-    oklch(0.185 calc(0.018 * var(--c)) var(--h))
+    oklch(0.962 calc(0.013 * var(--c)) var(--h)),
+    oklch(0.19 calc(0.005 * var(--c)) var(--h))
   );
   --sheet: light-dark(
-    oklch(0.996 calc(0.003 * var(--c)) var(--h)),
-    oklch(0.238 calc(0.022 * var(--c)) var(--h))
+    oklch(0.99 calc(0.006 * var(--c)) var(--h)),
+    oklch(0.235 calc(0.006 * var(--c)) var(--h))
   );
   --well: light-dark(
     oklch(0.957 calc(0.013 * var(--c)) var(--h)),
-    oklch(0.28 calc(0.024 * var(--c)) var(--h))
+    oklch(0.28 calc(0.012 * var(--c)) var(--h))
   );
   --syahi: light-dark(
-    oklch(0.27 calc(0.035 * var(--c)) var(--h)),
+    oklch(0.285 calc(0.018 * var(--c)) var(--h)),
     oklch(0.955 calc(0.01 * var(--c)) var(--h))
   );
   --syahi-soft: light-dark(
-    oklch(0.47 calc(0.03 * var(--c)) var(--h)),
+    oklch(0.49 calc(0.02 * var(--c)) var(--h)),
     oklch(0.77 calc(0.022 * var(--c)) var(--h))
   );
   --line: light-dark(
-    oklch(0.905 calc(0.018 * var(--c)) var(--h)),
-    oklch(0.345 calc(0.028 * var(--c)) var(--h))
+    oklch(0.912 calc(0.014 * var(--c)) var(--h)),
+    oklch(0.335 calc(0.014 * var(--c)) var(--h))
   );
   --control: light-dark(
-    oklch(0.6 calc(0.03 * var(--c)) var(--h)),
-    oklch(0.65 calc(0.03 * var(--c)) var(--h))
+    oklch(0.62 calc(0.022 * var(--c)) var(--h)),
+    oklch(0.63 calc(0.02 * var(--c)) var(--h))
   );
   --firozi: light-dark(
     oklch(0.45 var(--accent-c) var(--accent-h)),
     oklch(0.83 calc(var(--accent-c) * 0.75) var(--accent-h))
   );
   --firozi-wash: light-dark(
-    oklch(0.935 calc(var(--accent-c) * 0.32) var(--accent-h)),
+    oklch(0.94 calc(var(--accent-c) * 0.3) var(--accent-h)),
     oklch(0.325 calc(var(--accent-c) * 0.5) var(--accent-h))
   );
   --button: light-dark(
@@ -110,30 +113,33 @@
     oklch(0.84 calc(var(--accent-c) * 0.75) var(--accent-h))
   );
   --on-button: light-dark(#ffffff, oklch(0.2 0.03 var(--accent-h)));
-  --rani: light-dark(#b3154f, #ff9dbd);
-  --tota: light-dark(#1b7247, #6fd3a0);
+  --rani: light-dark(#a03a4c, #f0a6b4);
+  --tota: light-dark(#3b6b50, #93c9a8);
 
   /* Kite paper: solid colours for shapes, never for text. */
   --safed: #fdfaf2;
-  --haldi: #f7c234;
-  --rani-paper: light-dark(#d2325f, #e2668f);
-  --tota-paper: light-dark(#2f9a62, #58b483);
+  --haldi: #ecc56a;
+  --rani-paper: light-dark(#c56a78, #cf8391);
+  --tota-paper: light-dark(#5f9b7a, #79b090);
   --firozi-paper: light-dark(
     oklch(0.58 var(--accent-c) var(--accent-h)),
     oklch(0.7 var(--accent-c) var(--accent-h))
   );
 
   /* Four parts of one whole. Checked for colour-blind readers on both backgrounds. */
-  --part-bills: light-dark(#0086a8, #1b8fb8);
-  --part-savings: light-dark(#3ba768, #5db384);
-  --part-spent: light-dark(#b3154f, #d0487f);
-  --part-left: light-dark(#e0a100, #c98f0a);
+  --part-bills: light-dark(#3a74ad, #4a86c2);
+  --part-savings: light-dark(#4fa56f, #58b083);
+  --part-spent: light-dark(#ab4166, #c04a74);
+  --part-left: light-dark(#cc9530, #c08d2e);
 
-  --shadow: light-dark(oklch(0.35 0.05 var(--h) / 0.13), rgb(0 0 0 / 0.35));
-  --shadow-near: light-dark(oklch(0.35 0.05 var(--h) / 0.07), rgb(0 0 0 / 0.3));
+  --shadow: light-dark(oklch(0.4 0.03 var(--h) / 0.1), rgb(0 0 0 / 0.3));
+  --shadow-near: light-dark(oklch(0.4 0.03 var(--h) / 0.05), rgb(0 0 0 / 0.2));
 
   --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3L12.500 5.200'/%3E%3C/svg%3E");
-  --tick-bg: light-dark(#1b7247, #2f8a5b);
+  --tick-bg: light-dark(
+    oklch(0.5 var(--accent-c) var(--accent-h)),
+    oklch(0.55 var(--accent-c) var(--accent-h))
+  );
 }
 :root {
   color-scheme: light dark;
@@ -147,24 +153,24 @@
 
 /* One colour for one thing: a habit, a note, a section. Set --hue and use these. */
 .hued {
-  --paper: light-dark(oklch(0.7 0.145 var(--hue)), oklch(0.74 0.125 var(--hue)));
-  --paper-light: light-dark(oklch(0.83 0.095 var(--hue)), oklch(0.85 0.09 var(--hue)));
-  --tint: light-dark(oklch(0.948 0.032 var(--hue)), oklch(0.3 0.04 var(--hue)));
-  --tint-strong: light-dark(oklch(0.885 0.066 var(--hue)), oklch(0.385 0.068 var(--hue)));
-  --deep: light-dark(oklch(0.37 0.085 var(--hue)), oklch(0.93 0.04 var(--hue)));
+  --paper: light-dark(oklch(0.68 0.085 var(--hue)), oklch(0.74 0.075 var(--hue)));
+  --paper-light: light-dark(oklch(0.84 0.055 var(--hue)), oklch(0.84 0.05 var(--hue)));
+  --tint: light-dark(oklch(0.957 0.014 var(--hue)), oklch(0.29 0.02 var(--hue)));
+  --tint-strong: light-dark(oklch(0.872 0.045 var(--hue)), oklch(0.385 0.045 var(--hue)));
+  --deep: light-dark(oklch(0.36 0.05 var(--hue)), oklch(0.93 0.022 var(--hue)));
 }
 
 /*
  * The sky, and the light it throws on everything below it: --light is mixed into the land.
  */
 .sky {
-  --sky-a: oklch(0.79 0.085 236);
-  --sky-b: oklch(0.89 0.052 226);
-  --sky-c: oklch(0.965 0.03 100);
+  --sky-a: oklch(0.83 0.055 236);
+  --sky-b: oklch(0.905 0.034 226);
+  --sky-c: oklch(0.965 0.022 95);
   --light: oklch(0.95 0.03 210);
   --haze: 1;
   --on-sky: oklch(0.26 0.05 250);
-  --sun: oklch(0.93 0.13 95);
+  --sun: oklch(0.945 0.085 92);
   --sun-x: 1104px;
   --sun-y: 62px;
   --moon: transparent;
@@ -178,10 +184,10 @@
   color: var(--on-sky);
 }
 .sky[data-sky='morning'] {
-  --sky-a: oklch(0.85 0.055 238);
-  --sky-b: oklch(0.925 0.045 65);
-  --sky-c: oklch(0.91 0.085 72);
-  --light: oklch(0.9 0.08 65);
+  --sky-a: oklch(0.87 0.036 238);
+  --sky-b: oklch(0.935 0.028 65);
+  --sky-c: oklch(0.925 0.052 72);
+  --light: oklch(0.91 0.05 65);
   --sun: oklch(0.96 0.09 88);
   --sun-x: 1104px;
   --sun-y: 212px;
@@ -189,23 +195,23 @@
   --cloud-low: oklch(0.91 0.055 50);
 }
 .sky[data-sky='evening'] {
-  --sky-a: oklch(0.76 0.06 262);
-  --sky-b: oklch(0.84 0.085 38);
-  --sky-c: oklch(0.88 0.115 72);
-  --light: oklch(0.74 0.12 42);
+  --sky-a: oklch(0.79 0.04 270);
+  --sky-b: oklch(0.86 0.052 38);
+  --sky-c: oklch(0.89 0.07 70);
+  --light: oklch(0.76 0.075 42);
   --on-sky: oklch(0.23 0.05 285);
-  --sun: oklch(0.93 0.13 80);
+  --sun: oklch(0.94 0.09 80);
   --sun-x: 1104px;
   --sun-y: 222px;
   --cloud: oklch(0.94 0.045 50);
-  --cloud-low: oklch(0.82 0.09 28);
+  --cloud-low: oklch(0.85 0.055 28);
   --window: oklch(0.93 0.12 88);
   --lamp: oklch(0.95 0.12 90);
 }
 .sky[data-sky='night'] {
-  --sky-a: oklch(0.2 0.045 268);
-  --sky-b: oklch(0.29 0.06 262);
-  --sky-c: oklch(0.42 0.07 245);
+  --sky-a: oklch(0.23 0.03 268);
+  --sky-b: oklch(0.31 0.038 262);
+  --sky-c: oklch(0.42 0.042 245);
   --light: oklch(0.24 0.055 262);
   --haze: 2.1;
   --on-sky: oklch(0.975 0.01 250);
@@ -221,8 +227,7 @@
 
 @theme inline {
   --font-sans: 'Figtree Variable', 'Noto Sans', system-ui, sans-serif;
-  /* Figtree supplies the rupee sign, which the display face lacks. */
-  --font-display: 'Bricolage Grotesque Variable', 'Figtree Variable', sans-serif;
+  --font-display: 'Newsreader Variable', Georgia, serif;
   --color-page: var(--page);
   --color-sheet: var(--sheet);
   --color-well: var(--well);
@@ -258,23 +263,23 @@
   }
   h1 {
     font-family: var(--font-display);
-    font-size: clamp(1.875rem, 1.55rem + 1.3vw, 2.5rem);
-    font-weight: 650;
+    font-size: clamp(2.125rem, 1.75rem + 1.5vw, 2.875rem);
+    font-weight: 420;
     line-height: 1.08;
     letter-spacing: -0.022em;
     text-wrap: balance;
   }
   h2 {
     font-family: var(--font-display);
-    font-size: 1.3125rem;
-    font-weight: 620;
-    line-height: 1.25;
-    letter-spacing: -0.012em;
+    font-size: 1.5rem;
+    font-weight: 440;
+    line-height: 1.2;
+    letter-spacing: -0.014em;
   }
   h3 {
-    font-size: 1.0625rem;
-    font-weight: 650;
-    line-height: 1.35;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
   }
   button,
   select,
@@ -303,22 +308,12 @@
     background: var(--sheet);
     padding: 1.25rem;
     box-shadow:
-      0 1px 2px var(--shadow-near),
-      0 18px 36px -24px var(--shadow);
-  }
-  .chip-icon {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 0.875rem;
-    background: var(--tint-strong);
-    color: var(--deep);
+      0 1px 1px var(--shadow-near),
+      0 12px 32px -20px var(--shadow);
   }
   @media (min-width: 64rem) {
     .card {
-      padding: 1.5rem 1.625rem;
+      padding: 1.75rem 1.875rem;
     }
   }
 
@@ -328,9 +323,9 @@
     justify-content: center;
     gap: 0.5rem;
     min-height: 2.75rem;
-    padding: 0.4rem 1.2rem;
-    border-radius: 0.875rem;
-    font-weight: 620;
+    padding: 0.4rem 1.25rem;
+    border-radius: 999px;
+    font-weight: 600;
     background: var(--button);
     color: var(--on-button);
     transition:
@@ -350,16 +345,16 @@
     cursor: progress;
   }
   .btn-quiet {
-    background: var(--sheet);
+    background: transparent;
     color: var(--syahi);
-    box-shadow: inset 0 0 0 1.5px var(--line);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--control) 55%, transparent);
   }
   .btn-quiet:hover {
     filter: none;
-    box-shadow: inset 0 0 0 1.5px var(--control);
+    background: var(--firozi-wash);
   }
   .btn-danger {
-    background: light-dark(#b3154f, #ff8fb4);
+    background: light-dark(#a03a4c, #f0a6b4);
     color: light-dark(#ffffff, #10272f);
   }
   /* On the sky, in the colour of its text. */
@@ -370,7 +365,6 @@
   .btn-big {
     min-height: 3.25rem;
     padding: 0.5rem 1.6rem;
-    border-radius: 1rem;
     font-size: 1.0625rem;
   }
   .text-btn {
@@ -380,6 +374,7 @@
     color: var(--firozi);
     font-weight: 600;
     text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
     text-decoration-thickness: 1px;
     text-underline-offset: 0.2em;
   }
@@ -388,15 +383,15 @@
     align-items: center;
   }
   .text-btn:hover {
-    text-decoration-thickness: 2px;
+    text-decoration-color: currentColor;
   }
   .field {
     width: 100%;
     min-width: 0;
     min-height: 2.75rem;
     padding: 0.5rem 0.8rem;
-    border: 1.5px solid var(--control);
-    border-radius: 0.7rem;
+    border: 1px solid var(--control);
+    border-radius: 0.875rem;
     background: var(--sheet);
     color: var(--syahi);
   }
@@ -406,12 +401,12 @@
   }
   .check {
     flex: none;
-    width: 1.625rem;
-    height: 1.625rem;
+    width: 1.5rem;
+    height: 1.5rem;
     appearance: none;
-    border: 2px solid var(--control);
-    border-radius: 0.5rem;
-    background: var(--sheet) center / 1.15rem no-repeat;
+    border: 1.5px solid var(--control);
+    border-radius: 50%;
+    background: var(--sheet) center / 1.05rem no-repeat;
     transition: background-color 0.15s;
   }
   .check:checked {
@@ -459,8 +454,8 @@
     min-height: 2.75rem;
     min-width: 2.75rem;
     padding: 0.25rem 0.8rem;
-    border: 1.5px solid var(--line);
-    border-radius: 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: 0.875rem;
     background: var(--sheet);
   }
   .choice:hover {
@@ -477,17 +472,21 @@
   }
   /* A big number that is the point of its card. */
   .figure {
+    margin-top: 0.2rem;
     font-family: var(--font-display);
-    font-size: 2rem;
-    font-weight: 650;
+    font-size: 2.25rem;
+    font-weight: 420;
+    font-variant-numeric: lining-nums;
     line-height: 1.1;
     letter-spacing: -0.02em;
   }
   .amount {
     display: block;
+    margin-top: 0.6rem;
     font-family: var(--font-display);
     font-size: clamp(2.5rem, 2rem + 2vw, 3.5rem);
-    font-weight: 660;
+    font-weight: 420;
+    font-variant-numeric: lining-nums;
     line-height: 1.02;
     letter-spacing: -0.035em;
   }
@@ -495,6 +494,7 @@
   /* Phone and tablet: the bar at the bottom. */
   .tab {
     position: relative;
+    isolation: isolate;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -507,26 +507,27 @@
   }
   .tab-on {
     color: var(--firozi);
-    font-weight: 700;
+    font-weight: 650;
   }
   .tab-on::before {
     content: '';
     position: absolute;
-    top: -1px;
-    width: 2rem;
-    height: 3px;
-    border-radius: 0 0 3px 3px;
-    background: var(--firozi);
+    top: 0.4rem;
+    z-index: -1;
+    width: 3.25rem;
+    height: 2rem;
+    border-radius: 999px;
+    background: var(--firozi-wash);
   }
   /* Laptop: the list at the side. */
   .side-link {
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    min-height: 2.5rem;
+    min-height: 2.25rem;
     padding: 0 0.75rem;
-    border-radius: 0.8rem;
-    font-weight: 550;
+    border-radius: 0.75rem;
+    font-weight: 500;
     color: var(--syahi-soft);
     transition:
       background-color 0.18s,
@@ -540,7 +541,12 @@
   .side-on:hover {
     background: var(--firozi-wash);
     color: var(--firozi);
-    font-weight: 650;
+    font-weight: 600;
+  }
+  /* The menu folded to icons. Names stay for screen readers and as tooltips. */
+  .folded .side-link {
+    justify-content: center;
+    padding: 0;
   }
   .notice-btn {
     min-height: 2.75rem;

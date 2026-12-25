@@ -7,14 +7,14 @@
   "
 >
   @if (store.goals().length < most) {
-    <button type="button" class="btn btn-quiet" (click)="editor.open({ kind: 'goals', id: null })">
+    <button type="button" class="btn" (click)="editor.open({ kind: 'goals', id: null })">
       Add a goal
     </button>
   }
 </app-page-head>
 
 @if (store.goals().length) {
-  <div class="grid gap-5 lg:grid-cols-2">
+  <div class="grid gap-5 lg:grid-cols-2 lg:gap-6">
     @for (goal of store.goals(); track goal.id; let first = $first; let last = $last) {
       <article
         class="card"
@@ -25,7 +25,7 @@
       >
         <div>
           <div class="flex items-start justify-between gap-4">
-            <h2 [id]="goal.id" class="pt-2" style="overflow-wrap: anywhere">{{ goal.name }}</h2>
+            <h2 [id]="goal.id" class="pt-1.5" style="overflow-wrap: anywhere">{{ goal.name }}</h2>
             <app-edit [target]="{ kind: 'goals', id: goal.id }" [name]="goal.name" />
           </div>
           @if (goal.savings; as savings) {
@@ -45,7 +45,7 @@
           }
           @if (goal.habit; as habit) {
             @let count = store.habitCount(habit.habitId);
-            <p class="mt-2 text-lg font-[650]">
+            <p class="mt-2 text-lg">
               {{ store.habitName(habit.habitId) }} {{ count }} of {{ habit.target }}
             </p>
             <app-string-meter
@@ -57,9 +57,7 @@
             <p class="text-soft">Counts each time you tick the habit on Today</p>
           }
           @if (!goal.savings && !goal.habit && goal.steps.length) {
-            <p class="mt-2 text-lg font-[650]">
-              {{ stepsDone(goal) }} of {{ goal.steps.length }} steps done
-            </p>
+            <p class="mt-2 text-lg">{{ stepsDone(goal) }} of {{ goal.steps.length }} steps done</p>
             <app-string-meter class="my-2" [value]="stepsDone(goal)" [target]="goal.steps.length" />
           }
         </div>

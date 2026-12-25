@@ -23,43 +23,25 @@ import { PageHead } from '../../ui/page-head';
           (input)="query.set($any($event.target).value)"
         />
       </label>
-      <ul class="gap-4 sm:columns-2 xl:columns-3">
+      <ul class="gap-6 sm:columns-2 xl:columns-3">
         @for (note of notes(); track note.id) {
-          <li class="mb-4 break-inside-avoid">
+          <li class="mb-6 break-inside-avoid">
             <button
               type="button"
-              class="hued relative block w-full overflow-hidden rounded-3xl bg-tint p-5 pb-7 text-left text-deep transition-transform duration-200 hover:-translate-y-1"
+              class="hued block w-full rounded-[1.25rem] bg-tint-strong/55 p-5 text-left text-deep transition-colors hover:bg-tint-strong/80 lg:p-6"
               [style.--hue]="note.hue"
               [attr.aria-label]="'Edit ' + note.title"
               (click)="open(note.id)"
             >
               @if (note.pinned) {
-                <svg
-                  lucidePin
-                  size="19"
-                  class="float-right ml-2 mt-1 rotate-12"
-                  aria-hidden="true"
-                ></svg>
+                <svg lucidePin size="17" class="float-right ml-2 mt-1.5" aria-hidden="true"></svg>
               }
-              <span class="block font-display text-xl font-[640] leading-snug">{{
-                note.title
-              }}</span>
+              <span class="block font-display text-[1.375rem] leading-snug">{{ note.title }}</span>
               <span
                 class="mt-2 block whitespace-pre-line leading-relaxed"
                 style="overflow-wrap: anywhere"
                 >{{ note.text }}</span
               >
-              <!-- A folded corner -->
-              <span
-                class="absolute bottom-0 right-0 h-7 w-7 rounded-tl-xl bg-tint-strong"
-                style="clip-path: polygon(0 0, 100% 0, 0 100%)"
-                aria-hidden="true"
-              ></span>
-              <span
-                class="absolute bottom-0 right-0 h-7 w-7 bg-page"
-                style="clip-path: polygon(100% 0, 100% 100%, 0 100%)"
-                aria-hidden="true"
-              ></span>
             </button>
           </li>
         } @empty {

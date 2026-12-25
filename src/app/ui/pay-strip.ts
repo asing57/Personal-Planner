@@ -2,13 +2,13 @@ import { Component, computed, input } from '@angular/core';
 import { SafeToSpend } from '../core/money/safe-to-spend';
 import { MoneyPipe } from './pipes';
 
-/** Where this cycle's pay goes: one strip of kite paper, cut into four. */
+/** Where this cycle's pay goes: one strip, cut into four. */
 @Component({
   selector: 'app-pay-strip',
   imports: [MoneyPipe],
   host: { class: 'block' },
   template: `
-    <div class="flex h-6 gap-0.5 overflow-hidden rounded-md" aria-hidden="true">
+    <div class="flex h-3 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
       @for (part of parts(); track part.name) {
         @if (part.amount > 0) {
           <span
@@ -25,13 +25,10 @@ import { MoneyPipe } from './pipes';
       @for (part of parts(); track part.name) {
         <div>
           <dt class="flex items-center gap-2 text-[0.9375rem] text-soft">
-            <span
-              class="h-2.5 w-2.5 flex-none rotate-45 rounded-[2px]"
-              [style.background]="part.colour"
-            ></span
+            <span class="h-2.5 w-2.5 flex-none rounded-full" [style.background]="part.colour"></span
             >{{ part.name }}
           </dt>
-          <dd class="text-xl font-[700]">{{ part.amount | money }}</dd>
+          <dd class="mt-0.5 font-display text-2xl">{{ part.amount | money }}</dd>
         </div>
       }
     </dl>

@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { daysBetween, IsoDate } from '../../core/dates/dates';
 import { agoText, dueText, everyText } from '../../core/life/dates';
+import { LucidePencil } from '@lucide/angular';
 import { Editor } from '../../state/editor';
 import { LifeStore } from '../../state/life-store';
 import { PlannerStore } from '../../state/planner-store';
@@ -10,7 +11,7 @@ import { DayPipe } from '../../ui/pipes';
 
 @Component({
   selector: 'app-people',
-  imports: [Avatar, DayPipe, PageHead],
+  imports: [Avatar, DayPipe, LucidePencil, PageHead],
   template: `
     <app-page-head path="people" [memoryOnly]="true">
       <button type="button" class="btn" (click)="open(null)">Add a person</button>
@@ -18,71 +19,72 @@ import { DayPipe } from '../../ui/pipes';
     @if (life.people().length) {
       @if (next(); as person) {
         <section
-          class="hued relative isolate mb-5 flex flex-wrap items-center gap-x-6 gap-y-3 overflow-hidden rounded-3xl bg-tint p-6 text-deep lg:p-8"
+          class="hued relative isolate mb-6 flex flex-wrap items-center gap-x-6 gap-y-3 overflow-hidden rounded-3xl bg-tint p-6 text-deep lg:p-8"
           style="--hue: 8"
           aria-label="Next birthday"
         >
           <!-- Paper bunting -->
           <svg
             viewBox="0 0 400 60"
-            class="absolute right-0 top-0 -z-10 w-[24rem] max-w-[70%]"
+            class="absolute right-0 top-0 -z-10 w-[20rem] max-w-[60%]"
             aria-hidden="true"
           >
             <path
               d="M0 6Q100 44 200 16T400 20"
               fill="none"
               stroke="var(--paper)"
-              stroke-width="2"
+              stroke-width="1.500"
             />
             <g>
-              <path d="M36 17l26 6l-17 24Z" fill="oklch(0.8 0.12 82)" />
-              <path d="M92 27l27 -1l-14 26Z" fill="oklch(0.74 0.13 195)" />
-              <path d="M150 24l26 -7l-7 28Z" fill="oklch(0.74 0.14 300)" />
-              <path d="M210 15l27 -1l-13 26Z" fill="oklch(0.76 0.14 38)" />
-              <path d="M268 13l27 2l-15 25Z" fill="oklch(0.76 0.13 158)" />
-              <path d="M326 17l27 3l-16 24Z" fill="oklch(0.75 0.14 8)" />
+              <path d="M36 17l26 6l-17 24Z" fill="oklch(0.84 0.06 82)" />
+              <path d="M92 27l27 -1l-14 26Z" fill="oklch(0.78 0.05 195)" />
+              <path d="M150 24l26 -7l-7 28Z" fill="oklch(0.78 0.06 300)" />
+              <path d="M210 15l27 -1l-13 26Z" fill="oklch(0.8 0.065 38)" />
+              <path d="M268 13l27 2l-15 25Z" fill="oklch(0.8 0.055 158)" />
+              <path d="M326 17l27 3l-16 24Z" fill="oklch(0.79 0.06 8)" />
             </g>
           </svg>
-          <app-avatar class="!h-20 !w-20 [&_span]:!text-3xl" [name]="person.name" />
+          <app-avatar class="!h-16 !w-16 [&_span]:!text-3xl" [name]="person.name" />
           <div class="min-w-0 pt-4 sm:pt-0">
-            <h2 class="!text-3xl" style="overflow-wrap: anywhere">
+            <h2 class="!text-[2rem]" style="overflow-wrap: anywhere">
               {{ person.name }}’s birthday is {{ soon(person.nextBirthday!) }}
             </h2>
             <p class="mt-1 text-lg">{{ person.nextBirthday! | day: 'long' }}</p>
           </div>
         </section>
       }
-      <ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <ul class="grid gap-5 sm:grid-cols-2 lg:gap-6 xl:grid-cols-3">
         @for (person of life.people(); track person.id) {
           <li class="card flex flex-col gap-4">
             <div class="flex items-center gap-3.5">
-              <app-avatar class="!h-14 !w-14" [name]="person.name" />
+              <app-avatar class="!h-12 !w-12" [name]="person.name" />
               <div class="min-w-0 flex-1" style="overflow-wrap: anywhere">
                 <h2>{{ person.name }}</h2>
                 <p class="text-soft">{{ person.relation }}</p>
               </div>
               <button
                 type="button"
-                class="text-btn self-start"
+                class="-mr-3 grid h-11 w-11 flex-none place-items-center self-start rounded-full text-soft hover:bg-well hover:text-syahi"
+                title="Edit"
                 [attr.aria-label]="'Edit ' + person.name"
                 (click)="open(person.id)"
               >
-                Edit
+                <svg lucidePencil size="16" aria-hidden="true"></svg>
               </button>
             </div>
             <dl class="grid grid-cols-2 gap-3 text-[0.9375rem]">
               <div>
                 <dt class="text-soft">Birthday</dt>
-                <dd class="font-semibold">
+                <dd class="font-medium">
                   {{ person.nextBirthday ? (person.nextBirthday | day) : 'Not added' }}
                 </dd>
               </div>
               <div>
                 <dt class="text-soft">Last spoke</dt>
-                <dd class="font-semibold">{{ person.last ? ago(person.last) : 'Not noted' }}</dd>
+                <dd class="font-medium">{{ person.last ? ago(person.last) : 'Not noted' }}</dd>
               </div>
             </dl>
-            <div class="mt-auto flex items-center justify-between gap-3 border-t border-line pt-3">
+            <div class="mt-auto flex items-center justify-between gap-3">
               <span
                 class="text-[0.9375rem]"
                 [class]="late(person.callBy) ? 'font-semibold text-rani' : 'text-soft'"

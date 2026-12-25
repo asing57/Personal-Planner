@@ -32,21 +32,21 @@ const day = (date: IsoDate): string => formatDate(date, 'weekday');
     @let water = life.amount('water');
     @let sleep = life.amount('sleep');
     @let steps = life.amount('steps');
-    <div class="grid gap-4 lg:grid-cols-12 lg:gap-5">
+    <div class="grid gap-4 lg:grid-cols-12 lg:gap-6">
       <section
-        class="hued flex items-center gap-4 overflow-hidden rounded-3xl bg-tint p-5 text-deep sm:gap-7 sm:p-7 lg:col-span-5"
+        class="hued card flex items-center gap-5 text-deep sm:gap-8 lg:col-span-5"
         style="--hue: 232"
         aria-labelledby="water-title"
       >
         <!-- A steel tumbler that fills as you drink -->
-        <svg viewBox="0 0 140 190" class="h-44 flex-none sm:h-60" aria-hidden="true">
+        <svg viewBox="0 0 140 190" class="h-36 flex-none sm:h-56" aria-hidden="true">
           <defs>
             <clipPath id="tumbler">
               <path d="M20 20H120L108 172Q107 180 98 180H42Q33 180 32 172Z" />
             </clipPath>
           </defs>
           <g clip-path="url(#tumbler)">
-            <rect width="140" height="190" fill="var(--sheet)" opacity="0.75" />
+            <rect width="140" height="190" fill="var(--tint)" />
             <g class="water" [style.transform]="'translateY(' + (180 - fill(water) * 146) + 'px)'">
               <path
                 class="roll"
@@ -64,21 +64,21 @@ const day = (date: IsoDate): string => formatDate(date, 'weekday');
             d="M20 20H120L108 172Q107 180 98 180H42Q33 180 32 172Z"
             fill="none"
             stroke="var(--deep)"
-            stroke-width="4"
+            stroke-width="2"
             stroke-linejoin="round"
           />
-          <path d="M14 20H126" stroke="var(--deep)" stroke-width="6" stroke-linecap="round" />
+          <path d="M14 20H126" stroke="var(--deep)" stroke-width="3" stroke-linecap="round" />
           <path
             d="M38 40L46 150"
             stroke="#fff"
-            stroke-width="6"
+            stroke-width="4"
             stroke-linecap="round"
             opacity="0.55"
           />
         </svg>
         <div class="min-w-0 flex-1">
           <h2 id="water-title">Water</h2>
-          <p class="mt-1 font-display text-5xl font-[660] leading-none tracking-tight">
+          <p class="mt-1 font-display text-6xl font-[400] leading-none tracking-tight lining-nums">
             {{ water }}<span class="text-2xl"> of {{ targets.water }}</span>
           </p>
           <p class="mt-1.5">
@@ -88,7 +88,7 @@ const day = (date: IsoDate): string => formatDate(date, 'weekday');
                 : 'glasses, ' + (targets.water - water) + ' to go'
             }}
           </p>
-          <div class="mt-5 flex gap-2">
+          <div class="mt-5 flex flex-wrap gap-2">
             <button
               type="button"
               class="round"
@@ -170,15 +170,12 @@ const day = (date: IsoDate): string => formatDate(date, 'weekday');
         <ul class="rows mt-2">
           @for (item of life.workouts(); track item.id) {
             <li class="flex min-h-16 items-center gap-4 py-1.5">
-              <span
-                class="hued grid h-12 w-12 flex-none place-content-center rounded-2xl bg-tint text-center text-deep"
-                style="--hue: 38"
-              >
-                <span class="font-display text-lg font-bold leading-none">{{ item.minutes }}</span>
-                <span class="text-xs leading-tight">min</span>
+              <span class="w-12 flex-none text-center">
+                <span class="block font-display text-2xl leading-none">{{ item.minutes }}</span>
+                <span class="text-[0.8125rem] leading-tight text-soft">min</span>
               </span>
               <span class="min-w-0 flex-1 leading-snug" style="overflow-wrap: anywhere">
-                <span class="block font-[650]">{{ item.title }}</span>
+                <span class="block font-medium">{{ item.title }}</span>
                 <span class="text-[0.9375rem] text-soft">{{ ago(item.date) }}</span>
               </span>
               <app-edit
@@ -214,12 +211,12 @@ const day = (date: IsoDate): string => formatDate(date, 'weekday');
       align-items: center;
       justify-content: center;
       gap: 0.4rem;
-      min-width: 3rem;
-      min-height: 3rem;
-      border-radius: 1rem;
-      background: var(--sheet);
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+      border-radius: 999px;
+      background: var(--tint);
       color: var(--deep);
-      font-weight: 650;
+      font-weight: 600;
       transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.6, 1);
     }
     .round:active {
@@ -232,8 +229,7 @@ const day = (date: IsoDate): string => formatDate(date, 'weekday');
     .more {
       padding-inline: 1rem;
       white-space: nowrap;
-      background: var(--deep);
-      color: var(--tint);
+      background: var(--tint-strong);
     }
     .soft {
       background: var(--tint);

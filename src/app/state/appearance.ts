@@ -3,18 +3,19 @@ import { computed, Injectable, signal } from '@angular/core';
 export type Theme = 'device' | 'light' | 'dark';
 export type SkyPhase = 'morning' | 'day' | 'evening' | 'night';
 export const PALETTES = [
-  { id: 'monsoon', name: 'Monsoon', about: 'Fresh green after rain' },
-  { id: 'indigo', name: 'Indigo', about: 'Deep, calm blue' },
-  { id: 'jacaranda', name: 'Jacaranda', about: 'Violet trees in March' },
-  { id: 'lotus', name: 'Lotus', about: 'Soft pink on water green' },
+  { id: 'monsoon', name: 'Monsoon', about: 'Ivory and soft green' },
+  { id: 'indigo', name: 'Indigo', about: 'Quiet, dusty blue' },
+  { id: 'jacaranda', name: 'Jacaranda', about: 'Pale violet' },
+  { id: 'lotus', name: 'Lotus', about: 'Faded rose' },
   { id: 'marigold', name: 'Marigold', about: 'Warm gold and olive' },
-  { id: 'graphite', name: 'Graphite', about: 'Quiet grey, colourful kites' },
+  { id: 'graphite', name: 'Graphite', about: 'Plain grey' },
 ] as const;
 export type Palette = (typeof PALETTES)[number]['id'];
 
 const THEME_KEY = 'payday-theme';
 const PALETTE_KEY = 'planner-palette';
 const SKY_KEY = 'planner-sky';
+const MENU_KEY = 'planner-menu';
 const PHASES: readonly string[] = ['morning', 'day', 'evening', 'night'];
 
 /** The time of day in India decides the sky, wherever the person is. */
@@ -49,6 +50,8 @@ export class Appearance {
   readonly fixedSky = signal<SkyPhase | null>(
     (PHASES.find((phase) => phase === localStorage.getItem(SKY_KEY)) as SkyPhase) ?? null,
   );
+  /** The laptop menu folded to icons. */
+  readonly folded = signal(localStorage.getItem(MENU_KEY) === 'folded');
   private readonly hour = signal(indiaHour(new Date()));
   readonly phase = computed(() => phaseAt(this.hour()));
   readonly greeting = computed(() => {
@@ -79,6 +82,11 @@ export class Appearance {
     this.fixedSky.set(sky);
     if (sky) localStorage.setItem(SKY_KEY, sky);
     else localStorage.removeItem(SKY_KEY);
+  }
+
+  foldMenu(folded: boolean): void {
+    this.folded.set(folded);
+    localStorage.setItem(MENU_KEY, folded ? 'folded' : 'open');
   }
 
   private apply(): void {

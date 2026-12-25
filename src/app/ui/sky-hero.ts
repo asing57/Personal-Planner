@@ -13,7 +13,7 @@ import { FestivalScene, SceneKite } from './festival-scene';
   template: `
     <section
       class="sky relative isolate flex flex-col overflow-hidden rounded-[2rem]"
-      [class]="tall() ? 'lg:min-h-[min(42rem,calc(100dvh-7rem))]' : 'lg:min-h-96'"
+      [class]="tall() ? 'lg:min-h-[min(42rem,calc(100dvh-7rem))]' : 'lg:min-h-[22rem]'"
       [attr.aria-label]="label()"
       [attr.data-sky]="appearance.sky()"
     >
@@ -27,11 +27,11 @@ import { FestivalScene, SceneKite } from './festival-scene';
         <div
           role="radiogroup"
           aria-label="Sky"
-          class="absolute bottom-3 left-3 hidden sm:flex rounded-2xl bg-sheet/92 p-1 text-syahi shadow-sm sm:left-5 lg:bottom-4"
+          class="absolute bottom-3 left-3 hidden rounded-full bg-sheet/85 p-0.5 text-syahi sm:left-5 sm:flex lg:bottom-3"
         >
           @for (option of options; track option.label) {
             <label
-              class="grid h-11 w-11 place-items-center rounded-xl text-soft hover:text-syahi has-checked:bg-firozi-wash has-checked:text-firozi has-focus-visible:outline-3 has-focus-visible:outline-firozi"
+              class="grid h-11 w-11 place-items-center rounded-full text-soft hover:text-syahi has-checked:bg-firozi-wash has-checked:text-firozi has-focus-visible:outline-3 has-focus-visible:outline-firozi"
               [title]="option.label"
             >
               <input
@@ -42,7 +42,7 @@ import { FestivalScene, SceneKite } from './festival-scene';
                 [checked]="appearance.fixedSky() === option.value"
                 (change)="appearance.setSky(option.value)"
               />
-              <svg [lucideIcon]="option.icon" size="19" aria-hidden="true"></svg>
+              <svg [lucideIcon]="option.icon" size="18" aria-hidden="true"></svg>
             </label>
           }
         </div>

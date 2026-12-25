@@ -1,16 +1,21 @@
 import { Component, inject, input } from '@angular/core';
+import { LucidePencil } from '@lucide/angular';
 import { Editor, EditTarget } from '../state/editor';
 
+/** A quiet pencil. Its spoken name says what it edits. */
 @Component({
   selector: 'app-edit',
+  imports: [LucidePencil],
+  host: { class: '-mr-3 block flex-none' },
   template: `
     <button
       type="button"
-      class="text-btn text-[0.9375rem]"
+      class="grid h-11 w-11 place-items-center rounded-full text-soft transition-colors hover:bg-well hover:text-syahi"
+      title="Edit"
       [attr.aria-label]="'Edit ' + name()"
       (click)="editor.open(target())"
     >
-      Edit
+      <svg lucidePencil size="16" aria-hidden="true"></svg>
     </button>
   `,
 })

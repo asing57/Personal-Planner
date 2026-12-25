@@ -12,11 +12,11 @@ import { DayPipe } from '../../ui/pipes';
   imports: [DayPipe, MoodFace, MoodPicker, PageHead],
   template: `
     <app-page-head path="journal" />
-    <div class="grid items-start gap-4 lg:grid-cols-12 lg:gap-5">
+    <div class="grid items-start gap-4 lg:grid-cols-12 lg:gap-6">
       <section class="card lg:col-span-7" aria-labelledby="write-title">
         <h2 id="write-title">{{ store.today() | day: 'long' }}</h2>
         <textarea
-          class="field mb-5 mt-3 !text-lg !leading-relaxed"
+          class="field mb-5 mt-3 font-display !text-[1.375rem] !leading-snug"
           rows="4"
           maxlength="500"
           aria-label="About today"
@@ -52,11 +52,11 @@ import { DayPipe } from '../../ui/pipes';
             <li
               class="grid aspect-square place-items-center rounded-xl text-[0.9375rem]"
               [style.grid-column-start]="first ? offset() : null"
-              [class]="day.date === store.today() ? 'ring-2 ring-firozi' : ''"
+              [class]="day.date === store.today() ? 'ring-1 ring-firozi' : ''"
             >
               @if (day.entry?.mood; as mood) {
                 <app-mood-face
-                  class="h-4/5 w-4/5"
+                  class="h-[68%] w-[68%]"
                   [mood]="mood"
                   [title]="(day.date | day) + ': ' + mood"
                 />
@@ -76,13 +76,16 @@ import { DayPipe } from '../../ui/pipes';
           @for (entry of written(); track entry.date) {
             <li class="flex gap-4 py-3.5">
               @if (entry.mood) {
-                <app-mood-face class="h-10 w-10 flex-none" [mood]="entry.mood" />
+                <app-mood-face class="mt-0.5 h-8 w-8 flex-none" [mood]="entry.mood" />
               }
               <div class="min-w-0">
                 <p class="text-[0.9375rem] text-soft">
                   {{ entry.date | day: 'weekday' }}{{ entry.mood ? ', ' + entry.mood : '' }}
                 </p>
-                <p class="text-lg leading-relaxed" style="overflow-wrap: anywhere">
+                <p
+                  class="font-display text-[1.3125rem] leading-snug"
+                  style="overflow-wrap: anywhere"
+                >
                   {{ entry.text }}
                 </p>
               </div>

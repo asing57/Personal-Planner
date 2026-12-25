@@ -26,7 +26,7 @@ import { MoneyPipe, RelativePipe } from './pipes';
         }
       </span>
       @if (amount()) {
-        <span class="font-[650]">{{ item.bill.amount | money }}</span>
+        <span class="font-medium">{{ item.bill.amount | money }}</span>
       }
     </label>
     @if (editable()) {

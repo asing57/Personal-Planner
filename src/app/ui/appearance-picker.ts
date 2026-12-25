@@ -23,7 +23,7 @@ import { Appearance, PALETTES, SkyPhase, Theme } from '../state/appearance';
             />
             <svg viewBox="0 0 160 76" class="block w-full" aria-hidden="true">
               <rect width="160" height="76" fill="var(--firozi-wash)" />
-              <circle cx="122" cy="22" r="10" fill="#f7c234" />
+              <circle cx="122" cy="22" r="8" fill="var(--haldi)" />
               <path
                 d="M0 48C34 28 62 42 92 40S140 28 160 36V76H0Z"
                 style="fill: oklch(0.8 var(--land-c) var(--land-h))"

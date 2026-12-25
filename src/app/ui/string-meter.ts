@@ -15,7 +15,7 @@ import { Component, computed, input } from '@angular/core';
       <path
         d="M0 2Q50 14 100 2"
         stroke="var(--line)"
-        stroke-width="4"
+        stroke-width="3"
         vector-effect="non-scaling-stroke"
       />
     </svg>
@@ -30,12 +30,12 @@ import { Component, computed, input } from '@angular/core';
       <path
         d="M0 2Q50 14 100 2"
         [style.stroke]="colour()"
-        stroke-width="4"
+        stroke-width="3"
         vector-effect="non-scaling-stroke"
       />
     </svg>
     <span
-      class="absolute -ml-2 -mt-2 h-4 w-4 rotate-45 rounded-[3px] ring-2 ring-sheet"
+      class="absolute -ml-1.5 -mt-1.5 h-3 w-3 rotate-45 rounded-[3px] ring-2 ring-sheet"
       [style.background]="colour()"
       [style.left.%]="share()"
       [style.top.%]="top()"

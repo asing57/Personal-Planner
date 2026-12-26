@@ -6,7 +6,10 @@ export type EditTarget =
   /** Without an id, a new one is made. */
   | { kind: 'habits' | 'goals'; id: string | null }
   | { kind: 'pay' }
-  | { kind: 'life'; list: LifeKind; id: string | null };
+  | { kind: 'life'; list: LifeKind; id: string | null }
+  | { kind: 'holding'; id: string | null }
+  /** Money in or out of what is owned, if known already of which. */
+  | { kind: 'move'; holdingId: string | null };
 
 /** Which thing is open for editing. Any screen can open one; the shell shows the dialog. */
 @Injectable({ providedIn: 'root' })

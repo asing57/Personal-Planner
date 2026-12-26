@@ -33,6 +33,7 @@ import { Consent } from '../account/consent';
 import { Editors } from './editors';
 import { LifeEditor } from './life-editor';
 import { Search } from './search';
+import { WealthEditor } from './wealth-editor';
 
 const NOTICE_MS = 6000;
 /** Long enough to read, decide and reach the Undo button. */
@@ -64,6 +65,7 @@ const MAIN_TABS = ['today', 'week', 'habits', 'journal'].map(sectionAt);
     RouterOutlet,
     Search,
     Sheet,
+    WealthEditor,
   ],
   templateUrl: './shell.html',
   host: { '(document:keydown)': 'shortcut($event)' },

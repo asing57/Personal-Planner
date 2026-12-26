@@ -198,9 +198,7 @@
       <a routerLink="/privacy" class="text-btn">Privacy</a>
       <a routerLink="/terms" class="text-btn">Terms</a>
       @if (account.account(); as person) {
-        <span class="min-w-0 lg:ml-auto" style="overflow-wrap: anywhere"
-          >Signed in as {{ person.email }}</span
-        >
+        <span class="min-w-0" style="overflow-wrap: anywhere">Signed in as {{ person.email }}</span>
       }
     </footer>
   </div>
@@ -286,3 +284,4 @@
 <app-search [(open)]="searching" />
 <app-editors />
 <app-life-editor />
+<app-wealth-editor />

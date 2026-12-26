@@ -1,3 +1,5 @@
+import { BucketPlan } from '../../core/money/buckets';
+import { Holding, Move } from '../../core/money/holdings';
 import { LifeData, MealSlot } from '../life';
 import type { Row, Table } from './tables';
 
@@ -99,6 +101,58 @@ export const LIFE_TABLES: Table[] = [
         hue,
       })),
   },
+  {
+    name: 'holdings',
+    key: ['id'],
+    rows: ({ life }) =>
+      life.holdings.map((item) => ({
+        id: item.id,
+        name: item.name,
+        type: item.type,
+        provider: item.provider,
+        ending: item.ending,
+        value: item.value,
+        invested: item.invested,
+        rate: item.rate,
+        start_date: item.start,
+        matures_on: item.matures,
+        units: item.units,
+        unit_price: item.price,
+        notes: item.notes,
+        goal_id: item.goalId,
+        bucket: item.bucket,
+        closed: item.closed,
+        as_of: item.asOf,
+      })),
+  },
+  {
+    name: 'holding_moves',
+    key: ['id'],
+    rows: ({ life }) =>
+      life.moves.map(({ id, holdingId, kind, amount, date }) => ({
+        id,
+        holding_id: holdingId,
+        kind,
+        amount,
+        move_date: date,
+      })),
+    parent: { table: 'holdings', column: 'holding_id' },
+  },
+  {
+    name: 'bucket_plans',
+    key: ['user_id', 'plan'],
+    rows: ({ life }) =>
+      life.buckets.map(({ monthly, ...plan }) => ({
+        plan: 'main',
+        monthly_spending: monthly,
+        multiple: plan.multiple,
+        stage: plan.stage,
+        years: plan.years,
+        inflation: plan.inflation,
+        growth: plan.growth,
+        contribution: plan.contribution,
+      })),
+  },
 ];
 
 /** Turns the rows of these tables back into what the app uses. */
@@ -173,6 +227,57 @@ export function readLife(all: Record<string, Row[]>): LifeData {
       total,
       hue,
     })),
+    holdings: rows<
+      Omit<Holding, 'start' | 'matures' | 'price' | 'goalId' | 'asOf'> & {
+        start_date: string | null;
+        matures_on: string | null;
+        unit_price: number | null;
+        goal_id: string | null;
+        as_of: string;
+      }
+    >('holdings').map((row) => ({
+      id: row.id,
+      name: row.name,
+      type: row.type,
+      provider: row.provider,
+      ending: row.ending,
+      value: row.value,
+      invested: row.invested,
+      rate: row.rate,
+      start: row.start_date,
+      matures: row.matures_on,
+      units: row.units,
+      price: row.unit_price,
+      notes: row.notes,
+      goalId: row.goal_id,
+      bucket: row.bucket,
+      closed: row.closed,
+      asOf: row.as_of,
+    })),
+    moves: rows<{
+      id: string;
+      holding_id: string;
+      kind: Move['kind'];
+      amount: number;
+      move_date: string;
+    }>('holding_moves').map(({ id, holding_id, kind, amount, move_date }) => ({
+      id,
+      holdingId: holding_id,
+      kind,
+      amount,
+      date: move_date,
+    })),
+    buckets: rows<Omit<BucketPlan, 'monthly'> & { monthly_spending: number }>('bucket_plans').map(
+      (row) => ({
+        monthly: row.monthly_spending,
+        multiple: row.multiple,
+        stage: row.stage,
+        years: row.years,
+        inflation: row.inflation,
+        growth: row.growth,
+        contribution: row.contribution,
+      }),
+    ),
   };
 }
 

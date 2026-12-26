@@ -26,7 +26,7 @@ export const SECTIONS: readonly Section[] = [
   { path: 'notes', name: 'Notes', about: 'Anything worth keeping', icon: LucideStickyNote.icon, hue: 95 },
   { path: 'library', name: 'Library', about: 'Reading and watching', icon: LucideLibraryBig.icon, hue: 232 },
   { path: 'goals', name: 'Goals', about: 'Bigger things, in steps', icon: LucideTarget.icon, hue: 20 },
-  { path: 'money', name: 'Money', about: 'Bills and spending', icon: LucideWallet.icon, hue: 145 },
+  { path: 'money', name: 'Money', about: 'Bills, spending, savings', icon: LucideWallet.icon, hue: 145 },
 ]; // prettier-ignore
 
 export const sectionAt = (path: string): Section => SECTIONS.find((item) => item.path === path)!;

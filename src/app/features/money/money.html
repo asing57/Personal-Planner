@@ -1,6 +1,5 @@
 @if (store.cycle(); as cycle) {
-  <app-page-head
-    path="money"
+  <app-money-head
     [line]="
       store.daysLeft() +
       (store.daysLeft() === 1 ? ' day' : ' days') +
@@ -10,7 +9,7 @@
     <button type="button" class="btn btn-quiet" (click)="editor.open({ kind: 'pay' })">
       Change pay for this cycle
     </button>
-  </app-page-head>
+  </app-money-head>
 
   <div class="grid gap-5 lg:grid-cols-12 lg:gap-6">
     <section aria-label="Salary cycle" class="card lg:col-span-12">
@@ -146,7 +145,7 @@
     </section>
   </div>
 } @else {
-  <app-page-head path="money" />
+  <app-money-head />
   <div class="card max-w-2xl">
     <p class="mb-5 text-lg">
       Money needs your salary date and take-home pay. Then it can show each bill in order and what

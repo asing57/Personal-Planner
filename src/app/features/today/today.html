@@ -287,6 +287,14 @@
         </p>
         <a routerLink="/setup" class="text-btn">Set up money</a>
       }
+      @for (item of wealth.soon().slice(0, 2); track item.id) {
+        <a
+          routerLink="/money/own"
+          class="mt-1 flex min-h-11 items-center text-[0.9375rem] text-soft underline-offset-4 hover:underline"
+          style="overflow-wrap: anywhere"
+          >{{ item.name }} {{ maturing(item.matures) }}</a
+        >
+      }
     </section>
   </div>
 </div>

@@ -1,3 +1,4 @@
+import { emptyLife } from '../data/life';
 import { emptyData, PlannerData } from '../data/models';
 
 /** The last plan that was loaded or saved, kept in this browser so it can be read offline. */
@@ -18,7 +19,9 @@ export function readCopy(owner: string): PlannerData | null {
   try {
     const copy = JSON.parse(localStorage.getItem(KEY) ?? 'null');
     // A copy from an older version of the app may miss newer parts.
-    return copy?.owner === owner ? { ...emptyData(), ...copy.data } : null;
+    if (copy?.owner !== owner) return null;
+    const life = { ...emptyLife(), ...copy.data.life };
+    return { ...emptyData(), ...copy.data, life };
   } catch {
     return null;
   }

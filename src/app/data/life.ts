@@ -1,4 +1,6 @@
 import { IsoDate } from '../core/dates/dates';
+import { BucketPlan } from '../core/money/buckets';
+import { Holding, Move } from '../core/money/holdings';
 
 export const MEAL_SLOTS = ['Breakfast', 'Lunch', 'Snack', 'Dinner'] as const;
 export type MealSlot = (typeof MEAL_SLOTS)[number];
@@ -79,6 +81,10 @@ export interface LifeData {
   people: Person[];
   notes: Note[];
   shelf: ShelfItem[];
+  holdings: Holding[];
+  moves: Move[];
+  /** One plan, or none yet. */
+  buckets: BucketPlan[];
 }
 
 export const emptyLife = (): LifeData => ({
@@ -91,4 +97,7 @@ export const emptyLife = (): LifeData => ({
   people: [],
   notes: [],
   shelf: [],
+  holdings: [],
+  moves: [],
+  buckets: [],
 });

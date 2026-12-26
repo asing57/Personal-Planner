@@ -1,0 +1,374 @@
+<app-money-head line="Money for later, split by when you will need it" />
+
+@if (plan(); as plan) {
+  @let funds = wealth.funds();
+  <div class="grid gap-5 lg:grid-cols-12 lg:gap-6">
+    <section aria-labelledby="buckets-title" class="card lg:col-span-12">
+      <div class="flex flex-wrap items-start justify-between gap-x-8 gap-y-3">
+        <div>
+          <h2 id="buckets-title">{{ plan.multiple }} years of spending</h2>
+          <p class="mt-1">
+            <span class="figure" data-testid="buckets-have">{{ have() | money: 'short' }}</span>
+            <span class="ml-2 text-soft">of {{ goal() | money: 'short' }} set aside</span>
+          </p>
+        </div>
+        <fieldset class="flex flex-wrap gap-2">
+          <legend class="sr-only">Where are you now?</legend>
+          <label class="choice">
+            <input
+              type="radio"
+              name="stage"
+              class="sr-only"
+              [checked]="plan.stage === 'build'"
+              (change)="stage('build')"
+            />
+            Filling them
+          </label>
+          <label class="choice">
+            <input
+              type="radio"
+              name="stage"
+              class="sr-only"
+              [checked]="plan.stage === 'use'"
+              (change)="stage('use')"
+            />
+            Living from them
+          </label>
+        </fieldset>
+      </div>
+      <ol class="mt-7 grid grid-cols-2 gap-x-6 gap-y-9 lg:grid-cols-4">
+        @for (part of parts; track part.bucket; let i = $index) {
+          <li>
+            <app-bucket
+              class="h-28 w-28 sm:h-36 sm:w-36"
+              [number]="part.bucket"
+              [full]="targets()[i] ? funds[i] / targets()[i] : 0"
+            />
+            <h3 class="mt-3">{{ part.bucket }}. {{ part.name }}</h3>
+            <p class="text-[0.9375rem] text-soft">{{ part.when }}</p>
+            <p class="mt-2 font-display text-2xl">{{ funds[i] | money: 'short' }}</p>
+            <p class="text-[0.9375rem] text-soft">
+              of {{ targets()[i] | money: 'short' }}<br />Often kept in {{ part.kept }}
+            </p>
+          </li>
+        }
+      </ol>
+    </section>
+
+    <section aria-labelledby="next-title" class="card self-start lg:col-span-5">
+      <h2 id="next-title">
+        {{ plan.stage === 'build' ? 'What is left to fill' : 'How long it lasts' }}
+      </h2>
+      @if (plan.stage === 'build') {
+        <p class="figure mt-2">{{ gap() | money: 'short' }}</p>
+        <p class="text-soft">at today’s prices</p>
+        @if (sum(); as sum) {
+          <dl class="rows mt-4">
+            <div class="flex justify-between gap-4 py-2.5">
+              <dt>
+                Needed each month
+                <span class="block text-[0.9375rem] text-soft"
+                  >to be ready in {{ plan.years }} years</span
+                >
+              </dt>
+              <dd class="whitespace-nowrap font-[650]" data-testid="needed">
+                {{ sum.needed | money: 'short' }}
+              </dd>
+            </div>
+            <div class="flex justify-between gap-4 py-2.5">
+              <dt>
+                Goal by then
+                <span class="block text-[0.9375rem] text-soft"
+                  >with prices up {{ plan.inflation }}% a year</span
+                >
+              </dt>
+              <dd class="whitespace-nowrap font-[650]">{{ sum.target | money: 'short' }}</dd>
+            </div>
+            <div class="flex justify-between gap-4 py-2.5">
+              <dt>
+                Where you would be
+                <span class="block text-[0.9375rem] text-soft"
+                  >adding {{ plan.contribution | money }} a month, growing {{ plan.growth }}%</span
+                >
+              </dt>
+              <dd class="whitespace-nowrap font-[650]">{{ sum.reached | money: 'short' }}</dd>
+            </div>
+          </dl>
+        }
+      } @else {
+        <p class="figure mt-2">{{ covered() }} months</p>
+        <p class="text-soft">
+          of today’s spending in buckets 1 to 3, without growth or rising prices.
+        </p>
+        @if (spendFrom() >= 0) {
+          <p class="mt-4">
+            By this plan you spend from bucket {{ spendFrom() + 1 }} first. Check exit costs and tax
+            before you take money out.
+          </p>
+        }
+        @if (lowSafety()) {
+          <p class="mt-3 text-rani">
+            Bucket 1 holds less than one year of spending. The plan refills it from the others.
+          </p>
+        }
+        <button
+          type="button"
+          class="btn btn-quiet mt-4"
+          (click)="editor.open({ kind: 'move', holdingId: null })"
+        >
+          Note money in or out
+        </button>
+      }
+    </section>
+
+    <section aria-labelledby="assign-title" class="card lg:col-span-7">
+      <h2 id="assign-title">What goes in which bucket</h2>
+      <ul class="rows mt-2">
+        @for (item of free(); track item.id) {
+          <li
+            class="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 py-2.5 sm:grid-cols-[1fr_auto_13rem]"
+          >
+            <span class="min-w-0 leading-snug" style="overflow-wrap: anywhere">
+              <span class="block font-medium">{{ item.name }}</span>
+              <span class="text-[0.9375rem] text-soft">{{ item.type }}</span>
+            </span>
+            <span class="font-[650]">{{ item.value | money }}</span>
+            <select
+              class="field col-span-2 sm:col-span-1"
+              [attr.aria-label]="'Bucket for ' + item.name"
+              [disabled]="store.offline()"
+              (change)="put(item.id, $any($event.target).value)"
+            >
+              <option value="" [selected]="!item.bucket">No bucket</option>
+              @for (part of parts; track part.bucket) {
+                <option [value]="part.bucket" [selected]="item.bucket === part.bucket">
+                  {{ part.bucket }}. {{ part.name }}
+                </option>
+              }
+            </select>
+          </li>
+        } @empty {
+          <li class="py-3 text-soft">
+            Nothing to put in a bucket yet.
+            <button
+              type="button"
+              class="text-btn"
+              (click)="editor.open({ kind: 'holding', id: null })"
+            >
+              Add what I own
+            </button>
+          </li>
+        }
+      </ul>
+      @if (forGoals()) {
+        <p class="mt-3 text-soft">
+          {{ forGoals() | money }} is meant for your goals, so it is not counted here.
+        </p>
+      }
+    </section>
+
+    <details class="card min-w-0 lg:col-span-12">
+      <summary class="group flex min-h-11 items-center justify-between gap-4 hover:text-firozi">
+        <h2>Change the numbers</h2>
+        <svg
+          lucideChevronDown
+          size="20"
+          class="flex-none text-soft transition-transform [[open]>summary>&]:rotate-180"
+          aria-hidden="true"
+        ></svg>
+      </summary>
+      <ng-container [ngTemplateOutlet]="numbers" [ngTemplateOutletContext]="{ all: true }" />
+    </details>
+
+    <details class="card min-w-0 lg:col-span-12">
+      <summary class="group flex min-h-11 items-center justify-between gap-4 hover:text-firozi">
+        <h2>How would it have gone in the past?</h2>
+        <svg
+          lucideChevronDown
+          size="20"
+          class="flex-none text-soft transition-transform [[open]>summary>&]:rotate-180"
+          aria-hidden="true"
+        ></svg>
+      </summary>
+      <p class="mt-1 max-w-2xl text-soft">
+        Starts with full buckets and lives through real years of the Indian stock market. It spends
+        from bucket 1 for three years, bucket 2 for five and bucket 3 for five, and then fills them
+        again.
+      </p>
+      <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <app-number
+          label="Start in"
+          [value]="from()"
+          [min]="firstYear"
+          [max]="lastYear"
+          [whole]="true"
+          [plain]="true"
+          (changed)="setFrom($event)"
+        />
+        <app-number
+          label="For how many years"
+          [value]="length()"
+          [min]="1"
+          [max]="longest()"
+          [whole]="true"
+          (changed)="length.set($event)"
+        />
+        <app-number
+          label="Prices rise (% a year)"
+          [value]="prices()"
+          [max]="20"
+          (changed)="prices.set($event)"
+        />
+        <app-number
+          label="FDs and bonds earn (%)"
+          [value]="debt()"
+          [max]="15"
+          (changed)="debt.set($event)"
+        />
+      </div>
+      @if (past(); as past) {
+        <p class="mt-6 text-lg" data-testid="replay">
+          @if (past.short) {
+            The money would have run out, with {{ past.short | money: 'short' }} of spending not
+            covered.
+          } @else {
+            All spending would have been covered, {{ past.spent | money: 'short' }} in total, with
+            {{ past.left | money: 'short' }} left.
+          }
+        </p>
+        <details class="mt-1">
+          <summary class="text-btn inline-flex items-center">See each year</summary>
+          <div class="mt-1 overflow-x-auto" tabindex="0" role="region" aria-label="Each past year">
+            <table class="w-full min-w-md text-right">
+              <thead class="text-[0.9375rem] text-soft">
+                <tr>
+                  <th scope="col" class="py-2 text-left font-normal">Year</th>
+                  <th scope="col" class="py-2 font-normal">Spent</th>
+                  <th scope="col" class="py-2 font-normal">Left</th>
+                  <th scope="col" class="py-2 pl-6 text-left font-normal">What happened</th>
+                </tr>
+              </thead>
+              <tbody class="rows">
+                @for (row of past.rows; track row.year) {
+                  <tr>
+                    <th scope="row" class="py-2 text-left font-normal">{{ row.year }}</th>
+                    <td>{{ row.spent | money: 'short' }}</td>
+                    <td>{{ row.left | money: 'short' }}</td>
+                    <td class="pl-6 text-left text-soft">
+                      {{
+                        row.short
+                          ? 'Not enough money'
+                          : row.refilled
+                            ? 'Buckets filled again'
+                            : row.early
+                              ? 'Bucket 4 used early'
+                              : 'As planned'
+                      }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </details>
+      }
+      <p class="mt-3 max-w-2xl text-soft">
+        Bucket 4 follows the Nifty 50 with dividends, using rounded yearly figures from
+        {{ firstYear }} to {{ lastYear }}. Bucket 3 is half shares and half deposits. Tax, fees and
+        falls within a year are left out. The past does not say what comes next.
+      </p>
+    </details>
+
+    <p class="text-soft lg:col-span-12">
+      Four Buckets is one way to think about money for later. It is a calculation from your own
+      numbers, not investment advice, and it cannot promise an income.
+    </p>
+  </div>
+} @else {
+  <div class="grid gap-5 lg:grid-cols-12 lg:gap-6">
+    <div class="card lg:col-span-7">
+      <h2>One number to begin</h2>
+      <p class="mt-2 text-lg">
+        Say what your home spends in a month. Planora works out 25 years of it and splits it into
+        four buckets, from money you need soon to money that has time to grow.
+      </p>
+      <ng-container [ngTemplateOutlet]="numbers" [ngTemplateOutletContext]="{ all: false }" />
+    </div>
+    <div
+      class="grid grid-cols-4 items-end gap-3 px-2 lg:col-span-5 lg:grid-cols-2"
+      aria-hidden="true"
+    >
+      @for (part of parts; track part.bucket) {
+        <app-bucket
+          class="mx-auto w-full max-w-32"
+          [number]="part.bucket"
+          [full]="1 - $index * 0.22"
+        />
+      }
+    </div>
+  </div>
+}
+
+<ng-template #numbers let-all="all">
+  @let own = form();
+  <form class="mt-5 grid gap-5" novalidate (submit)="save($event)">
+    <div class="grid gap-4 sm:grid-cols-2" [class.lg:grid-cols-3]="all">
+      <app-number
+        label="Spent in a month (₹)"
+        [value]="own.monthly"
+        [max]="most"
+        [readOnly]="store.offline()"
+        (changed)="set({ monthly: $event })"
+      />
+      @if (all) {
+        <label class="grid gap-1.5 self-start font-semibold">
+          Goal
+          <select
+            class="field font-normal"
+            (change)="set({ multiple: $any($event.target).value === '30' ? 30 : 25 })"
+          >
+            <option value="25" [selected]="own.multiple === 25">25 years of spending</option>
+            <option value="30" [selected]="own.multiple === 30">30 years of spending</option>
+          </select>
+        </label>
+        <app-number
+          label="Years to fill them"
+          [value]="own.years"
+          [min]="1"
+          [max]="50"
+          [whole]="true"
+          (changed)="set({ years: $event })"
+        />
+        <app-number
+          label="Added each month (₹)"
+          [value]="own.contribution"
+          [max]="most"
+          (changed)="set({ contribution: $event })"
+        />
+        <app-number
+          label="Prices rise (% a year)"
+          [value]="own.inflation"
+          [max]="20"
+          (changed)="set({ inflation: $event })"
+        />
+        <app-number
+          label="Money grows (% a year)"
+          [value]="own.growth"
+          [max]="30"
+          (changed)="set({ growth: $event })"
+        />
+      }
+    </div>
+    @if (all) {
+      <p class="text-soft">The percentages are your own assumptions. Nobody can know them ahead.</p>
+    }
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+      <button class="btn">{{ all ? 'Save the numbers' : 'Show my buckets' }}</button>
+      @if (!all) {
+        <button type="button" class="text-btn" (click)="store.loadSample()">
+          Try with sample data
+        </button>
+      }
+    </div>
+  </form>
+</ng-template>

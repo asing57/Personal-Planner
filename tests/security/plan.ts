@@ -5,11 +5,11 @@ import { sampleData } from '../../src/app/data/sample/sample-data';
 /** The sample uses short ids. The database needs real ones. */
 function withRealIds(data: PlannerData): PlannerData {
   let text = JSON.stringify(data);
-  const { workouts, shopping, chores, renewals, people, notes, shelf } = data.life;
+  const { workouts, shopping, chores, renewals, people, notes, shelf, holdings, moves } = data.life;
   const ids = new Set(
     [
       ...[data.tasks, data.events, data.bills, data.expenses, data.habits, data.goals],
-      ...[workouts, shopping, chores, renewals, people, notes, shelf],
+      ...[workouts, shopping, chores, renewals, people, notes, shelf, holdings, moves],
     ]
       .flat()
       .map(({ id }) => id)

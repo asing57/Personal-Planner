@@ -22,6 +22,11 @@ import { Component } from '@angular/core';
           Your pay, bills, expenses and savings: to work out what is safe to spend. You type these
           in. We never connect to your bank.
         </li>
+        <li>
+          What you own, if you write it down: names, values, dates, money in and out, and your
+          four-bucket plan. It is there to show you totals and remind you of dates. Never write a
+          full account number. The last four digits are enough.
+        </li>
         <li>Your tasks, events, habits and goals: to show your day and your week.</li>
         <li>Your journal line and mood, if you write them: so you can look back.</li>
         <li>

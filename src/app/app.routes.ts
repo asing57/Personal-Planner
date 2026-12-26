@@ -95,6 +95,21 @@ export const routes: Routes = [
         loadComponent: () => import('./features/money/money').then((m) => m.Money),
       },
       {
+        path: 'money/own',
+        title: page('What I own'),
+        loadComponent: () => import('./features/money/own').then((m) => m.Own),
+      },
+      {
+        path: 'money/buckets',
+        title: page('Four Buckets'),
+        loadComponent: () => import('./features/money/buckets').then((m) => m.Buckets),
+      },
+      {
+        path: 'money/sip',
+        title: page('SIP calculator'),
+        loadComponent: () => import('./features/money/sip').then((m) => m.Sip),
+      },
+      {
         path: 'goals',
         title: page('Goals'),
         loadComponent: () => import('./features/goals/goals').then((m) => m.Goals),

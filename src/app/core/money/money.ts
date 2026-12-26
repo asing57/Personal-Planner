@@ -14,6 +14,21 @@ export function formatPaise(amount: Paise): string {
   return `${amount < 0 ? '−' : ''}₹${text}`;
 }
 
+const SHORT = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 });
+
+/** ₹36.5 lakh or ₹1.44 crore, for large sums that need no exact rupee. */
+export function formatShort(amount: Paise): string {
+  const whole = Math.round(Math.abs(amount) / 100);
+  const lakhs = Math.round(whole / 1000) / 100;
+  const text =
+    whole < 100_000
+      ? WHOLE.format(whole)
+      : lakhs < 100
+        ? `${SHORT.format(lakhs)} lakh`
+        : `${SHORT.format(whole / 10_000_000)} crore`;
+  return `${amount < 0 ? '−' : ''}₹${text}`;
+}
+
 /** Reads what a person types, such as "1,250" or "₹99.50". Returns null when it is not a positive amount. */
 export function parseRupees(text: string): Paise | null {
   const cleaned = text.replace(/[₹,\s]/g, '');

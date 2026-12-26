@@ -47,6 +47,17 @@
         @for (due of day.bills; track due.bill.id) {
           <app-bill-row [due]="due" />
         }
+        @for (item of day.matures; track item.id) {
+          <button
+            type="button"
+            class="block min-h-11 w-full py-1.5 text-left leading-snug hover:text-firozi"
+            [attr.aria-label]="'Open ' + item.name + ', which matures'"
+            (click)="editor.open({ kind: 'holding', id: item.id })"
+          >
+            {{ item.name }}
+            <span class="block text-[0.9375rem] text-soft">Matures, {{ item.value | money }}</span>
+          </button>
+        }
         @for (task of day.tasks; track task.id) {
           <app-task-row [task]="task" class="!gap-2" [compact]="true" />
         }
@@ -138,10 +149,21 @@
       @for (due of day.bills; track due.bill.id) {
         <app-bill-row [due]="due" />
       }
+      @for (item of day.matures; track item.id) {
+        <button
+          type="button"
+          class="block min-h-11 w-full py-1.5 text-left leading-snug hover:text-firozi"
+          [attr.aria-label]="'Open ' + item.name + ', which matures'"
+          (click)="editor.open({ kind: 'holding', id: item.id })"
+        >
+          {{ item.name }}
+          <span class="block text-[0.9375rem] text-soft">Matures, {{ item.value | money }}</span>
+        </button>
+      }
       @for (task of day.tasks; track task.id) {
         <app-task-row [task]="task" />
       }
-      @if (!day.events.length && !day.bills.length && !day.tasks.length) {
+      @if (!day.events.length && !day.bills.length && !day.matures.length && !day.tasks.length) {
         <p class="py-1.5 text-soft">Free</p>
       }
     </div>

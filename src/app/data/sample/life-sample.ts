@@ -1,4 +1,6 @@
 import { addDays, IsoDate, startOfWeek } from '../../core/dates/dates';
+import { Holding } from '../../core/money/holdings';
+import { rupees } from '../../core/money/money';
 import { LifeData, Meal, MEAL_SLOTS } from '../life';
 
 const WEEK_OF_MEALS = [
@@ -13,6 +15,22 @@ const WEEK_OF_MEALS = [
 const SLEEP = [425, 390, 455, 470, 405, 435, 450];
 const STEPS = [7420, 5210, 8930, 6640, 9120, 4380, 5140];
 const WATER = [7, 6, 8, 8, 5, 7, 5];
+
+const own = (
+  id: string,
+  type: Holding['type'],
+  name: string,
+  provider: string,
+  value: number,
+  invested: number | null,
+  asOf: IsoDate,
+  more: Partial<Holding> = {},
+): Holding => ({
+  id, type, name, provider, value: rupees(value), asOf,
+  invested: invested === null ? null : rupees(invested),
+  ending: '', rate: null, start: null, matures: null, units: null, price: null, notes: '',
+  goalId: null, bucket: null, closed: false, ...more,
+}); // prettier-ignore
 
 /** Made-up daily life, placed around today's date. */
 export function lifeSample(today: IsoDate): LifeData {
@@ -86,6 +104,26 @@ export function lifeSample(today: IsoDate): LifeData {
       { id: 'b6', title: 'A Year of Birds', by: 'Nature writing', kind: 'Book', place: 'Next', at: 0, total: 264, hue: 82 },
       { id: 'b7', title: 'Learning to Cook at Thirty', by: 'Memoir', kind: 'Book', place: 'Finished', at: 198, total: 198, hue: 8 },
       { id: 'b8', title: 'City of Terraces', by: 'Documentary', kind: 'Film', place: 'Finished', at: 1, total: 1, hue: 300 },
+    ], // prettier-ignore
+    holdings: [
+      own('own1', 'Fixed deposit', 'Rainy day deposit', 'A public bank', 50_000, 50_000, day(-6), { rate: 6.8, start: day(-353), matures: day(12), goalId: 'g1' }),
+      own('own2', 'Fixed deposit', 'Two-year deposit', 'A public bank', 214_000, 200_000, day(-20), { rate: 7.1, start: day(-360), matures: day(370), bucket: 1 }),
+      own('own3', 'Mutual fund', 'Index fund SIP', 'A fund house', 268_400, 216_000, day(-6), { units: 1342, price: 200, bucket: 4 }),
+      own('own4', 'Mutual fund', 'Balanced fund', 'A fund house', 91_500, 84_000, day(-6), { units: 750, price: 122, bucket: 3 }),
+      own('own5', 'Stocks', 'A few company shares', 'My broker', 47_250, 52_000, day(-6)),
+      own('own6', 'Gold', 'Coin from Amma', '', 78_000, null, day(-130), { units: 6, price: 13_000 }),
+      own('own7', 'PPF', 'PPF account', 'Post office', 186_000, 160_000, day(-40), { rate: 7.1, matures: day(3200), bucket: 2 }),
+      own('own8', 'EPF', 'EPF from work', '', 342_000, null, day(-40), { bucket: 4 }),
+      own('own9', 'Cash', 'Savings account', 'My bank', 64_000, 64_000, day(-2)),
+    ], // prettier-ignore
+    moves: [
+      { id: 'mv1', holdingId: 'own3', kind: 'Put in', amount: rupees(108_000), date: day(-700) },
+      { id: 'mv2', holdingId: 'own3', kind: 'Put in', amount: rupees(108_000), date: day(-330) },
+      { id: 'mv3', holdingId: 'own5', kind: 'Put in', amount: rupees(52_000), date: day(-420) },
+      { id: 'mv4', holdingId: 'own5', kind: 'Income', amount: rupees(640), date: day(-75) },
+    ],
+    buckets: [
+      { monthly: rupees(45_000), multiple: 25, stage: 'build', years: 20, inflation: 6, growth: 10, contribution: rupees(15_000) },
     ], // prettier-ignore
   };
 }

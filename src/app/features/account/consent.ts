@@ -91,6 +91,10 @@ export class Consent {
       why: 'To work out what is safe to spend. You type these in yourself.',
     },
     {
+      what: 'What you own and your plan for later',
+      why: 'To show totals and remind you of dates. Optional. Never write a full account number.',
+    },
+    {
       what: 'Tasks, events, habits and goals',
       why: 'To show your day and your week.',
     },

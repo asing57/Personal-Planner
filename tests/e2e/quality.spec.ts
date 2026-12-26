@@ -1,9 +1,10 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { openAt, PAGES, WIDTHS } from './helpers';
+import { MONEY, openAt, PAGES, WIDTHS } from './helpers';
 
 for (const { name, path } of [
   ...PAGES.map((page) => ({ name: page as string, path: `/${page}` })),
+  ...MONEY.map((part) => ({ name: `money-${part}`, path: `/money/${part}` })),
   ...['settings', 'setup', 'pricing', 'privacy', 'terms'].map((page) => ({
     name: page,
     path: `/${page}`,
@@ -64,10 +65,10 @@ for (const { name, path } of [
     });
   }
 
-  if (!PAGES.some((page) => page === name)) continue;
+  if (![...PAGES, 'money-own', 'money-buckets'].includes(name)) continue;
   test(`${name} has a useful empty state`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
-    await openAt(page, `/${name}?state=empty`);
+    await openAt(page, `${path}?state=empty`);
     await expect(page.getByRole('button', { name: 'Try with sample data' }).first()).toBeVisible();
     await page.screenshot({ path: `test-results/screens/${name}-empty.png`, fullPage: true });
   });
@@ -130,6 +131,8 @@ const dialogs = [
   { name: 'goal', path: '/goals', open: 'Edit Get stronger' },
   { name: 'task', path: '/today', open: 'Edit Book the car service' },
   { name: 'pay', path: '/money', open: 'Change pay for this cycle' },
+  { name: 'holding', path: '/money/own', open: 'Edit Two-year deposit' },
+  { name: 'move', path: '/money/own', open: 'Note one' },
   { name: 'workout', path: '/health', open: 'Add a workout' },
   { name: 'chore', path: '/home', open: 'Add a chore' },
   { name: 'renewal', path: '/home', open: 'Add a renewal' },
@@ -186,6 +189,29 @@ for (const { name, path, open } of dialogs) {
     });
   }
 }
+
+test('the folded parts of Money fit a phone and are accessible', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const path of ['/money/buckets', '/money/sip']) {
+    await openAt(page, path);
+    // Outer ones first, so the ones inside can be reached.
+    for (const summary of await page.locator('main summary').all()) await summary.click();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBe(0);
+    const result = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(result.violations.map(({ id, nodes }) => [id, nodes.map((node) => node.html)])).toEqual(
+      [],
+    );
+    await page.screenshot({
+      path: `test-results/screens/open${path.replaceAll('/', '-')}-360.png`,
+      fullPage: true,
+    });
+  }
+});
 
 test('the expense list fits a phone', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });

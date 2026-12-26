@@ -26,11 +26,7 @@ const read = (value: string): Paise | null => (/^\s*0*\s*$/.test(value) ? 0 : pa
   selector: 'app-editors',
   imports: [DraftFields, Sheet],
   template: `
-    <app-sheet
-      [heading]="heading()"
-      [open]="!!target() && target()!.kind !== 'life'"
-      (openChange)="$event || editor.close()"
-    >
+    <app-sheet [heading]="heading()" [open]="!!target()" (openChange)="$event || editor.close()">
       @switch (target()?.kind) {
         @case ('habits') {
           <form class="grid gap-5" novalidate (submit)="saveHabit($event)">
@@ -260,7 +256,13 @@ const read = (value: string): Paise | null => (/^\s*0*\s*$/.test(value) ? 0 : pa
 export class Editors {
   protected readonly editor = inject(Editor);
   protected readonly store = inject(PlannerStore);
-  protected readonly target = this.editor.target;
+  /** Daily life and what is owned have dialogs of their own. */
+  protected readonly target = computed(() => {
+    const target = this.editor.target();
+    if (target?.kind === 'life' || target?.kind === 'holding' || target?.kind === 'move')
+      return null;
+    return target;
+  });
   protected readonly days = DAYS;
   protected readonly moneyFields = [
     { key: 'target', label: 'Amount needed in ₹' },
@@ -274,7 +276,7 @@ export class Editors {
   });
   private readonly id = computed(() => {
     const target = this.target();
-    return target && target.kind !== 'life' && 'id' in target ? target.id : null;
+    return target && 'id' in target ? target.id : null;
   });
   protected readonly exists = computed(() => !!this.id());
   protected readonly heading = computed(() => {
@@ -282,7 +284,6 @@ export class Editors {
     if (kind === 'habits') return this.exists() ? 'Edit habit' : 'Add a habit';
     if (kind === 'goals') return this.exists() ? 'Edit goal' : 'Add a goal';
     if (kind === 'pay') return 'Pay for this cycle';
-    if (kind === 'life') return '';
     return {
       tasks: 'Edit task',
       events: 'Edit event',
@@ -458,7 +459,7 @@ export class Editors {
   protected remove(name: string): void {
     const target = this.target();
     const id = this.id();
-    if (!target || target.kind === 'pay' || target.kind === 'life' || !id) return;
+    if (!target || target.kind === 'pay' || !id) return;
     this.finish(() => this.store.remove(target.kind, id, name.trim() || 'this'));
   }
 

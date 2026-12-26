@@ -5,7 +5,10 @@ import { LifeData, MealSlot } from '../data/life';
 import { PlannerStore } from './planner-store';
 
 /** Lists of things with an id, which can be added, changed and removed in the same way. */
-export type LifeKind = Exclude<keyof LifeData, 'amounts' | 'meals'>;
+export type LifeKind = Exclude<
+  keyof LifeData,
+  'amounts' | 'meals' | 'holdings' | 'moves' | 'buckets'
+>;
 export type LifeItem<K extends LifeKind = LifeKind> = LifeData[K][number];
 
 export const TARGETS = { water: 8, steps: 8000, sleep: 450 };

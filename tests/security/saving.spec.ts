@@ -135,6 +135,47 @@ it('saves one glass of water, one meal and one note as three small changes', asy
   await save(after, before);
 });
 
+it('removing a goal keeps what was put aside for it, and undo links it again', async () => {
+  const before = await load();
+  const { goalId } = before.life.holdings.find((item) => item.goalId)!;
+  const holdings = before.life.holdings.map((item) =>
+    item.goalId === goalId ? { ...item, goalId: null } : item,
+  );
+  const after = {
+    ...before,
+    goals: before.goals.filter(({ id }) => id !== goalId),
+    life: { ...before.life, holdings },
+  };
+  await save(before, after);
+  expect(sorted(await load())).toEqual(sorted(after));
+  await save(after, before);
+  expect(sorted(await load())).toEqual(sorted(before));
+});
+
+it('removing a holding takes its history along in one step', async () => {
+  const before = await load();
+  const { holdingId } = before.life.moves[0];
+  const life = {
+    ...before.life,
+    holdings: before.life.holdings.filter(({ id }) => id !== holdingId),
+    moves: before.life.moves.filter((move) => move.holdingId !== holdingId),
+  };
+  const after = { ...before, life };
+  expect(stepsBetween(before, after)).toHaveLength(1);
+  await save(before, after);
+  expect(sorted(await load())).toEqual(sorted(after));
+  await save(after, before);
+});
+
+it('a changed four-bucket plan replaces the old one', async () => {
+  const before = await load();
+  const buckets = before.life.buckets.map((plan) => ({ ...plan, multiple: 30 as const }));
+  const after = { ...before, life: { ...before.life, buckets } };
+  await save(before, after);
+  expect((await load()).life.buckets).toEqual(buckets);
+  await save(after, before);
+});
+
 it('unticking a paid bill and clearing everything both work', async () => {
   const before = await load();
   const unpaid = { ...before, billPayments: before.billPayments.slice(1) };

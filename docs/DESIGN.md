@@ -16,6 +16,9 @@ kites stay our own, and the menu keeps its words.
 - **The menu floats** and can be folded to icons. It opens with words, and the choice is remembered.
 - Six themes stay: Monsoon, Indigo, Jacaranda, Lotus, Marigold, Graphite. Lightness is fixed, so contrast holds.
 
+- **Money has four parts** under one heading. The one bold thing there is the row of steel buckets, which fill with
+  the theme's colour. Totals, bars and the SIP curve stay quiet and use the colours of the money strip.
+
 Values are in `src/styles.css`. A browser test checks the contrast of every theme in light and dark.
 
 ## Third version (replaced)

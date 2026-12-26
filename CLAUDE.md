@@ -8,7 +8,7 @@ Money is one section among twelve, not the main one. Where `docs/SPEC.md` puts p
 
 ## Current phase
 
-**Redesign done on 25 Dec 2026 (branch `launch-ready`, pushed to `main`): whole-life sections, six themes, and a second pass that made it calm and minimal at the owner's request (`docs/DESIGN.md`, fourth version). The backend for the new sections is done too: ten new tables, applied to the test project and tested there. Google sign-in is switched on in the test project. The online version for friends is https://planora-in.netlify.app (test project, `npm run build:netlify`, see `docs/GO_LIVE.md`). The owner wants Netlify only, never pages.dev. Next: Razorpay. The code is public at github.com/asing57/Personal-Planner, so nothing private may be committed.**
+**Redesign done on 25 Dec 2026 (branch `launch-ready`, pushed to `main`): whole-life sections, six themes, and a second pass that made it calm and minimal at the owner's request (`docs/DESIGN.md`, fourth version). The backend for the new sections is done too: ten new tables, applied to the test project and tested there. On 26 Dec 2026 the owner's earlier app (holdings, Four Buckets, SIP calculator) was rebuilt inside Money. Google sign-in is switched on in the test project. The online version for friends is https://planora-in.netlify.app (test project, `npm run build:netlify`, see `docs/GO_LIVE.md`). The owner wants Netlify only, never pages.dev. Next: Razorpay. The code is public at github.com/asing57/Personal-Planner, so nothing private may be committed.**
 Update this section at the end of every phase.
 
 | Phase | Status |
@@ -108,6 +108,16 @@ Use `npx ng`, not the global `ng`, which is an older version (21).
 - Payment rules live in `supabase/functions/_shared/payments.ts`. Live Razorpay keys are refused there on purpose.
 - What a paid plan unlocks is the owner's decision. Nothing is locked now.
 - Browser tests use `tests/e2e/fake-supabase.ts`. It does not check rules; `tests/security` does.
+
+## What I own notes (26 Dec 2026)
+
+- Money has four parts: `/money`, `/money/own`, `/money/buckets`, `/money/sip`, joined by `ui/money-head.ts`. Rules are in `core/money/holdings.ts`, `buckets.ts` and `growth.ts`, with the earlier app's test figures.
+- `WealthStore` reads and changes `life.holdings`, `life.moves` and `life.buckets` through `PlannerStore.changeLife`. The dialogs are in `shell/wealth-editor.ts`, not in `editors.ts` or `life-editor.ts`.
+- A holding serves one goal or one bucket, never both. The value of holdings for a goal is added to its savings on screen and is not stored in the goal.
+- A missing cost is never guessed. Such holdings stay out of the gain, and the screen says how many.
+- Never say what to buy. The buckets are "one way to think", with the person's own assumptions.
+- Every amount on a screen goes through the `money` pipe, so "Hide amounts" can cover it.
+- Left out on purpose: broker connections, AI reports, Stripe, tags, activity log. For later: CSV import, daily fund prices (AMFI's file is free, but needs a server job because browsers may not read it).
 
 ## Whole-life redesign notes
 

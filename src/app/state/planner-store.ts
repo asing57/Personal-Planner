@@ -606,9 +606,20 @@ export class PlannerStore {
         .filter((goal) => goal.habit?.habitId === id)
         .map((goal) => [goal.id, goal.habit]),
     );
+    const linked = new Set(
+      before.life.holdings.filter(({ goalId }) => goalId === id).map((item) => item.id),
+    );
+    /** What was put aside for a removed goal stays, without the link. */
+    const relink = (life: LifeData, goalId: string | null): LifeData => ({
+      ...life,
+      holdings: life.holdings.map((item) =>
+        linked.has(item.id) && !item.bucket ? { ...item, goalId } : item,
+      ),
+    });
     this.edit(
       (data) => ({
         ...data,
+        ...(linked.size && { life: relink(data.life, null) }),
         [kind]: (data[kind] as { id: string }[]).filter((item) => item.id !== id),
         ...(payments.length && {
           billPayments: data.billPayments.filter(({ billId }) => billId !== id),
@@ -634,6 +645,7 @@ export class PlannerStore {
               ),
             }),
             ...(payments.length && { billPayments: [...data.billPayments, ...payments] }),
+            ...(linked.size && { life: relink(data.life, id) }),
             [kind]: restored,
           };
         }),

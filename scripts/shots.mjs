@@ -27,6 +27,10 @@ const shots = [
       [`${name}-360-dark`, `/${name}`, 360, 740, 21, 'dark'],
     ],
   ),
+  ...['own', 'buckets', 'sip'].flatMap((name) => [
+    [`money-${name}-1280-day`, `/money/${name}`, 1280, 800, 12, 'light'],
+    [`money-${name}-360-dark`, `/money/${name}`, 360, 740, 21, 'dark'],
+  ]),
   ['pricing-1280-day', '/pricing', 1280, 800, 12, 'light'],
 ];
 const wanted = shots.filter(([name]) => only.split(',').some((part) => name.includes(part)));

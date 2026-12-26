@@ -5,6 +5,7 @@ import { Findable, search } from '../../core/search/search';
 import { Editor, EditTarget } from '../../state/editor';
 import { LifeKind, LifeStore } from '../../state/life-store';
 import { PlannerStore } from '../../state/planner-store';
+import { WealthStore } from '../../state/wealth-store';
 import { MoneyPipe, RelativePipe } from '../../ui/pipes';
 import { Sheet } from '../../ui/sheet';
 
@@ -70,6 +71,7 @@ export class Search {
   protected readonly query = signal('');
   private readonly store = inject(PlannerStore);
   private readonly life = inject(LifeStore);
+  private readonly wealth = inject(WealthStore);
   private readonly router = inject(Router);
   private readonly editor = inject(Editor);
 
@@ -188,6 +190,16 @@ export class Search {
         go: 'meals',
         edit: list('shopping', id),
       })),
+      ...this.wealth.all().map(({ id, name, type, provider, value, closed }): Found => ({
+        kind: 'holding',
+        id,
+        title: name,
+        extra: `${type} ${provider}`,
+        label: closed ? `${type}, closed` : type,
+        amount: value,
+        go: 'money/own',
+        edit: { kind: 'holding', id },
+      })),
       ...life.shelf().map(({ id, title, by, kind }): Found => ({
         kind: 'shelf',
         id,
@@ -211,7 +223,7 @@ export class Search {
     this.open.set(false);
     const week = item.go === 'week' && item.date ? { week: startOfWeek(item.date) } : {};
     void this.router
-      .navigate(['/', item.go], { queryParams: week })
+      .navigate([`/${item.go}`], { queryParams: week })
       .then(() => item.edit && this.editor.open(item.edit));
   }
 }

@@ -28,7 +28,8 @@
             <h2 [id]="goal.id" class="pt-1.5" style="overflow-wrap: anywhere">{{ goal.name }}</h2>
             <app-edit [target]="{ kind: 'goals', id: goal.id }" [name]="goal.name" />
           </div>
-          @if (goal.savings; as savings) {
+          @let linked = wealth.forGoal(goal.id);
+          @if (savingsOf(goal); as savings) {
             <p class="mt-1">
               <span class="figure">{{ savings.saved | money }}</span>
               <span class="ml-2 text-soft">of {{ savings.target | money }} saved</span>
@@ -42,6 +43,13 @@
             <p class="text-soft">
               {{ savings.monthly | money }} each month{{ finishText(savings) }}
             </p>
+          }
+          @if (linked) {
+            <a
+              routerLink="/money/own"
+              class="flex min-h-11 items-center text-soft underline underline-offset-4 hover:text-firozi"
+              >{{ goal.savings ? 'Includes ' : '' }}{{ linked | money }} from what you own</a
+            >
           }
           @if (goal.habit; as habit) {
             @let count = store.habitCount(habit.habitId);

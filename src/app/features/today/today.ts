@@ -11,6 +11,7 @@ import { Editor } from '../../state/editor';
 import { LifeStore, TARGETS } from '../../state/life-store';
 import { MAX_HABITS } from '../../data/models';
 import { PlannerStore } from '../../state/planner-store';
+import { WealthStore } from '../../state/wealth-store';
 import { Avatar } from '../../ui/avatar';
 import { CardHead } from '../../ui/card-head';
 import { ChoreRow } from '../../ui/chore-row';
@@ -43,6 +44,7 @@ export class Today {
   protected readonly maxHabits = MAX_HABITS;
   protected readonly store = inject(PlannerStore);
   protected readonly life = inject(LifeStore);
+  protected readonly wealth = inject(WealthStore);
   protected readonly appearance = inject(Appearance);
   protected readonly editor = inject(Editor);
   protected readonly slots = MEAL_SLOTS;
@@ -128,6 +130,13 @@ export class Today {
   protected due(date: IsoDate): string {
     const text = dueText(date, this.store.today());
     return text.endsWith('late') ? text : `due ${text.toLowerCase()}`;
+  }
+
+  protected maturing(date: IsoDate): string {
+    const today = this.store.today();
+    return date < today
+      ? `matured ${agoText(date, today).toLowerCase()}`
+      : `matures ${dueText(date, today).toLowerCase()}`;
   }
 
   protected moveLeft(): void {

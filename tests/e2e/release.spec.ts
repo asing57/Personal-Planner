@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openAt, PAGES } from './helpers';
+import { MONEY, openAt, PAGES } from './helpers';
 
 test.describe('installed app', () => {
   test.use({ serviceWorkers: 'allow' });
@@ -51,8 +51,14 @@ test('no screen needs anything the security rules block', async ({ page }) => {
   const problems: string[] = [];
   page.on('console', (message) => message.type() === 'error' && problems.push(message.text()));
   page.on('pageerror', (error) => problems.push(error.message));
-  for (const path of ['/', ...PAGES.map((name) => `/${name}`), '/settings', '/setup', '/pricing'])
-    await openAt(page, path);
+  const screens = [
+    ...PAGES,
+    ...MONEY.map((part) => `money/${part}`),
+    'settings',
+    'setup',
+    'pricing',
+  ];
+  for (const path of ['/', ...screens.map((name) => `/${name}`)]) await openAt(page, path);
   expect(problems).toEqual([]);
 });
 

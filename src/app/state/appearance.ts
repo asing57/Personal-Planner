@@ -16,6 +16,7 @@ const THEME_KEY = 'payday-theme';
 const PALETTE_KEY = 'planner-palette';
 const SKY_KEY = 'planner-sky';
 const MENU_KEY = 'planner-menu';
+const PRIVATE_KEY = 'planner-private';
 const PHASES: readonly string[] = ['morning', 'day', 'evening', 'night'];
 
 /** The time of day in India decides the sky, wherever the person is. */
@@ -52,6 +53,8 @@ export class Appearance {
   );
   /** The laptop menu folded to icons. */
   readonly folded = signal(localStorage.getItem(MENU_KEY) === 'folded');
+  /** Amounts are covered, for when someone is looking over a shoulder. */
+  readonly private = signal(localStorage.getItem(PRIVATE_KEY) === 'yes');
   private readonly hour = signal(indiaHour(new Date()));
   readonly phase = computed(() => phaseAt(this.hour()));
   readonly greeting = computed(() => {
@@ -87,6 +90,12 @@ export class Appearance {
   foldMenu(folded: boolean): void {
     this.folded.set(folded);
     localStorage.setItem(MENU_KEY, folded ? 'folded' : 'open');
+  }
+
+  hideAmounts(hide: boolean): void {
+    this.private.set(hide);
+    if (hide) localStorage.setItem(PRIVATE_KEY, 'yes');
+    else localStorage.removeItem(PRIVATE_KEY);
   }
 
   private apply(): void {

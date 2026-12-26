@@ -18,6 +18,7 @@ export interface Ids {
   goal: string;
   step: string;
   bill: string;
+  holding: string;
 }
 
 export const newIds = (): Ids => ({
@@ -25,6 +26,7 @@ export const newIds = (): Ids => ({
   goal: crypto.randomUUID(),
   step: crypto.randomUUID(),
   bill: crypto.randomUUID(),
+  holding: crypto.randomUUID(),
 });
 
 const ALL = { insert: true, update: true, delete: true };
@@ -198,6 +200,39 @@ export const TABLES: TableCase[] = [
     name: 'library_items',
     row: () => ({ title: 'A book', kind: 'Book', place: 'Next', hue: 8 }),
     change: { title: 'Changed' },
+    owner: ALL,
+    key: 'id',
+  },
+  {
+    name: 'holdings',
+    row: (id) => ({
+      id: id.holding,
+      name: 'Index fund',
+      type: 'Mutual fund',
+      value: 100000,
+      goal_id: id.goal,
+      as_of: '2026-12-25',
+    }),
+    change: { value: 1 },
+    owner: ALL,
+    key: 'id',
+  },
+  {
+    name: 'holding_moves',
+    row: (id) => ({
+      holding_id: id.holding,
+      kind: 'Put in',
+      amount: 100000,
+      move_date: '2026-12-25',
+    }),
+    change: { amount: 1 },
+    owner: ALL,
+    key: 'id',
+  },
+  {
+    name: 'bucket_plans',
+    row: () => ({ monthly_spending: 4500000, years: 20, inflation: 6, growth: 10 }),
+    change: { monthly_spending: 1 },
     owner: ALL,
     key: 'id',
   },

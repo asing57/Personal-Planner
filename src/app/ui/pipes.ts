@@ -1,11 +1,17 @@
 import { inject, Pipe, PipeTransform } from '@angular/core';
 import { DateStyle, formatDate, formatTime, IsoDate, relativeDate } from '../core/dates/dates';
-import { formatPaise, Paise } from '../core/money/money';
+import { formatPaise, formatShort, Paise } from '../core/money/money';
+import { Appearance } from '../state/appearance';
 import { PlannerStore } from '../state/planner-store';
 
-@Pipe({ name: 'money' })
+/** Impure because amounts can be hidden and shown again while they stay the same. */
+@Pipe({ name: 'money', pure: false })
 export class MoneyPipe implements PipeTransform {
-  transform = (amount: Paise): string => formatPaise(amount);
+  private readonly appearance = inject(Appearance);
+  transform = (amount: Paise, style: 'full' | 'short' = 'full'): string => {
+    if (this.appearance.private()) return '₹ •••';
+    return style === 'short' ? formatShort(amount) : formatPaise(amount);
+  };
 }
 
 @Pipe({ name: 'day' })

@@ -2,7 +2,7 @@ import { Page } from '@playwright/test';
 
 export const SUPABASE = 'http://localhost:4399';
 export const USER = { id: '11111111-1111-1111-1111-111111111111', email: 'asha@example.com' };
-export const CONSENT = '2026-12-26-draft-4';
+export const CONSENT = '2026-12-26-draft-5';
 type Row = Record<string, unknown>;
 
 /**

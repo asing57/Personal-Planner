@@ -2,9 +2,11 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, Directive, effect, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { addDays, daysBetween, IsoDate, startOfWeek } from '../../core/dates/dates';
+import { Holding } from '../../core/money/holdings';
 import { PlannerEvent, Task } from '../../data/models';
 import { Editor } from '../../state/editor';
 import { BillDue, PlannerStore } from '../../state/planner-store';
+import { WealthStore } from '../../state/wealth-store';
 import { BillRow } from '../../ui/bill-row';
 import { EditButton } from '../../ui/edit-button';
 import { PageHead } from '../../ui/page-head';
@@ -20,6 +22,8 @@ interface WeekDay {
   isToday: boolean;
   tasks: Task[];
   bills: BillDue[];
+  /** Deposits and bonds that end on this day. */
+  matures: Holding[];
   events: PlannerEvent[];
   placed: PlacedEvent[];
 }
@@ -52,6 +56,7 @@ export class DayRow {
 export class Week {
   protected readonly store = inject(PlannerStore);
   protected readonly editor = inject(Editor);
+  private readonly wealth = inject(WealthStore);
   /** From the address: a Monday to open, and whether to start the review. */
   readonly week = input<IsoDate>();
   readonly review = input<string>();
@@ -83,6 +88,7 @@ export class Week {
         isToday: date === this.store.today(),
         tasks: this.store.tasks().filter((task) => task.date === date),
         bills: bills.filter((bill) => bill.dueDate === date),
+        matures: this.wealth.open().filter((item) => item.matures === date),
         events,
         placed: layOutDay(events),
       };
@@ -94,7 +100,9 @@ export class Week {
   );
   protected readonly listedDays = computed(() => this.days().slice(this.earlierDays().length));
   protected readonly isEmpty = computed(() =>
-    this.days().every((day) => !day.tasks.length && !day.bills.length && !day.events.length),
+    this.days().every(
+      (day) => ![day.tasks, day.bills, day.matures, day.events].some((list) => list.length),
+    ),
   );
 
   /** Shows 8 am to 8 pm, stretched when something falls outside. */

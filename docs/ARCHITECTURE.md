@@ -3,7 +3,7 @@
 Status: proposed, waiting for the product owner. Facts and versions checked on 25 Dec 2026.
 
 > Since 25 Dec 2026 the app is a whole-life planner called Planora. The new sections are
-> `PlannerData.life`, saved in ten tables of their own (`data/supabase/life-tables.ts`). See `CLAUDE.md`.
+> `PlannerData.life`, saved in ten tables of their own (`data/supabase/life-tables.ts`), and since 26 Dec 2026 three more for what a person owns. See `CLAUDE.md`.
 
 ## 1. The app in one picture
 

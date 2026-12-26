@@ -1,9 +1,11 @@
 import { IsoDate } from '../core/dates/dates';
+import { FoodChoices } from '../core/food/food';
+import { DayPlan, Slot, SLOTS } from '../core/life/day-plan';
 import { BucketPlan } from '../core/money/buckets';
 import { Holding, Move } from '../core/money/holdings';
 
-export const MEAL_SLOTS = ['Breakfast', 'Lunch', 'Snack', 'Dinner'] as const;
-export type MealSlot = (typeof MEAL_SLOTS)[number];
+export const MEAL_SLOTS = SLOTS;
+export type MealSlot = Slot;
 export const AISLES = ['Vegetables and fruit', 'Dairy', 'Kitchen', 'Household', 'Other'] as const;
 export const SHELF_KINDS = ['Book', 'Show', 'Film', 'Course', 'Podcast'] as const;
 export const SHELF_PLACES = ['Now', 'Next', 'Finished'] as const;
@@ -85,6 +87,10 @@ export interface LifeData {
   moves: Move[];
   /** One plan, or none yet. */
   buckets: BucketPlan[];
+  /** The usual day: one, or none yet. */
+  routine: DayPlan[];
+  /** What the person eats and leaves out: one, or none yet. */
+  food: FoodChoices[];
 }
 
 export const emptyLife = (): LifeData => ({
@@ -100,4 +106,6 @@ export const emptyLife = (): LifeData => ({
   holdings: [],
   moves: [],
   buckets: [],
+  routine: [],
+  food: [],
 });

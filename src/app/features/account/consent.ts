@@ -33,7 +33,7 @@ import { AccountStore } from '../../state/account-store';
         <h2 class="mt-6">What we do not do</h2>
         <p class="mt-1">
           We do not sell your data, show adverts, or connect to your bank. Your money, mood,
-          journal, health, notes and people never go into logs or usage counts.
+          journal, health, food choices, notes and people never go into logs or usage counts.
         </p>
         <h2 class="mt-6">Who can see it</h2>
         <p class="mt-1">
@@ -106,6 +106,14 @@ export class Consent {
     {
       what: 'Meals, shopping, chores, renewals, notes and library',
       why: 'To keep your daily life in one place.',
+    },
+    {
+      what: 'Your usual day: when you wake, sleep, work, exercise and eat',
+      why: 'To suggest meal times. Optional.',
+    },
+    {
+      what: 'What you eat and the foods you avoid',
+      why: 'To choose food ideas that suit you. Optional. An allergy is a health detail.',
     },
     {
       what: 'People you add: a name, birthday without the year, and when you last spoke',

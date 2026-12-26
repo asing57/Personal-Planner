@@ -1,6 +1,8 @@
 // Saves plans the way the app does, into the real tables, and reads them back.
 import type { PGlite } from '@electric-sql/pglite';
 import { beforeAll, expect, it } from 'vitest';
+import { AVOID } from '../../src/app/core/food/food';
+import { newDay } from '../../src/app/core/life/day-plan';
 import { emptyData, PlannerData } from '../../src/app/data/models';
 import {
   profileRow,
@@ -174,6 +176,32 @@ it('a changed four-bucket plan replaces the old one', async () => {
   await save(before, after);
   expect((await load()).life.buckets).toEqual(buckets);
   await save(after, before);
+});
+
+it('a changed day and changed food choices replace the old ones', async () => {
+  const before = await load();
+  const life = {
+    ...before.life,
+    routine: [{ ...newDay(), wake: 960, sleep: 480, cutOff: 6 }],
+    food: [{ diet: 'Vegan' as const, avoid: [...AVOID] }],
+  };
+  const after = { ...before, life };
+  await save(before, after);
+  const loaded = (await load()).life;
+  expect([loaded.routine, loaded.food]).toEqual([life.routine, life.food]);
+  // What was read back counts as saved, so nothing is sent again.
+  expect(stepsBetween(await load(), after)).toEqual([]);
+  await save(after, before);
+});
+
+it.each([
+  `insert into food_choices (avoid) values ('{Something}')`,
+  `insert into food_choices (avoid) values ('{Milk,null}')`,
+  `insert into food_choices (diet) values ('Other')`,
+  `insert into day_plans (wake, sleep) values (0, 1440)`,
+  `insert into day_plans (wake, sleep, work_start) values (0, 1000, 60)`,
+])('refuses %s', async (sql) => {
+  await expect(asMe(sql)).rejects.toThrow(/check constraint/);
 });
 
 it('unticking a paid bill and clearing everything both work', async () => {

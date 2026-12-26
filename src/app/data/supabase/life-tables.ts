@@ -1,3 +1,4 @@
+import { FoodChoices } from '../../core/food/food';
 import { BucketPlan } from '../../core/money/buckets';
 import { Holding, Move } from '../../core/money/holdings';
 import { LifeData, MealSlot } from '../life';
@@ -153,6 +154,29 @@ export const LIFE_TABLES: Table[] = [
         contribution: plan.contribution,
       })),
   },
+  {
+    name: 'day_plans',
+    key: ['user_id', 'plan'],
+    rows: ({ life }) =>
+      life.routine.map(({ wake, sleep, workStart, workEnd, workout, meals, cutOff }) => ({
+        plan: 'main',
+        wake,
+        sleep,
+        work_start: workStart,
+        work_end: workEnd,
+        workout,
+        breakfast: meals.Breakfast,
+        lunch: meals.Lunch,
+        snack: meals.Snack,
+        dinner: meals.Dinner,
+        cut_off: cutOff,
+      })),
+  },
+  {
+    name: 'food_choices',
+    key: ['user_id', 'plan'],
+    rows: ({ life }) => life.food.map(({ diet, avoid }) => ({ plan: 'main', diet, avoid })),
+  },
 ];
 
 /** Turns the rows of these tables back into what the app uses. */
@@ -278,8 +302,29 @@ export function readLife(all: Record<string, Row[]>): LifeData {
         contribution: row.contribution,
       }),
     ),
+    routine: rows<Record<(typeof TIMES)[number], number | null> & { wake: number; sleep: number }>(
+      'day_plans',
+    ).map((row) => ({
+      wake: row.wake,
+      sleep: row.sleep,
+      workStart: row.work_start,
+      workEnd: row.work_end,
+      workout: row.workout,
+      meals: {
+        Breakfast: row.breakfast,
+        Lunch: row.lunch,
+        Snack: row.snack,
+        Dinner: row.dinner,
+      },
+      cutOff: row.cut_off,
+    })),
+    food: rows<FoodChoices>('food_choices').map(({ diet, avoid }) => ({ diet, avoid })),
   };
 }
+
+const TIMES = [
+  'work_start', 'work_end', 'workout', 'breakfast', 'lunch', 'snack', 'dinner', 'cut_off',
+] as const; // prettier-ignore
 
 const of = ({ log_date, amount }: { log_date: string; amount: number }) => ({
   date: log_date,

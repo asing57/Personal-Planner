@@ -3,7 +3,7 @@ import { PATIENCE_MS } from './offline-copy';
 import { Account, AccountRepository } from '../data/account-repository';
 
 /** Change this whenever the notice changes, so that people are asked again. */
-export const CONSENT_VERSION = '2026-12-26-draft-5';
+export const CONSENT_VERSION = '2026-12-27-draft-6';
 
 /** Lets someone who already agreed open their plan without a connection. */
 const REMEMBERED_KEY = 'payday-account';

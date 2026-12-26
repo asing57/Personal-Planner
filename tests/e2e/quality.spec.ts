@@ -1,10 +1,11 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { MONEY, openAt, PAGES, WIDTHS } from './helpers';
+import { FOOD, MONEY, openAt, PAGES, WIDTHS } from './helpers';
 
 for (const { name, path } of [
   ...PAGES.map((page) => ({ name: page as string, path: `/${page}` })),
   ...MONEY.map((part) => ({ name: `money-${part}`, path: `/money/${part}` })),
+  ...FOOD.map((part) => ({ name: `meals-${part}`, path: `/meals/${part}` })),
   ...['settings', 'setup', 'pricing', 'privacy', 'terms'].map((page) => ({
     name: page,
     path: `/${page}`,
@@ -65,7 +66,8 @@ for (const { name, path } of [
     });
   }
 
-  if (![...PAGES, 'money-own', 'money-buckets'].includes(name)) continue;
+  if (![...PAGES, 'money-own', 'money-buckets', 'meals-ideas', 'meals-day'].includes(name))
+    continue;
   test(`${name} has a useful empty state`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await openAt(page, `${path}?state=empty`);

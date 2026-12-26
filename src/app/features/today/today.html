@@ -153,7 +153,12 @@
       <dl class="rows mt-1">
         @for (slot of slots; track slot) {
           <div class="grid grid-cols-[5.5rem_1fr] gap-3 py-2.5">
-            <dt class="text-soft">{{ slot }}</dt>
+            <dt class="text-soft">
+              {{ slot }}
+              @if (life.mealTimes(); as times) {
+                <span class="block text-[0.9375rem]">{{ times[slot] | time }}</span>
+              }
+            </dt>
             <dd class="font-medium" style="overflow-wrap: anywhere">
               @if (life.meal(store.today(), slot); as meal) {
                 {{ meal }}
@@ -163,7 +168,16 @@
             </dd>
           </div>
         }
+        @if (life.lastCoffee() !== null) {
+          <div class="grid grid-cols-[5.5rem_1fr] gap-3 py-2.5">
+            <dt class="text-soft">Tea, coffee</dt>
+            <dd class="font-medium">Last one by {{ life.lastCoffee()! | time }}</dd>
+          </div>
+        }
       </dl>
+      @if (!life.dayPlan() && !store.isEmpty()) {
+        <a routerLink="/meals/day" class="text-btn">Add meal times that fit your day</a>
+      }
     </section>
 
     <section aria-labelledby="home-title">

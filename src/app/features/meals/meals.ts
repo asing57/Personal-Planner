@@ -1,11 +1,13 @@
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { addDays, startOfWeek } from '../../core/dates/dates';
+import { aisleFor } from '../../core/life/shopping';
 import { AISLES, MEAL_SLOTS } from '../../data/life';
 import { LifeStore } from '../../state/life-store';
 import { PlannerStore } from '../../state/planner-store';
 import { EditButton } from '../../ui/edit-button';
-import { PageHead } from '../../ui/page-head';
-import { DayPipe } from '../../ui/pipes';
+import { MealsHead } from '../../ui/meals-head';
+import { DayPipe, TimePipe } from '../../ui/pipes';
+import { FillMenu } from './fill-menu';
 
 const LOOKS = [
   { slot: MEAL_SLOTS[0], hue: 82 },
@@ -16,12 +18,20 @@ const LOOKS = [
 
 @Component({
   selector: 'app-meals',
-  imports: [DayPipe, EditButton, PageHead],
+  imports: [DayPipe, EditButton, FillMenu, MealsHead, TimePipe],
   template: `
-    <app-page-head path="meals" line="What we eat, and what to buy" />
+    <app-meals-head line="What we eat, and what to buy" />
     <div class="grid items-start gap-4 lg:grid-cols-12 lg:gap-6">
       <section class="card lg:col-span-8" aria-labelledby="menu-title">
-        <h2 id="menu-title">This week’s menu</h2>
+        <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+          <h2 id="menu-title">{{ ahead() ? 'Next' : 'This' }} week’s menu</h2>
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <button type="button" class="text-btn" (click)="turn()">
+              {{ ahead() ? 'Back to this week' : 'Plan next week' }}
+            </button>
+            <app-fill-menu [days]="days()" />
+          </div>
+        </div>
         <div class="mt-3 grid grid-cols-7 gap-1 sm:gap-2" role="radiogroup" aria-label="Day">
           @for (date of days(); track date) {
             <label
@@ -53,7 +63,12 @@ const LOOKS = [
               class="hued grid gap-1 rounded-2xl bg-tint p-4 text-deep has-focus-visible:outline-3 has-focus-visible:outline-firozi"
               [style.--hue]="look.hue"
             >
-              <span class="text-[0.9375rem]">{{ look.slot }}</span>
+              <span class="flex justify-between gap-3 text-[0.9375rem]"
+                >{{ look.slot }}
+                @if (life.mealTimes(); as times) {
+                  <span>{{ times[look.slot] | time }}</span>
+                }
+              </span>
               <textarea
                 class="min-h-16 w-full resize-none bg-transparent font-display text-[1.375rem] leading-snug outline-none placeholder:font-sans placeholder:text-base placeholder:font-normal placeholder:text-deep/85"
                 rows="2"
@@ -67,7 +82,7 @@ const LOOKS = [
           }
         </div>
 
-        <h3 class="mb-1 mt-8">Dinners this week</h3>
+        <h3 class="mb-1 mt-8">Dinners {{ ahead() ? 'next' : 'this' }} week</h3>
         <ul class="rows">
           @for (date of days(); track date) {
             <li class="grid min-h-11 grid-cols-[6.5rem_1fr] items-center gap-3 py-1.5">
@@ -140,9 +155,13 @@ export class Meals {
   protected readonly store = inject(PlannerStore);
   protected readonly looks = LOOKS;
   protected readonly line = signal('');
-  protected readonly chosen = linkedSignal(() => this.store.today());
+  /** Looking at next week instead of this one. */
+  protected readonly ahead = signal(false);
+  protected readonly chosen = linkedSignal(() =>
+    this.ahead() ? addDays(startOfWeek(this.store.today()), 7) : this.store.today(),
+  );
   protected readonly days = computed(() => {
-    const monday = startOfWeek(this.store.today());
+    const monday = addDays(startOfWeek(this.store.today()), this.ahead() ? 7 : 0);
     return Array.from({ length: 7 }, (_, index) => addDays(monday, index));
   });
   protected readonly left = computed(() => this.life.shopping().filter(({ done }) => !done).length);
@@ -152,6 +171,10 @@ export class Meals {
       items: this.life.shopping().filter(({ aisle }) => aisle === name),
     })).filter(({ items }) => items.length),
   );
+
+  protected turn(): void {
+    this.ahead.update((ahead) => !ahead);
+  }
 
   protected tick(event: Event, id: string, done: boolean): void {
     if (this.store.offline()) event.preventDefault();
@@ -176,12 +199,3 @@ export class Meals {
     if (saved) this.line.set('');
   }
 }
-
-const WHERE: [RegExp, string][] = [
-  [/milk|curd|paneer|butter|cheese|cream|egg/, 'Dairy'],
-  [/onion|tomato|potato|spinach|banana|apple|fruit|vegetable|carrot|lemon|ginger|garlic|chill|coriander|mango|bean|gobi|cucumber/, 'Vegetables and fruit'],
-  [/dal|rice|atta|flour|oil|salt|sugar|masala|tea|coffee|bread|poha|oats|spice|noodle|biscuit/, 'Kitchen'],
-  [/soap|liquid|detergent|tissue|bulb|broom|cleaner|shampoo|toothpaste|bag/, 'Household'],
-]; // prettier-ignore
-const aisleFor = (title: string): string =>
-  WHERE.find(([words]) => words.test(title.toLowerCase()))?.[1] ?? 'Other';

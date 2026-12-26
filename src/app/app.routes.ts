@@ -65,6 +65,16 @@ export const routes: Routes = [
         loadComponent: () => import('./features/meals/meals').then((m) => m.Meals),
       },
       {
+        path: 'meals/ideas',
+        title: page('Food ideas'),
+        loadComponent: () => import('./features/meals/ideas').then((m) => m.Ideas),
+      },
+      {
+        path: 'meals/day',
+        title: page('My day'),
+        loadComponent: () => import('./features/meals/my-day').then((m) => m.MyDay),
+      },
+      {
         path: 'home',
         title: page('Home'),
         loadComponent: () => import('./features/home/home').then((m) => m.Home),

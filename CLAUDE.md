@@ -8,7 +8,7 @@ Money is one section among twelve, not the main one. Where `docs/SPEC.md` puts p
 
 ## Current phase
 
-**Redesign done on 25 Dec 2026 (branch `launch-ready`, pushed to `main`): whole-life sections, six themes, and a second pass that made it calm and minimal at the owner's request (`docs/DESIGN.md`, fourth version). The backend for the new sections is done too: ten new tables, applied to the test project and tested there. On 26 Dec 2026 the owner's earlier app (holdings, Four Buckets, SIP calculator) was rebuilt inside Money. Google sign-in is switched on in the test project. The online version for friends is https://planora-in.netlify.app (test project, `npm run build:netlify`, see `docs/GO_LIVE.md`). The owner wants Netlify only, never pages.dev. Next: Razorpay. The code is public at github.com/asing57/Personal-Planner, so nothing private may be committed.**
+**Redesign done on 25 Dec 2026 (branch `launch-ready`, pushed to `main`): whole-life sections, six themes, and a second pass that made it calm and minimal at the owner's request (`docs/DESIGN.md`, fourth version). The backend for the new sections is done too: ten new tables, applied to the test project and tested there. On 26 Dec 2026 the owner's earlier app (holdings, Four Buckets, SIP calculator) was rebuilt inside Money. On 27 Dec 2026 the useful parts of the owner's food project (TimingOS) were rebuilt inside Meals. Google sign-in is switched on in the test project. The online version for friends is https://planora-in.netlify.app (test project, `npm run build:netlify`, see `docs/GO_LIVE.md`). The owner wants Netlify only, never pages.dev. Next: Razorpay. The code is public at github.com/asing57/Personal-Planner, so nothing private may be committed.**
 Update this section at the end of every phase.
 
 | Phase | Status |
@@ -118,6 +118,16 @@ Use `npx ng`, not the global `ng`, which is an older version (21).
 - Never say what to buy. The buckets are "one way to think", with the person's own assumptions.
 - Every amount on a screen goes through the `money` pipe, so "Hide amounts" can cover it.
 - Left out on purpose: broker connections, AI reports, Stripe, tags, activity log. For later: CSV import, daily fund prices (AMFI's file is free, but needs a server job because browsers may not read it).
+
+## Food and day notes (27 Dec 2026)
+
+- Meals has three parts: `/meals`, `/meals/ideas`, `/meals/day`, joined by `ui/meals-head.ts`. Rules are in `core/food/food.ts` and `core/life/day-plan.ts`; the ideas are in `core/food/ideas.ts`.
+- Every idea has hand-written labels (`inside`), checked against its ingredients by `food.spec.ts`. When in doubt, add the label. Never say that an idea is safe for an allergy.
+- No scores and no health claims. The last tea or coffee is the person's own rule.
+- Times count from waking, so night shifts work. Only times the person chose are stored; the others are worked out.
+- `life.routine` and `life.food` hold one row or none (`day_plans`, `food_choices`). Choosing nothing stores nothing.
+- Left out on purpose: medical reports, coach, scores, push reminders.
+- `ideas.ts` must stay out of the shell and Today, so it loads only with Meals.
 
 ## Whole-life redesign notes
 

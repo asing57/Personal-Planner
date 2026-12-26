@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { MONEY, openAt, PAGES } from './helpers';
+import { FOOD, MONEY, openAt, PAGES } from './helpers';
 
 test.describe('installed app', () => {
   test.use({ serviceWorkers: 'allow' });
@@ -48,12 +48,14 @@ test('every page is sent with strict security headers', async ({ request }) => {
 });
 
 test('no screen needs anything the security rules block', async ({ page }) => {
+  test.slow(); // Opens every screen, one after the other.
   const problems: string[] = [];
   page.on('console', (message) => message.type() === 'error' && problems.push(message.text()));
   page.on('pageerror', (error) => problems.push(error.message));
   const screens = [
     ...PAGES,
     ...MONEY.map((part) => `money/${part}`),
+    ...FOOD.map((part) => `meals/${part}`),
     'settings',
     'setup',
     'pricing',

@@ -16,6 +16,8 @@ export const PAGES = [
 ] as const;
 /** The parts of Money beside its first screen. */
 export const MONEY = ['own', 'buckets', 'sip'] as const;
+/** The parts of Meals beside the menu. */
+export const FOOD = ['ideas', 'day'] as const;
 export const WIDTHS = [360, 768, 1024, 1280] as const;
 
 /** Opens a screen as if today were Friday 25 Dec 2026, 10 am in India. */

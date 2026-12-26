@@ -1,13 +1,13 @@
 import { Component, inject, input } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
 import { LucideEye, LucideEyeOff } from '@lucide/angular';
 import { Appearance } from '../state/appearance';
 import { PageHead } from './page-head';
+import { PartTabs } from './part-tabs';
 
 /** The top of every Money screen: one heading, and the parts of Money beside each other. */
 @Component({
   selector: 'app-money-head',
-  imports: [LucideEye, LucideEyeOff, PageHead, RouterLink, RouterLinkActive],
+  imports: [LucideEye, LucideEyeOff, PageHead, PartTabs],
   host: { class: 'block' },
   template: `
     <app-page-head path="money" [line]="line()" class="[&>div]:!pb-5">
@@ -26,21 +26,7 @@ import { PageHead } from './page-head';
         Hide amounts
       </button>
     </app-page-head>
-    <nav
-      aria-label="Parts of Money"
-      class="mb-6 grid grid-cols-2 gap-x-7 border-b border-line sm:flex sm:flex-wrap"
-    >
-      @for (tab of tabs; track tab.path) {
-        <a
-          [routerLink]="tab.path"
-          routerLinkActive="!border-firozi font-semibold !text-firozi"
-          [routerLinkActiveOptions]="{ exact: true }"
-          ariaCurrentWhenActive="page"
-          class="-mb-px flex min-h-11 items-center border-b-2 border-transparent text-soft hover:text-syahi"
-          >{{ tab.name }}</a
-        >
-      }
-    </nav>
+    <app-part-tabs of="Money" [tabs]="tabs" />
   `,
 })
 export class MoneyHead {

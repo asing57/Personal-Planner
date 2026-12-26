@@ -237,6 +237,20 @@ export const TABLES: TableCase[] = [
     key: 'id',
   },
   {
+    name: 'day_plans',
+    row: () => ({ wake: 420, sleep: 1380 }),
+    change: { wake: 400 },
+    owner: ALL,
+    key: 'id',
+  },
+  {
+    name: 'food_choices',
+    row: () => ({ diet: 'Vegan', avoid: ['Peanuts'] }),
+    change: { diet: 'Vegetarian' },
+    owner: ALL,
+    key: 'id',
+  },
+  {
     name: 'activity_days',
     row: () => ({ day: today() }),
     change: { day: '2026-01-01' },

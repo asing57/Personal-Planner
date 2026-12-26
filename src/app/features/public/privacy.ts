@@ -38,6 +38,14 @@ import { Component } from '@angular/core';
           one place. Please do not write passwords in notes.
         </li>
         <li>
+          Your usual day, if you write it down: when you wake, sleep, work, exercise and eat. It is
+          there to suggest meal times.
+        </li>
+        <li>
+          What you eat and the foods you avoid, if you choose them: to show food ideas that suit
+          you. An allergy is a health detail, so leave it out if you would rather not store it.
+        </li>
+        <li>
           The people you add: a name, who they are to you, a birthday without the year, and when you
           last spoke. It is there to remind you, and we never contact them.
         </li>
@@ -51,7 +59,7 @@ import { Component } from '@angular/core';
       <h2>What we do not do</h2>
       <p>
         We do not sell your data, show adverts, give investment advice, or put your money, mood,
-        journal, health, notes or people into logs or usage counts.
+        journal, health, food choices, notes or people into logs or usage counts.
       </p>
 
       <h2>Who can see it</h2>

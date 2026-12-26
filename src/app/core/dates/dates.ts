@@ -75,3 +75,16 @@ export function formatTime(minutes: number): string {
   const shown = hour % 12 || 12;
   return minute ? `${shown}:${String(minute).padStart(2, '0')} ${suffix}` : `${shown} ${suffix}`;
 }
+
+/** Minutes after midnight in India at the given moment. */
+export function minuteInIndia(now: Date): number {
+  const [hour, minute] = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  })
+    .format(now)
+    .split(':');
+  return Number(hour) * 60 + Number(minute);
+}

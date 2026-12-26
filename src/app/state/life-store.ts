@@ -1,13 +1,16 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { addDays, IsoDate } from '../core/dates/dates';
+import { anyFood, FoodChoices } from '../core/food/food';
+import { DayPlan, lastCoffee, mealTimes } from '../core/life/day-plan';
 import { dueAgain, nextBirthday } from '../core/life/dates';
-import { LifeData, MealSlot } from '../data/life';
+import { aisleFor } from '../core/life/shopping';
+import { LifeData, Meal, MealSlot, ShoppingItem } from '../data/life';
 import { PlannerStore } from './planner-store';
 
 /** Lists of things with an id, which can be added, changed and removed in the same way. */
 export type LifeKind = Exclude<
   keyof LifeData,
-  'amounts' | 'meals' | 'holdings' | 'moves' | 'buckets'
+  'amounts' | 'meals' | 'holdings' | 'moves' | 'buckets' | 'routine' | 'food'
 >;
 export type LifeItem<K extends LifeKind = LifeKind> = LifeData[K][number];
 
@@ -66,6 +69,18 @@ export class LifeStore {
       .sort((a, b) => a.callBy!.localeCompare(b.callBy!)),
   );
 
+  /** The usual day, when the person has written it down, and the meal times that fit it. */
+  readonly dayPlan = computed(() => this.data().routine[0] ?? null);
+  readonly mealTimes = computed(() => {
+    const plan = this.dayPlan();
+    return plan && mealTimes(plan);
+  });
+  readonly lastCoffee = computed(() => {
+    const plan = this.dayPlan();
+    return plan && lastCoffee(plan);
+  });
+  readonly food = computed(() => this.data().food[0] ?? anyFood());
+
   amount(key: string, date = this.planner.today()): number {
     return this.data().amounts.find((item) => item.key === key && item.date === date)?.value ?? 0;
   }
@@ -106,6 +121,80 @@ export class LifeStore {
         ...(trimmed ? [{ date, slot, text: trimmed }] : []),
       ],
     }));
+  }
+
+  saveDay(plan: DayPlan): boolean {
+    return this.edit((data) => ({ ...data, routine: [plan] }), 'Your day is saved');
+  }
+
+  clearDay(): void {
+    const before = this.data().routine;
+    this.edit(
+      (data) => ({ ...data, routine: [] }),
+      'Your day is removed',
+      () => this.edit((data) => ({ ...data, routine: before })),
+    );
+  }
+
+  saveFood(food: FoodChoices): boolean {
+    // Nothing chosen is nothing stored.
+    const none = food.diet === 'Anything' && !food.avoid.length;
+    return this.edit((data) => ({ ...data, food: none ? [] : [food] }));
+  }
+
+  /** Puts meals on the menu, and what they need on the shopping list, as one step with one undo. */
+  addToMenu(meals: Meal[], buy: string[], message: string): boolean {
+    const at = ({ date, slot }: Meal) => `${date} ${slot}`;
+    const places = new Set(meals.map(at));
+    const replaced = this.data().meals.filter((meal) => places.has(at(meal)));
+    const items = this.newItems(buy);
+    const ids = new Set(items.map(({ id }) => id));
+    return this.edit(
+      (data) => ({
+        ...data,
+        meals: [...data.meals.filter((meal) => !places.has(at(meal))), ...meals],
+        shopping: [...data.shopping, ...items],
+      }),
+      message,
+      () =>
+        this.edit((data) => ({
+          ...data,
+          meals: [...data.meals.filter((meal) => !places.has(at(meal))), ...replaced],
+          shopping: data.shopping.filter(({ id }) => !ids.has(id)),
+        })),
+    );
+  }
+
+  /** Things already on the list and not bought yet are not written twice. */
+  addToShopping(titles: string[]): boolean {
+    const items = this.newItems(titles);
+    const ids = new Set(items.map(({ id }) => id));
+    if (!items.length) {
+      this.planner.notice.set({ text: 'All of it is on your shopping list already' });
+      return true;
+    }
+    return this.edit(
+      (data) => ({ ...data, shopping: [...data.shopping, ...items] }),
+      `${items.length} ${items.length === 1 ? 'thing' : 'things'} added to your shopping list`,
+      () =>
+        this.edit((data) => ({
+          ...data,
+          shopping: data.shopping.filter(({ id }) => !ids.has(id)),
+        })),
+    );
+  }
+
+  private newItems(titles: string[]): ShoppingItem[] {
+    // "Tomatoes, 1 kg" counts as tomatoes.
+    const name = (title: string) => title.split(',')[0].trim().toLowerCase();
+    const have = new Set(
+      this.data()
+        .shopping.filter(({ done }) => !done)
+        .map(({ title }) => name(title)),
+    );
+    return [...new Set(titles)]
+      .filter((title) => !have.has(name(title)))
+      .map((title) => ({ id: crypto.randomUUID(), title, aisle: aisleFor(title), done: false }));
   }
 
   find<K extends LifeKind>(kind: K, id: string): LifeItem<K> | undefined {

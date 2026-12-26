@@ -125,5 +125,17 @@ export function lifeSample(today: IsoDate): LifeData {
     buckets: [
       { monthly: rupees(45_000), multiple: 25, stage: 'build', years: 20, inflation: 6, growth: 10, contribution: rupees(15_000) },
     ], // prettier-ignore
+    routine: [
+      {
+        wake: 390,
+        sleep: 1380,
+        workStart: 570,
+        workEnd: 1110,
+        workout: 1140,
+        meals: { Breakfast: null, Lunch: 780, Snack: null, Dinner: null },
+        cutOff: 7,
+      },
+    ],
+    food: [{ diet: 'Vegetarian with eggs', avoid: ['Sesame'] }],
   };
 }
